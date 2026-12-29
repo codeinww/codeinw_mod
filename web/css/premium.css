@@ -1368,3 +1368,7 @@ html[data-layout="upbar"] .dock-sub { display: none !important; }
   background: transparent !important;
   border: 0 !important;
 }
+
+
+/* The status line is retained for runtime compatibility but never shown in the account dock. */
+.account-dock .dock-sub { display: none !important; }
