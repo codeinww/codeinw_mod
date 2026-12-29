@@ -1,0 +1,1 @@
+Pon aqui el icono del EXE como app.ico\n
