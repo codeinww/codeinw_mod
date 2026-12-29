@@ -434,10 +434,11 @@ def apply_and_restart():
             current = Path(sys.executable).resolve()
             backup = current.with_suffix(current.suffix + ".bak")
             version_file = current.parent / ".version"
-            _schedule_windows_replace(
+            log_path = _launch_self_helper(
                 current, new_exe, backup, version_file,
-                release["tag"], release.get("sha256") or "",
+                release["tag"], release.get("sha256") or "", temp_dir,
             )
+            _write_update_log(log_path, "Auxiliar de actualización lanzado correctamente.")
             os._exit(0)
         except Exception as exc:
             shutil.rmtree(temp_dir, ignore_errors=True)
