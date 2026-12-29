@@ -17,11 +17,13 @@
     const button = document.getElementById('globalGuildTrigger');
     const image = document.getElementById('globalGuildCurrentIcon');
     const fallback = document.getElementById('globalGuildFallback');
+    const name = document.getElementById('globalGuildCurrentName');
     if (!button) return;
     const available = Array.isArray(window.__availableGuilds) && window.__availableGuilds.length > 0;
     button.disabled = !available;
     button.title = guild ? 'Servidor global: ' + guild.name : 'Seleccionar servidor global';
     button.setAttribute('aria-label', guild ? 'Servidor global: ' + guild.name : 'Seleccionar servidor global');
+    if (name) name.textContent = guild ? (guild.name || 'Servidor sin nombre') : 'Selecciona un servidor';
     if (image) {
       if (guild && guild.icon_url) {
         image.onerror = () => {
