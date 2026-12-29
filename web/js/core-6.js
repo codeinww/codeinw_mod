@@ -26,6 +26,9 @@
  const key='codeinw_visual_v1', ids=['vpAlpha','vpEnd','vpAngle','vpMotion','vpReduce'];
  const el=id=>document.getElementById(id), root=document.documentElement;
  const defaults={vpAlpha:'0.55',vpEnd:'#17171e',vpAngle:'135',vpMotion:'180',vpReduce:false};
+ // This optional editor is not present in the current settings markup and the
+ // settings tab is lazy-loaded. Never let a missing control abort core startup.
+ if (!ids.every(id=>el(id)) || !el('vpReset') || !el('tab-settings')) return;
  function status(msg,error){const n=el('visualSaveStatus');if(n){n.textContent=msg;n.dataset.state=error?'error':'ok';}}
  function apply(){root.style.setProperty('--panel-alpha',el('vpAlpha').value);root.style.setProperty('--gradient-end',el('vpEnd').value);root.style.setProperty('--gradient-angle',el('vpAngle').value+'deg');root.style.setProperty('--motion-ms',el('vpReduce').checked?'0ms':el('vpMotion').value+'ms');}
  function save(){apply();try{const p={};ids.forEach(id=>p[id]=id==='vpReduce'?el(id).checked:el(id).value);localStorage.setItem(key,JSON.stringify(p));status('Guardado automáticamente',false);}catch(e){status('No se pudo guardar en este navegador',true);}}
@@ -44,6 +47,9 @@
 const $=id=>document.getElementById(id), key='codeinw_studio_profiles_v1', visual='codeinw_visual_v1';
 const fields=['theme','cardStyle','sidebarMode','font','icons','density','shadows','logPos','bgColor','accent','glow','radius','sidebarW','logH','avatarSize','wallpaperBlur','wallpaperOpacity','bgMode','focusGlow','tabAnim','microAnim','lowParticles'];
 const vp=['vpAlpha','vpEnd','vpAngle','vpMotion','vpReduce'];
+// Profiles editor belongs to a separate UI which is not installed in this tab.
+// Skip it when absent so the remaining application API still initializes.
+if (!['studioStatus','studioUndo','studioRedo','studioPreview','studioProfiles','studioApply','studioPalette','studioSave','studioName','studioLoad','studioDelete','studioExport','studioImport','studioFile','tab-settings','vpAlpha','vpEnd','vpAngle','vpMotion','vpReduce'].every(id=>$(id))) return;
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||f}catch(e){return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){msg('No se pudo guardar: almacenamiento no disponible.');return false}};
 const msg=t=>{$('studioStatus').textContent=t};
