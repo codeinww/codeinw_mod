@@ -76,10 +76,31 @@
   }
 
   (function initLogResizer() {
-    const resizer = document.getElementById('logResizer'); let dragging = false;
-    resizer.addEventListener('mousedown', () => { dragging = true; });
-    window.addEventListener('mousemove', (e) => { if (!dragging) return; document.documentElement.style.setProperty('--log-h', Math.max(80, Math.min(window.innerHeight - 180, window.innerHeight - e.clientY)) + 'px'); });
-    window.addEventListener('mouseup', () => { dragging = false; });
+    const resizer = document.getElementById('logResizer');
+    if (!resizer) return;
+    let dragging = false;
+    const root = document.documentElement;
+    resizer.addEventListener('mousedown', (event) => {
+      if (event.button !== 0) return;
+      dragging = true;
+      document.body.classList.add('log-resizing');
+      event.preventDefault();
+    });
+    window.addEventListener('mousemove', (event) => {
+      if (!dragging) return;
+      const isFloatingCard = root.getAttribute('data-layout') === 'upbar';
+      const bottomGap = isFloatingCard ? 17 : 0;
+      const next = Math.max(96, Math.min(window.innerHeight - 190, window.innerHeight - event.clientY - bottomGap));
+      root.style.setProperty('--log-h', Math.round(next) + 'px');
+    });
+    const stop = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('log-resizing');
+      if (typeof savePrefs === 'function') savePrefs();
+    };
+    window.addEventListener('mouseup', stop);
+    window.addEventListener('blur', stop);
   })();
 
   const tip = document.getElementById('floatingTip');
