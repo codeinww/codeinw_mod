@@ -179,151 +179,238 @@ def _update_log_path():
         return Path(tempfile.gettempdir()) / "codeinw-update.log"
 
 
-def _ps_b64(value):
-    """Encode arbitrary Windows paths safely for inclusion in PowerShell."""
-    return base64.b64encode(str(value).encode("utf-16le")).decode("ascii")
+def _helper_log_path():
+    base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+    folder = base / "codeinw"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "update.log"
 
 
-def _schedule_windows_replace(current, new_exe, backup, version_file, version, expected_sha256):
-    """Start a detached PowerShell helper; it waits until this process exits, then replaces the EXE."""
-    if os.name != "nt":
-        raise RuntimeError("La sustitución automática del EXE requiere Windows")
-
-    powershell = shutil.which("powershell.exe") or shutil.which("powershell")
-    if not powershell:
-        raise RuntimeError("No se encontró Windows PowerShell; descarga el EXE manualmente")
-
-    pid = os.getpid()
-    log_file = _update_log_path()
-    script_path = new_exe.parent / "apply_codeinw_update.ps1"
-
-    script = r"""
-$ErrorActionPreference = 'Stop'
-function Decode-Path([string]$encoded) {
-    [System.Text.Encoding]::Unicode.GetString([System.Convert]::FromBase64String($encoded))
-}
-$target = Decode-Path '__TARGET__'
-$newFile = Decode-Path '__NEW__'
-$backup = Decode-Path '__BACKUP__'
-$versionFile = Decode-Path '__VERSION_FILE__'
-$logFile = Decode-Path '__LOG_FILE__'
-$version = '__VERSION__'
-$expectedHash = '__SHA256__'
-$oldPid = __PID__
-
-function Write-UpdateLog([string]$message) {
-    $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-    Add-Content -LiteralPath $logFile -Value "[$stamp] $message" -Encoding UTF8
-}
-function Show-UpdateError([string]$message) {
-    try {
-        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
-        $details = $message + [Environment]::NewLine + [Environment]::NewLine + "Registro: $logFile"
-        [System.Windows.Forms.MessageBox]::Show(
-            $details,
-            'codeinw · Actualizador',
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Error
-        ) | Out-Null
-    } catch {}
-}
-
-try {
-    Write-UpdateLog "Helper iniciado. PID anterior=$oldPid"
-    $deadline = (Get-Date).AddSeconds(90)
-    while ((Get-Process -Id $oldPid -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) {
-        Start-Sleep -Milliseconds 350
-    }
-    if (Get-Process -Id $oldPid -ErrorAction SilentlyContinue) {
-        throw "La aplicación anterior (PID $oldPid) no terminó en 90 segundos."
-    }
-    Write-UpdateLog "Proceso anterior cerrado. Preparando reemplazo."
-
-    if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "No existe el EXE original: $target" }
-    if (!(Test-Path -LiteralPath $newFile -PathType Leaf)) { throw "No existe el EXE descargado: $newFile" }
-
-    if (Test-Path -LiteralPath $backup) {
-        Remove-Item -LiteralPath $backup -Force
-    }
-    Move-Item -LiteralPath $target -Destination $backup -Force
-    try {
-        Move-Item -LiteralPath $newFile -Destination $target -Force
-        if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "El nuevo EXE no apareció en la carpeta de instalación." }
-
-        if ($expectedHash) {
-            $actualHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
-            if ($actualHash -ne $expectedHash) { throw "El SHA-256 no coincide después del reemplazo." }
-        }
-
-        try { Set-Content -LiteralPath $versionFile -Value $version -Encoding ASCII -NoNewline } catch {
-            Write-UpdateLog "Aviso: no se pudo escribir el marcador externo de versión: $($_.Exception.Message)"
-        }
-
-        $workingDirectory = Split-Path -Parent $target
-        $newProcess = Start-Process -FilePath $target -WorkingDirectory $workingDirectory -PassThru
-        Write-UpdateLog "Reemplazo correcto. Nueva versión=$version; PID nuevo=$($newProcess.Id); backup=$backup"
-        try { Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue } catch {}
-        exit 0
-    } catch {
-        $replaceError = $_.Exception.Message
-        Write-UpdateLog "Falló el reemplazo o el inicio: $replaceError"
-        if (Test-Path -LiteralPath $target) {
-            Remove-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue
-        }
-        if (Test-Path -LiteralPath $backup) {
-            Move-Item -LiteralPath $backup -Destination $target -Force -ErrorAction SilentlyContinue
-            Write-UpdateLog "Se restauró la copia anterior."
-        }
-        throw $replaceError
-    }
-} catch {
-    $message = $_.Exception.Message
-    try { Write-UpdateLog "ERROR: $message" } catch {}
-    Show-UpdateError "No se pudo completar la actualización: $message"
-    exit 1
-}
-"""
-    replacements = {
-        "__TARGET__": _ps_b64(current),
-        "__NEW__": _ps_b64(new_exe),
-        "__BACKUP__": _ps_b64(backup),
-        "__VERSION_FILE__": _ps_b64(version_file),
-        "__LOG_FILE__": _ps_b64(log_file),
-        "__VERSION__": version,
-        "__SHA256__": expected_sha256 or "",
-        "__PID__": str(pid),
-    }
-    for key, value in replacements.items():
-        script = script.replace(key, value)
-
-    # Windows PowerShell 5 reliably reads UTF-8 scripts when they carry a BOM.
-    script_path.write_text(script, encoding="utf-8-sig")
+def _write_update_log(path, message):
     try:
-        with open(log_file, "a", encoding="utf-8") as log:
-            log.write(f"\nUpdater requested: {version}; pid={pid}; target={current}\n")
+        with open(path, "a", encoding="utf-8") as log:
+            log.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {message}\n")
     except Exception:
         pass
 
-    flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest().lower()
+
+
+def _launch_self_helper(current, staged_exe, backup, version_file, version, sha256, staging_dir):
+    """Copy this one-file EXE as a small independent updater and launch it in helper mode."""
+    if os.name != "nt":
+        raise RuntimeError("La actualización automática del EXE requiere Windows")
+
+    base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+    helper_dir = base / "codeinw"
+    helper_dir.mkdir(parents=True, exist_ok=True)
+    helper_exe = helper_dir / "codeinw_update_helper.exe"
+    helper_tmp = helper_dir / ("codeinw_update_helper_" + str(os.getpid()) + ".tmp")
+
+    shutil.copy2(current, helper_tmp)
+    if helper_tmp.stat().st_size < 5_000_000:
+        raise RuntimeError("No se pudo preparar el auxiliar independiente de actualización")
+    os.replace(helper_tmp, helper_exe)
+
+    log_file = _helper_log_path()
+    config = {
+        "pid": os.getpid(),
+        "target": str(current),
+        "staged_exe": str(staged_exe),
+        "backup": str(backup),
+        "version_file": str(version_file),
+        "version": str(version),
+        "sha256": str(sha256 or "").lower(),
+        "staging_dir": str(staging_dir),
+        "log_file": str(log_file),
+    }
+    encoded = base64.urlsafe_b64encode(
+        json.dumps(config, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    ).decode("ascii")
+
+    flags = (
+        subprocess.CREATE_NO_WINDOW
+        | subprocess.DETACHED_PROCESS
+        | subprocess.CREATE_NEW_PROCESS_GROUP
+    )
+    _write_update_log(
+        log_file,
+        f"Solicitando auxiliar autocontenido; version={version}; pid={os.getpid()}; target={current}",
+    )
     process = subprocess.Popen(
-        [
-            powershell, "-NoLogo", "-NoProfile", "-NonInteractive",
-            "-ExecutionPolicy", "Bypass", "-File", str(script_path),
-        ],
-        cwd=str(new_exe.parent),
+        [str(helper_exe), "--codeinw-update-helper", encoded],
+        cwd=str(helper_dir),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         creationflags=flags,
         close_fds=True,
     )
-    time.sleep(0.35)
+    time.sleep(0.8)
     if process.poll() is not None:
         raise RuntimeError(
-            f"El proceso auxiliar de actualización terminó inmediatamente (código {process.returncode}). "
-            f"Revisa el registro: {log_file}"
+            f"El auxiliar de actualización terminó al iniciar (código {process.returncode}). "
+            f"Registro: {log_file}"
         )
     return str(log_file)
+
+
+def _wait_for_windows_process(pid, timeout=120):
+    """Wait on the exact process handle instead of polling tasklist output."""
+    import ctypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    synchronize = 0x00100000
+    wait_object_0 = 0x00000000
+    wait_timeout = 0x00000102
+    kernel32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+    kernel32.OpenProcess.restype = ctypes.c_void_p
+    kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    kernel32.WaitForSingleObject.restype = ctypes.c_uint32
+    kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+    kernel32.CloseHandle.restype = ctypes.c_int
+
+    handle = kernel32.OpenProcess(synchronize, False, int(pid))
+    if not handle:
+        error = ctypes.get_last_error()
+        # ERROR_INVALID_PARAMETER means the process no longer exists.
+        if error == 87:
+            return
+        raise OSError(error, f"No se pudo abrir el proceso anterior PID {pid}")
+
+    try:
+        result = kernel32.WaitForSingleObject(handle, int(max(1, timeout) * 1000))
+        if result == wait_object_0:
+            return
+        if result == wait_timeout:
+            raise TimeoutError(f"La aplicación anterior (PID {pid}) sigue abierta.")
+        raise OSError(ctypes.get_last_error(), "WaitForSingleObject no pudo esperar al proceso anterior")
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def _show_update_error(message):
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(
+            None,
+            str(message),
+            "codeinw · Actualizador",
+            0x10 | 0x1000,
+        )
+    except Exception:
+        pass
+
+
+def run_update_helper_cli(encoded_config):
+    """Entry point used by a copied Codeinw EXE running in updater-helper mode."""
+    config = {}
+    log_file = None
+    target = None
+    backup = None
+    try:
+        config = json.loads(
+            base64.urlsafe_b64decode(str(encoded_config).encode("ascii")).decode("utf-8")
+        )
+        target = Path(config["target"])
+        staged = Path(config["staged_exe"])
+        backup = Path(config["backup"])
+        version_file = Path(config["version_file"])
+        staging_dir = Path(config["staging_dir"])
+        version = str(config["version"])
+        expected = str(config.get("sha256") or "").lower()
+        log_file = Path(config["log_file"])
+
+        _write_update_log(log_file, "Auxiliar autocontenido iniciado.")
+        _wait_for_windows_process(int(config["pid"]), timeout=120)
+        _write_update_log(log_file, "Proceso anterior cerrado; validando descarga.")
+
+        if not target.is_file():
+            raise FileNotFoundError(f"No existe el EXE instalado: {target}")
+        if not staged.is_file():
+            raise FileNotFoundError(f"No existe el EXE descargado: {staged}")
+        if staged.stat().st_size < 5_000_000:
+            raise RuntimeError("El archivo descargado no parece un ejecutable válido")
+        if expected and not hmac.compare_digest(_sha256_file(staged), expected):
+            raise RuntimeError("El SHA-256 de la descarga no coincide con GitHub")
+
+        # Copy the staged payload into the installation volume before the atomic swap.
+        replacement = target.with_name(target.name + ".update-new")
+        try:
+            if replacement.exists():
+                replacement.unlink()
+            shutil.copy2(staged, replacement)
+            if replacement.stat().st_size != staged.stat().st_size:
+                raise RuntimeError("La copia temporal al directorio de instalación quedó incompleta")
+            if expected and not hmac.compare_digest(_sha256_file(replacement), expected):
+                raise RuntimeError("El SHA-256 de la copia temporal no coincide")
+
+            # Keep a verified backup; os.replace performs the final same-volume swap.
+            if backup.exists():
+                backup.unlink()
+            shutil.copy2(target, backup)
+            os.replace(replacement, target)
+            if expected and not hmac.compare_digest(_sha256_file(target), expected):
+                raise RuntimeError("El EXE instalado no pasó la verificación SHA-256")
+
+            try:
+                version_file.parent.mkdir(parents=True, exist_ok=True)
+                version_file.write_text(version, encoding="ascii")
+            except Exception as exc:
+                _write_update_log(log_file, f"Aviso: no se pudo escribir .version externo: {exc}")
+
+            flags = (
+                subprocess.CREATE_NO_WINDOW
+                | subprocess.DETACHED_PROCESS
+                | subprocess.CREATE_NEW_PROCESS_GROUP
+            )
+            process = subprocess.Popen(
+                [str(target)],
+                cwd=str(target.parent),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=flags,
+                close_fds=True,
+            )
+            _write_update_log(
+                log_file,
+                f"Actualización completada; version={version}; nuevo_pid={process.pid}; backup={backup}",
+            )
+        except Exception:
+            # If final swap happened but startup/verification failed, restore old EXE.
+            if backup.exists():
+                restore = target.with_name(target.name + ".restore")
+                try:
+                    shutil.copy2(backup, restore)
+                    os.replace(restore, target)
+                    _write_update_log(log_file, "Se restauró el ejecutable anterior desde .bak.")
+                except Exception as restore_error:
+                    _write_update_log(log_file, f"ERROR al restaurar la copia .bak: {restore_error}")
+            raise
+        finally:
+            try:
+                if replacement.exists():
+                    replacement.unlink()
+            except Exception:
+                pass
+
+        try:
+            shutil.rmtree(staging_dir, ignore_errors=True)
+        except Exception:
+            pass
+        return 0
+    except Exception as exc:
+        message = f"No se pudo completar la actualización: {exc}"
+        _write_update_log(log_file or _helper_log_path(), "ERROR: " + message)
+        _show_update_error(message + "\n\nRegistro: " + str(log_file or _helper_log_path()))
+        return 1
 
 
 def apply_and_restart():
