@@ -1,7 +1,4 @@
-        const savedBg = bgMode && bgMode !== 'off' ? bgMode : (localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode') || 'rain');
-        if (bm) bm.value = savedBg;
-        bgMode = savedBg;
-        window.__particlesEnabled = savedBg !== 'off';
+        // Preserve the saved particle mode and visibility during palette migration.
         localStorage.setItem('codeinw_oled_v2', '1');
         if (typeof savePrefs === 'function') savePrefs();
       }
