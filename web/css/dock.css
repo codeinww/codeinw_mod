@@ -1,0 +1,208 @@
+  .account-dock-wrap { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 6px; gap: 6px; z-index: 50; }
+  html[data-sidebar-mode="full"] .account-dock-wrap { align-items: stretch; }
+
+  /* Spotify Local Pill + Desplegable */
+  .spotify-dock-pill {
+    display: none;
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin: 4px 0;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: linear-gradient(165deg, rgba(16,28,20,0.95), #000000);
+    border: 1px solid rgba(30, 215, 96, 0.35);
+    box-shadow: 0 0 18px rgba(30, 215, 96, 0.1), inset 0 1px 0 rgba(255,255,255,0.04);
+    z-index: 40;
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .spotify-dock-pill:hover { border-color: #1ed760; transform: translateY(-1px); }
+  .spotify-dock-pill.show { display: flex; }
+  .spotify-dot { width: 7px; height: 7px; border-radius: 50%; background: #1ed760; box-shadow: 0 0 8px #1ed760; flex-shrink: 0; }
+  .spotify-dot.paused { background: #71717a; box-shadow: none; }
+  .spotify-text { font-size: 10.8px; font-weight: 600; color: #e4f7ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+  #spotifyPopover {
+    display: none;
+    position: fixed;
+    left: 80px;
+    bottom: 200px;
+    width: 300px;
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(165deg, #0c1210 0%, #000000 55%);
+    border: 1px solid rgba(30, 215, 96, 0.45);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.95), 0 0 40px rgba(30, 215, 96, 0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+    z-index: 10050;
+  }
+  #spotifyPopover.show { display: block; animation: tabIn 0.16s ease; }
+  .sp-title { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp-artist { font-size: 11px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .sp-meta { font-family: var(--font-mono); font-size: 9.5px; color: #1ed760; margin-top: 6px; display: flex; justify-content: space-between; }
+  .sp-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+  .sp-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-strong); background: #0f1411; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.15s; }
+  .sp-btn:hover { border-color: #1ed760; color: #1ed760; }
+  .sp-btn.play { width: 40px; height: 40px; background: #1ed760; border-color: #1ed760; color: #000; }
+  .sp-btn.play:hover { background: #1fdf64; color: #000; transform: scale(1.04); }
+
+
+
+  .dock-av, .hero-av, .token-av, .profile-av { width: var(--avatar-size) !important; height: var(--avatar-size) !important; }
+  .sp-album { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; background: #111; flex-shrink: 0; border: 1px solid rgba(30,215,96,0.35); }
+  .account-popover.show, #spotifyPopover.show { animation: popIn 0.16s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .account-dock {
+    width: 100%;
+    min-height: 48px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border, #26262e);
+    background: #070709;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    z-index: 50;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .account-dock:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px var(--accent-soft);
+  }
+  html[data-sidebar-mode="full"] .account-dock {
+    justify-content: flex-start;
+    padding: 6px 10px;
+  }
+  .dock-av-wrap {
+    position: relative;
+    width: var(--avatar-size, 32px);
+    height: var(--avatar-size, 32px);
+    flex-shrink: 0;
+  }
+  .dock-av {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #141418;
+    border: 1px solid var(--border-strong, #333);
+    display: block;
+  }
+  .dock-status-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-muted, #666);
+    border: 2px solid #000;
+  }
+  .dock-status-dot.online { background: var(--good, #22c55e); }
+  .account-popover {
+    display: none;
+    position: fixed;
+    left: 80px;
+    bottom: 120px;
+    width: 340px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    background: linear-gradient(165deg, #101014 0%, #000000 55%);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.96), 0 0 48px var(--accent-soft), inset 0 1px 0 rgba(255,255,255,0.05);
+    z-index: 10060;
+  }
+  .account-popover.show { display: block; }
+  .account-popover .token-card { gap: 8px; padding: 8px 10px; }
+  .account-popover .token-card > div:last-child { flex-shrink: 0; }
+
+  #spotifyWrap { position: relative; width: 100%; z-index: 40; }
+  #switchBanner {
+    display: none;
+    position: fixed;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10070;
+    background: #0a0a0c;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #fff;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+  }
+  #switchBanner.show, #switchBanner.is-visible { display: flex; align-items: center; gap: 8px; }
+
+
+  .sp-art-frame { width: 72px; height: 72px; position: relative; flex: 0 0 72px; overflow: hidden; border-radius: 12px; background: linear-gradient(145deg,#263a30,#101713); border: 1px solid rgba(30,215,96,.25); }
+  .sp-art-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #9de9b6; font-size: 28px; }
+  .sp-art-frame .sp-album { position: relative; width: 100%; height: 100%; border: 0; border-radius: 0; }
+  #spotifyPopover { border-radius: 18px; }
+
+
+/* OLED dock lock */
+.spotify-dock-pill {
+  background: linear-gradient(165deg, #080808, #000000) !important;
+  border: 1px solid #252525 !important;
+  box-shadow: 0 0 18px rgba(255,255,255,0.03), inset 0 1px 0 rgba(255,255,255,0.04) !important;
+}
+.spotify-dock-pill:hover {
+  border-color: #505050 !important;
+}
+.spotify-text { color: #F5F5F5 !important; }
+.spotify-dot { background: #F5F5F5 !important; box-shadow: 0 0 8px rgba(255,255,255,0.35) !important; }
+.spotify-dot.paused { background: #505050 !important; box-shadow: none !important; }
+
+#spotifyPopover {
+  background: linear-gradient(165deg, #080808 0%, #000000 55%) !important;
+  border: 1px solid #252525 !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.95), 0 0 40px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+.sp-title { color: #F5F5F5 !important; }
+.sp-artist { color: #999999 !important; }
+.sp-meta { color: #999999 !important; }
+.sp-btn {
+  border: 1px solid #252525 !important;
+  background: #0C0C0C !important;
+  color: #F5F5F5 !important;
+}
+.sp-btn:hover { border-color: #505050 !important; color: #FFFFFF !important; }
+.sp-btn.play {
+  background: #F5F5F5 !important;
+  border-color: #F5F5F5 !important;
+  color: #000000 !important;
+}
+.sp-btn.play:hover { background: #FFFFFF !important; color: #000 !important; }
+.sp-art-frame {
+  background: linear-gradient(145deg, #121212, #080808) !important;
+  border: 1px solid #252525 !important;
+}
+
+.account-popover {
+  background: linear-gradient(165deg, #080808 0%, #000000 55%) !important;
+  border: 1px solid #252525 !important;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.96), 0 0 48px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+.token-card {
+  background: rgba(255,255,255,0.02) !important;
+  border: 1px solid #252525 !important;
+}
+.token-card:hover {
+  background: rgba(255,255,255,0.05) !important;
+  border-color: #505050 !important;
+}
+
+#switchBanner {
+  background: #030303 !important;
+  border: 1px solid #252525 !important;
+  color: #F5F5F5 !important;
+}
