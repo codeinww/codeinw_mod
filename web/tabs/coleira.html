@@ -1,0 +1,13 @@
+<div class="page-title">Coleira</div>
+<div class="page-sub">Si se cambian de voz, los devuelve a tu canal.</div>
+<div class="card">
+  <label>ID del servidor</label>
+  <input id="colGuild" class="sensitive" placeholder="ID servidor">
+  <label>IDs a seguir (uno por línea)</label>
+  <textarea id="colIds" class="sensitive" placeholder="ID"></textarea>
+  <div class="row">
+    <button class="btn primary" onclick="startColeira()">Activar</button>
+    <button class="btn danger" onclick="stopColeira()">Parar</button>
+  </div>
+  <div id="colStatus" style="margin-top:12px;font-size:12px;color:#999">—</div>
+</div>
