@@ -2,7 +2,7 @@
 (function () {
   const SECTION_MAP = {
     home: { title: 'Home', tabs: ['dashboard', 'analytics', 'tasks'] },
-    voice: { title: 'Voice', tabs: ['patcher', 'voice', 'presence'] },
+    voice: { title: 'Voice', tabs: ['patcher', 'voice', 'coleira', 'presence'] },
     tools: { title: 'Tools', tabs: ['cagapalos', 'hardban', 'servers'] },
     social: { title: 'Social', tabs: ['dms', 'closedms', 'amigos', 'stalker', 'inspector'] },
     system: { title: 'System', tabs: ['settings'] },
