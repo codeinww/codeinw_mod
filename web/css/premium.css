@@ -1,0 +1,216 @@
+/* premium.css — clean OLED layer aligned with patcher reference (loads last) */
+:root {
+  --bg: #000000;
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.56);
+  --edge: rgba(255, 255, 255, 0.12);
+  --edge-hi: rgba(255, 255, 255, 0.28);
+  --glow-strength: 1;
+  --card-alpha: 0.48;
+  --overlay-fade: 0;
+  --radius: 16px;
+  --rail-w: 180px;
+}
+
+html, body {
+  background: #000000 !important;
+  color: #ffffff;
+}
+
+/* Canvases behind UI */
+#bgCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 40 !important;
+  pointer-events: none !important;
+}
+#musicCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+body.music-active #musicCanvas {
+  opacity: 1 !important;
+}
+
+/* Transparent chrome so particles + music show through */
+.app,
+.workspace,
+.main-wrap,
+.content,
+#tabHost,
+#tabRoot {
+  background: transparent !important;
+}
+
+/* Cards / panels — only background alpha (text stays solid) */
+.card,
+.hero-card,
+.panel,
+.patcher-row,
+.client-row,
+.cp-user-card,
+.hb-row,
+.helly-pill,
+.token-card,
+#spotifyPopover,
+.account-popover {
+  background: rgba(0, 0, 0, var(--card-alpha)) !important;
+  background-color: rgba(0, 0, 0, var(--card-alpha)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-radius: var(--radius) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.06),
+    0 4px 20px rgba(0, 0, 0, 0.45) !important;
+}
+.card:hover,
+.hero-card:hover,
+.patcher-row:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.05),
+    inset 0 1px 2px rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Upbar + titlebar stay readable */
+.upbar,
+.titlebar,
+.log-dock {
+  background: rgba(0, 0, 0, 0.92) !important;
+  border-color: var(--edge) !important;
+}
+
+/* Left rail — clean patcher-like */
+html[data-layout="upbar"] .left-rail {
+  width: var(--rail-w) !important;
+  max-width: var(--rail-w) !important;
+  min-width: var(--rail-w) !important;
+  background: rgba(0, 0, 0, var(--card-alpha)) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding: 12px 8px 10px !important;
+}
+html[data-layout="upbar"] .rail-section-title {
+  font-size: 10px !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+  font-weight: 700 !important;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section {
+  border-radius: 11px !important;
+  padding: 8px 10px !important;
+  border: 1px solid transparent !important;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section.active {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html[data-layout="upbar"] .left-rail .nav-icon-svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  opacity: 0.65;
+}
+html[data-layout="upbar"] .left-rail .nav-label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+html[data-layout="upbar"] .left-rail .nav-item.active .nav-label {
+  color: #fff !important;
+}
+
+/* Dock compact */
+html[data-layout="upbar"] .account-dock {
+  min-height: 38px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 6px 8px !important;
+  border-radius: 11px !important;
+  background: rgba(0, 0, 0, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html[data-layout="upbar"] .dock-av-wrap,
+html[data-layout="upbar"] #dockAvatar,
+html[data-layout="upbar"] .dock-av {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+html[data-layout="upbar"] .settings-gear-inline {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  background: rgba(0, 0, 0, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Upbar items */
+html[data-layout="upbar"] .upbar {
+  height: 48px !important;
+  background: rgba(0, 0, 0, 0.94) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+html[data-layout="upbar"] .upbar-item {
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+html[data-layout="upbar"] .upbar-item.active {
+  color: #fff !important;
+}
+
+/* Splash pure black */
+#splashScreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 12000 !important;
+  background: #000 !important;
+}
+#splashPicker {
+  background: rgba(0, 0, 0, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+}
+
+/* Scrollbars minimal */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Patch badges metallic / red */
+.patch-badge.patched,
+.badge.patched {
+  color: #e8e8e8 !important;
+  background: linear-gradient(135deg, #2a2a2a, #111 50%, #3a3a3a) !important;
+  border-color: #6a6a6a !important;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.patch-badge.unpatched,
+.badge.unpatched {
+  color: #ffb4b4 !important;
+  background: #1a0808 !important;
+  border-color: #a33 !important;
+}
