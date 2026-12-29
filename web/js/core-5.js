@@ -22,9 +22,8 @@
       if (validThemes.includes(explicitTheme)) {
         p.theme = explicitTheme;
         try {
-          const saved = JSON.parse(localStorage.getItem('codeinw_prefs') || '{}');
-          saved.theme = explicitTheme;
-          localStorage.setItem('codeinw_prefs', JSON.stringify(saved));
+          p.theme = explicitTheme;
+          localStorage.setItem('codeinw_prefs', JSON.stringify(p));
         } catch (_) {}
       }
       if (p.theme && validThemes.includes(p.theme)) {

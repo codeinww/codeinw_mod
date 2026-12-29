@@ -36,7 +36,7 @@
   `;
   document.head.appendChild(style);
 
-  function toast(state) {
+  function toast(state, detail) {
     var t = document.getElementById('updateToast');
     if (!t) {
       t = document.createElement('div');
@@ -46,7 +46,9 @@
     if (state === 'loading') {
       t.innerHTML = '<span class="dot"></span><span>Actualizando…</span>';
     } else if (state === 'error') {
-      t.innerHTML = '<span class="dot" style="background:#666"></span><span>No se pudo</span><button class="x" onclick="this.parentElement.remove()">✕</button>';
+      t.innerHTML = '<span class="dot" style="background:#666"></span><span class="message">No se pudo aplicar la actualización</span><button class="x" onclick="this.parentElement.remove()">✕</button>';
+      var message = t.querySelector('.message');
+      if (message && detail) message.textContent = String(detail);
     } else {
       t.innerHTML =
         '<span class="dot"></span>' +
@@ -62,9 +64,9 @@
     toast('loading');
     try {
       var r = await pyApi('apply_update');
-      if (r && r.ok === false) toast('error');
+      if (r && r.ok === false) toast('error', r.message || 'El actualizador rechazó la operación');
     } catch (e) {
-      toast('error');
+      toast('error', e && e.message ? e.message : String(e));
     }
   };
 
@@ -72,7 +74,10 @@
     try {
       if (typeof pyApi !== 'function') return;
       var r = await pyApi('check_update');
-      if (r && r.update) toast('ready');
+      if (r && r.update) {
+        if (r.exe_url) toast('ready');
+        else toast('error', 'El último Release no contiene codeinw.exe');
+      }
     } catch (e) {}
   }
 

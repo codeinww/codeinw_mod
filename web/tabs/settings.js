@@ -21,11 +21,14 @@ async function manualCheckUpdate() {
   try {
     const r = await pyApi("check_update") || {};
     if (r.update) {
-      if (st) st.textContent = "Hay update: " + (r.remote || "");
-      if (typeof toast === "function") toast(r);
-      else if (confirm("Hay actualización " + (r.remote || "") + ". ¿Actualizar ahora?")) {
-        const result = await pyApi("apply_update");
-        if (result && result.ok === false && st) st.textContent = result.message || "No se pudo iniciar la actualización";
+      if (st) st.textContent = "Actualización disponible: " + (r.remote || "");
+      if (confirm("Hay una actualización " + (r.remote || "") + ". ¿Descargarla e instalarla ahora?")) {
+        if (typeof window.applyCodeinwUpdate === "function") {
+          await window.applyCodeinwUpdate();
+        } else {
+          const result = await pyApi("apply_update");
+          if (result && result.ok === false && st) st.textContent = result.message || "No se pudo iniciar la actualización";
+        }
       }
     } else if (r.error) {
       if (st) st.textContent = "Error: " + r.error;
@@ -53,7 +56,7 @@ function setTheme(name, persist = true) {
   syncThemeButtons(theme);
   try {
     localStorage.setItem("codeinw_theme", theme);
-    const prefs = JSON.parse(localStorage.getItem("codeinw_prefs") || "{}");
+    const prefs = JSON.parse(localStorage.getItem("codeinw_prefs") || localStorage.getItem("codeine_prefs") || "{}");
     prefs.theme = theme;
     localStorage.setItem("codeinw_prefs", JSON.stringify(prefs));
   } catch (e) {
@@ -74,7 +77,7 @@ function setTheme(name, persist = true) {
 window.setTheme = setTheme;
 
 try {
-  const prefs = JSON.parse(localStorage.getItem("codeinw_prefs") || "{}");
+  const prefs = JSON.parse(localStorage.getItem("codeinw_prefs") || localStorage.getItem("codeine_prefs") || "{}");
   const savedTheme = localStorage.getItem("codeinw_theme") || prefs.theme || document.documentElement.getAttribute("data-theme") || "oled";
   setTheme(savedTheme, false);
 } catch (e) {

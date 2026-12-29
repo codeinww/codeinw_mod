@@ -58,7 +58,12 @@ class AudioVisualizer:
             speaker = sc.default_speaker()
             if speaker is None:
                 raise RuntimeError("Windows no informó un dispositivo de salida predeterminado")
-            loopback = sc.get_microphone(id=speaker.id, include_loopback=True)
+            # Prefer the speaker name (the documented SoundCard loopback
+            # lookup) and fall back to the backend device ID if names are ambiguous.
+            try:
+                loopback = sc.get_microphone(id=str(speaker.name), include_loopback=True)
+            except Exception:
+                loopback = sc.get_microphone(id=speaker.id, include_loopback=True)
             if loopback is None:
                 raise RuntimeError("No se pudo abrir el loopback del dispositivo de salida")
 
