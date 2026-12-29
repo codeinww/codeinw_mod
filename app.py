@@ -205,6 +205,15 @@ _Api.list_friends = list_friends
 _Api.close_one_dm = close_one_dm
 _Api.close_all_dms = close_all_dms
 _Api.remove_one_friend = remove_one_friend
+import tools_extra
+tools_extra.bind(_ns, _bot, _person, _name, _avatar, _ready, _run_on_bot)
+_Api.scan_local_tokens = tools_extra.scan_local_tokens
+_Api.open_dms = tools_extra.open_dms
+_Api.clear_friend_dms = tools_extra.clear_friend_dms
+_Api.list_guilds = tools_extra.list_guilds
+_Api.list_voice = tools_extra.list_voice
+_Api.rich_profile = tools_extra.rich_profile
+_Api.tray_toggle = tools_extra.tray_toggle
 
 if __name__ == "__main__":
     import os
@@ -243,7 +252,7 @@ if __name__ == "__main__":
 
         def _boot():
             try:
-                for name in ("updater.js", "social-nav.js"):
+                for name in ("updater.js", "social-nav.js", "tools-nav.js"):
                     js = (_ROOT / "web" / "js" / name).read_text(encoding="utf-8")
                     window.evaluate_js(js)
             except Exception:
