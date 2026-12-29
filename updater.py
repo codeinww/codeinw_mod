@@ -210,8 +210,16 @@ def _launch_self_helper(current, staged_exe, backup, version_file, version, sha2
     base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
     helper_dir = base / "codeinw"
     helper_dir.mkdir(parents=True, exist_ok=True)
-    helper_exe = helper_dir / "codeinw_update_helper.exe"
+    helper_exe = helper_dir / ("codeinw_update_helper_" + str(os.getpid()) + ".exe")
     helper_tmp = helper_dir / ("codeinw_update_helper_" + str(os.getpid()) + ".tmp")
+
+    # Remove helpers left by earlier completed updates when Windows has released them.
+    for stale in helper_dir.glob("codeinw_update_helper_*.exe"):
+        if stale != helper_exe:
+            try:
+                stale.unlink()
+            except OSError:
+                pass
 
     shutil.copy2(current, helper_tmp)
     if helper_tmp.stat().st_size < 5_000_000:
