@@ -43,8 +43,9 @@ async function closeAllOpenDms() {
     : true;
   if (!ok) return;
   const st = document.getElementById('cdmStatus');
+  const delay = (document.getElementById('cdmDelay') || {}).value || '300';
   if (st) st.textContent = 'Cerrando todas…';
-  const r = await runCmd('close_dms');
+  const r = await pyApi('close_all_dms', String(delay));
   if (st) st.textContent = r || 'Listo';
   setTimeout(refreshOpenDms, 600);
 }
