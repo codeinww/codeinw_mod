@@ -14,7 +14,8 @@ async function refreshOpenDms() {
   box.innerHTML = items.map(function (d) {
     const name = (d.name || 'DM').replace(/</g, '');
     const av = d.avatar
-      ? '<img src="' + d.avatar + '" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#0c0c0c">'
+      ? '<img src="' + d.avatar + '" alt="" loading="eager" decoding="sync" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#0c0c0c" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+        '<div style="width:28px;height:28px;border-radius:50%;background:#0c0c0c;border:1px solid #252525;display:none;align-items:center;justify-content:center;font-size:11px;color:#666">' + name.charAt(0).toUpperCase() + '</div>'
       : '<div style="width:28px;height:28px;border-radius:50%;background:#0c0c0c;border:1px solid #252525"></div>';
     return '<div class="token-card" style="margin-top:8px">' +
       av +
