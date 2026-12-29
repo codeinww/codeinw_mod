@@ -316,6 +316,35 @@ def _show_update_error(message):
         pass
 
 
+def _relaunch_helper_elevated(encoded_config, log_file):
+    """Retry the helper with UAC when the install folder requires administrator rights."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        if ctypes.windll.shell32.IsUserAnAdmin():
+            return False
+        params = subprocess.list2cmdline([
+            "--codeinw-update-helper",
+            str(encoded_config),
+        ])
+        result = ctypes.windll.shell32.ShellExecuteW(
+            None,
+            "runas",
+            sys.executable,
+            params,
+            str(Path(sys.executable).parent),
+            1,
+        )
+        if int(result) > 32:
+            _write_update_log(log_file, "Permisos insuficientes; se inició el auxiliar elevado mediante UAC.")
+            return True
+        _write_update_log(log_file, f"UAC no inició el auxiliar (ShellExecute={int(result)}).")
+    except Exception as exc:
+        _write_update_log(log_file, f"No se pudo solicitar elevación UAC: {exc}")
+    return False
+
+
 def run_update_helper_cli(encoded_config):
     """Entry point used by a copied Codeinw EXE running in updater-helper mode."""
     config = {}
@@ -421,9 +450,14 @@ def run_update_helper_cli(encoded_config):
         shutil.rmtree(staging_dir, ignore_errors=True)
         return 0
     except Exception as exc:
+        diagnostic_log = log_file or _helper_log_path()
+        winerror = getattr(exc, "winerror", None)
+        access_denied = isinstance(exc, PermissionError) or winerror in (5, 1314)
+        if access_denied and _relaunch_helper_elevated(encoded_config, diagnostic_log):
+            return 0
         message = f"No se pudo completar la actualización: {exc}"
-        _write_update_log(log_file or _helper_log_path(), "ERROR: " + message)
-        _show_update_error(message + "\n\nRegistro: " + str(log_file or _helper_log_path()))
+        _write_update_log(diagnostic_log, "ERROR: " + message)
+        _show_update_error(message + "\n\nRegistro: " + str(diagnostic_log))
         try:
             if config.get("staging_dir"):
                 shutil.rmtree(config["staging_dir"], ignore_errors=True)
