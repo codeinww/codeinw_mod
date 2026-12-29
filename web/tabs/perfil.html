@@ -1,10 +1,10 @@
 <div class="page-title">Perfil</div>
-<div class="page-sub">Badges, Nitro y datos de un usuario.</div>
+<div class="page-sub">Avatar, banner, badges y Nitro.</div>
 <div class="grid grid-2">
   <div class="card">
     <label>ID de usuario</label>
     <input id="pfUid" class="sensitive" placeholder="ID" onkeydown="if(event.key==='Enter') loadRichProfile()">
-    <div class="row"><button class="btn primary" onclick="loadRichProfile()">Ver</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" onclick="loadRichProfile()">Ver</button></div>
   </div>
-  <div class="card" id="pfCard"><div style="color:#666;font-size:12.5px">Sin datos</div></div>
+  <div class="card" id="pfCard" style="overflow:hidden;padding:0"><div style="color:#666;font-size:12.5px;padding:16px">Sin datos</div></div>
 </div>

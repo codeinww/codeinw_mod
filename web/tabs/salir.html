@@ -1,15 +1,15 @@
 <div class="page-title">Salir de servidores</div>
-<div class="page-sub">Sale de todos menos los que marques.</div>
+<div class="page-sub">Marca los que quieres conservar. El resto se abandona.</div>
 <div class="grid grid-2">
   <div class="card">
-    <h3>Servidores</h3>
-    <div id="lvList" style="min-height:120px;max-height:360px;overflow:auto"><div style="color:#666;font-size:12.5px">—</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="loadGuilds()">Actualizar</button></div>
+    <h3>Servidores <span id="lvCount" style="color:#999;font-weight:500;font-size:12px"></span></h3>
+    <div id="lvList" style="min-height:160px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="loadGuilds()">Actualizar</button></div>
   </div>
   <div class="card">
     <h3>Acciones</h3>
-    <div style="font-size:12.5px;color:#999;margin-bottom:12px">Los marcados se quedan. El resto se abandona.</div>
+    <div style="font-size:12.5px;color:#999;margin-bottom:14px">Los marcados se quedan. El resto se abandona.</div>
     <div class="row"><button class="btn danger" onclick="leaveMarked()">Salir del resto</button></div>
-    <div id="lvStatus" style="margin-top:12px;font-size:12px;color:#999">—</div>
+    <div id="lvStatus" style="margin-top:14px;font-size:12px;color:#999">—</div>
   </div>
 </div>
