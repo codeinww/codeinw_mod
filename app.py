@@ -4,6 +4,14 @@ import asyncio
 import json
 import os
 import sys
+import html
+import logging
+import re
+import subprocess
+import threading
+import time
+import urllib.request
+from datetime import datetime, timezone
 
 _ROOT = Path(__file__).resolve().parent
 # When frozen, prefer files next to the EXE (so updates can overwrite them)
@@ -12,11 +20,24 @@ if getattr(sys, "frozen", False):
     if (_exe_dir / "web" / "index.html").exists() or (_exe_dir / "app_part_1.py").exists():
         _ROOT = _exe_dir
 os.chdir(_ROOT)
-_parts = sorted(_ROOT.glob("app_part_*.py"))
-if not _parts and hasattr(sys, "_MEIPASS"):
-    _parts = sorted(Path(sys._MEIPASS).glob("app_part_*.py"))
+_parts_dir = _ROOT / "parts"
+if not _parts_dir.exists() and hasattr(sys, "_MEIPASS"):
+    _parts_dir = Path(sys._MEIPASS) / "parts"
+_parts = sorted(_parts_dir.glob("app_part_*.py"))
 _src = "\n".join(p.read_text(encoding="utf-8") for p in _parts)
-_ns = {"__name__": "codeinw_app", "__file__": str(_ROOT / "app.py")}
+_ns = {
+    "__name__": "codeinw_app",
+    "__file__": str(_ROOT / "app.py"),
+    "html": html,
+    "logging": logging,
+    "re": re,
+    "subprocess": subprocess,
+    "threading": threading,
+    "time": time,
+    "urllib": __import__("urllib"),
+    "datetime": datetime,
+    "timezone": timezone,
+}
 exec(compile(_src, str(_ROOT / "app.py"), "exec"), _ns)
 
 import updater as _updater
