@@ -14,6 +14,16 @@ API_RELEASES = f"https://api.github.com/repos/{REPO}/releases/latest"
 def _is_frozen():
     return getattr(sys, "frozen", False)
 
+def _hidden_run(args, **kwargs):
+    """Run a command with no visible window on Windows."""
+    if os.name == "nt":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0  # SW_HIDE
+        kwargs["startupinfo"] = si
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    return _hidden_run(args, **kwargs)
+
 def _data_dir():
     if _is_frozen():
         return Path(sys.executable).parent
@@ -71,11 +81,11 @@ def check():
         return {"update": False, "reason": "no-git"}
     try:
         flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-        fetch = subprocess.run(["git", "fetch", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True, timeout=45, creationflags=flags)
+        fetch = _hidden_run(["git", "fetch", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True, timeout=45, creationflags=flags)
         if fetch.returncode != 0:
             return {"update": False, "error": "git fetch failed"}
-        local = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(ROOT), capture_output=True, text=True, creationflags=flags).stdout.strip()[:7]
-        remote = subprocess.run(["git", "rev-parse", "origin/main"], cwd=str(ROOT), capture_output=True, text=True, creationflags=flags).stdout.strip()[:7]
+        local = _hidden_run(["git", "rev-parse", "HEAD"], cwd=str(ROOT), capture_output=True, text=True, creationflags=flags).stdout.strip()[:7]
+        remote = _hidden_run(["git", "rev-parse", "origin/main"], cwd=str(ROOT), capture_output=True, text=True, creationflags=flags).stdout.strip()[:7]
         return {"update": local != remote, "local": local, "remote": remote, "repo": REPO, "mode": "git"}
     except Exception as e:
         return {"update": False, "error": str(e)}
@@ -114,7 +124,7 @@ def apply_and_restart():
     if not (ROOT / ".git").exists():
         return {"ok": False, "message": "No es un clon de git"}
     try:
-        pull = subprocess.run(["git", "pull", "--ff-only", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True, timeout=120, creationflags=flags)
+        pull = _hidden_run(["git", "pull", "--ff-only", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True, timeout=120, creationflags=flags)
         if pull.returncode != 0:
             return {"ok": False, "message": "git pull failed"}
     except Exception as e:
