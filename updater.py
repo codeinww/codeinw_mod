@@ -350,6 +350,8 @@ def run_update_helper_cli(encoded_config):
 
         # Copy the staged payload into the installation volume before the atomic swap.
         replacement = target.with_name(target.name + ".update-new")
+        backup_tmp = backup.with_name(backup.name + ".new")
+        backup_created = False
         try:
             if replacement.exists():
                 replacement.unlink()
@@ -359,10 +361,12 @@ def run_update_helper_cli(encoded_config):
             if expected and not hmac.compare_digest(_sha256_file(replacement), expected):
                 raise RuntimeError("El SHA-256 de la copia temporal no coincide")
 
-            # Keep a verified backup; os.replace performs the final same-volume swap.
-            if backup.exists():
-                backup.unlink()
-            shutil.copy2(target, backup)
+            # Build a fresh backup atomically; never restore an old/stale .bak.
+            if backup_tmp.exists():
+                backup_tmp.unlink()
+            shutil.copy2(target, backup_tmp)
+            os.replace(backup_tmp, backup)
+            backup_created = True
             os.replace(replacement, target)
             if expected and not hmac.compare_digest(_sha256_file(target), expected):
                 raise RuntimeError("El EXE instalado no pasó la verificación SHA-256")
@@ -393,7 +397,7 @@ def run_update_helper_cli(encoded_config):
             )
         except Exception:
             # If final swap happened but startup/verification failed, restore old EXE.
-            if backup.exists():
+            if backup_created and backup.exists():
                 restore = target.with_name(target.name + ".restore")
                 try:
                     shutil.copy2(backup, restore)
@@ -408,16 +412,23 @@ def run_update_helper_cli(encoded_config):
                     replacement.unlink()
             except Exception:
                 pass
+            try:
+                if backup_tmp.exists():
+                    backup_tmp.unlink()
+            except Exception:
+                pass
 
-        try:
-            shutil.rmtree(staging_dir, ignore_errors=True)
-        except Exception:
-            pass
+        shutil.rmtree(staging_dir, ignore_errors=True)
         return 0
     except Exception as exc:
         message = f"No se pudo completar la actualización: {exc}"
         _write_update_log(log_file or _helper_log_path(), "ERROR: " + message)
         _show_update_error(message + "\n\nRegistro: " + str(log_file or _helper_log_path()))
+        try:
+            if config.get("staging_dir"):
+                shutil.rmtree(config["staging_dir"], ignore_errors=True)
+        except Exception:
+            pass
         return 1
 
 
