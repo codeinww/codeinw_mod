@@ -197,6 +197,7 @@ def remove_one_friend(self, user_id):
     except Exception as e:
         return f"Error: {e}"
 
+
 _Api = _ns["Api"]
 _Api.check_update = lambda self: _updater.check()
 _Api.apply_update = lambda self: _updater.apply_and_restart()
@@ -214,6 +215,26 @@ _Api.list_guilds = tools_extra.list_guilds
 _Api.list_voice = tools_extra.list_voice
 _Api.rich_profile = tools_extra.rich_profile
 _Api.tray_toggle = tools_extra.tray_toggle
+
+def _listar_cuentas_guardadas(self):
+    try:
+        known = load_known_tokens() or []
+    except Exception:
+        known = []
+    out = []
+    for t in known:
+        if not isinstance(t, dict):
+            continue
+        item = dict(t)
+        item["from_cache"] = True
+        item["source"] = item.get("source") or "Guardada"
+        # ensure UI has a display name
+        item["username"] = item.get("username") or item.get("global_name") or item.get("name") or (item.get("id") or "cuenta")
+        item["global_name"] = item.get("global_name") or item.get("username") or item.get("name") or ""
+        out.append(item)
+    return out
+_Api.listar_cuentas_guardadas = _listar_cuentas_guardadas
+
 
 if __name__ == "__main__":
     import os
@@ -255,6 +276,15 @@ if __name__ == "__main__":
                 for name in ("updater.js", "social-nav.js", "tools-nav.js"):
                     js = (_ROOT / "web" / "js" / name).read_text(encoding="utf-8")
                     window.evaluate_js(js)
+                # force account list refresh after UI is ready
+                window.evaluate_js("""
+                    setTimeout(function(){
+                        if (typeof refreshSavedAccounts === 'function') {
+                            refreshSavedAccounts('splashTokenList');
+                            refreshSavedAccounts('popoverTokenList');
+                        }
+                    }, 600);
+                """)
             except Exception:
                 traceback.print_exc()
 
