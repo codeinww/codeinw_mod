@@ -1,7 +1,12 @@
 <div class="page-title">Configuraciones</div>
 <div class="card" style="margin-bottom:16px">
   <h3>Versión</h3>
-  <div id="appVersion" style="font-size:13px;color:#999;font-family:var(--font-mono)">Cargando…</div>
+  
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="checkUpdateBtn" onclick="manualCheckUpdate()">Buscar actualizaciones</button>
+    <span id="updateCheckStatus" style="font-size:12px;color:#999;align-self:center"></span>
+  </div>
+<div id="appVersion" style="font-size:13px;color:#999;font-family:var(--font-mono)">Cargando…</div>
 </div>
 <div id="visualSaveStatus" role="status" aria-live="polite">Preferencias locales</div>
         <div class="page-sub">codeinw • @fintadcholo — Personalización premium de tema, densidad, acentos y comportamiento.</div>
