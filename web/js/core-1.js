@@ -36,6 +36,9 @@
   function actualizar_spotify_ui(sp) {
     const pill = document.getElementById('spotifyDockPill');
     const txt = document.getElementById('spotifyDockText');
+    const dockArtist = document.getElementById('spotifyDockArtist');
+    const dockArt = document.getElementById('spotifyDockArt');
+    const dockArtPlaceholder = document.getElementById('spotifyDockArtPlaceholder');
     const dot = document.getElementById('spotifyDot');
     const popTrack = document.getElementById('spPopTrack');
     const popArtist = document.getElementById('spPopArtist');
@@ -48,7 +51,8 @@
       const artist = sp.artist || '';
       const label = artist ? `${track} — ${artist}` : track;
       lastSpotifyText = label;
-      txt.textContent = label;
+      txt.textContent = track;
+      if (dockArtist) dockArtist.textContent = artist || sp.album || (sp.playing ? 'Reproduciendo ahora' : 'En pausa');
       if (popTrack) popTrack.textContent = track;
       if (popArtist) popArtist.textContent = artist || sp.album || 'Spotify';
       if (popStatus) popStatus.style.display = 'none';
@@ -78,6 +82,13 @@
       const art = document.getElementById('spAlbumArt');
       if (art) {
         const url = sp.album_art || sp.thumbnail || sp.art_url || '';
+        const dockImage = document.getElementById('spotifyDockArt');
+        const dockPlaceholder = document.getElementById('spotifyDockArtPlaceholder');
+        if (dockImage) {
+          if (url) { dockImage.src = url; dockImage.style.display = 'block'; }
+          else { dockImage.removeAttribute('src'); dockImage.style.display = 'none'; }
+        }
+        if (dockPlaceholder) dockPlaceholder.style.display = url ? 'none' : 'grid';
         const tid = sp.track_id || key;
         if (url) {
           if (__artCache[tid] && art.getAttribute('src') === __artCache[tid]) {
@@ -107,6 +118,9 @@
     } else {
       lastSpotifyText = '';
       __playbackClock = null;
+      if (dockArtist) dockArtist.textContent = 'Sin reproducción';
+      if (dockArt) { dockArt.removeAttribute('src'); dockArt.style.display = 'none'; }
+      if (dockArtPlaceholder) dockArtPlaceholder.style.display = 'grid';
       pill.classList.remove('show');
       document.getElementById('spotifyPopover')?.classList.remove('show');
     }
