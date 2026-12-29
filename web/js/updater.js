@@ -1,91 +1,90 @@
-/* in-app updater — clean bottom toast */
+/* in-app updater — premium toast */
 (function () {
   if (window.__codeinwUpdater) return;
   window.__codeinwUpdater = true;
 
-  var style = document.createElement('style');
+  var style = document.createElement("style");
   style.textContent = `
     #updateToast {
-      position: fixed; bottom: 18px; right: 18px; z-index: 20000;
-      display: flex; align-items: center; gap: 10px;
+      position: fixed; bottom: 20px; right: 20px; z-index: 20000;
+      display: flex; align-items: center; gap: 12px;
       background: #030303; color: #f5f5f5;
-      border: 1px solid #252525; border-radius: 999px;
-      padding: 8px 12px 8px 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
-      font-family: Inter, system-ui, sans-serif; font-size: 12.5px;
+      border: 1px solid #2a2a2a; border-radius: 14px;
+      padding: 12px 14px 12px 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);
+      font-family: Inter, system-ui, sans-serif; font-size: 13px;
       -webkit-app-region: no-drag;
-      opacity: 0; transform: translateY(8px);
-      transition: opacity .25s ease, transform .25s ease;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .3s ease, transform .3s ease;
+      max-width: 320px;
     }
     #updateToast.show { opacity: 1; transform: translateY(0); }
     #updateToast .dot {
-      width: 6px; height: 6px; border-radius: 50%; background: #fff;
-      box-shadow: 0 0 8px rgba(255,255,255,.5); flex-shrink: 0;
+      width: 8px; height: 8px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 10px rgba(255,255,255,.4); flex-shrink: 0;
     }
+    #updateToast .txt { flex: 1; line-height: 1.3; }
+    #updateToast .txt small { display: block; color: #777; font-size: 11px; margin-top: 2px; }
     #updateToast button {
-      background: #0c0c0c; color: #fff; border: 1px solid #505050;
-      border-radius: 999px; padding: 5px 12px; cursor: pointer;
-      font-weight: 600; font-size: 12px; margin-left: 4px;
+      background: #0c0c0c; color: #fff; border: 1px solid #404040;
+      border-radius: 10px; padding: 6px 14px; cursor: pointer;
+      font-weight: 600; font-size: 12px;
     }
-    #updateToast button:hover { border-color: #888; }
+    #updateToast button:hover { border-color: #888; background: #141414; }
     #updateToast .x {
-      background: transparent; border: 0; color: #666; cursor: pointer;
-      font-size: 14px; padding: 0 2px; margin-left: 2px;
+      background: transparent; border: 0; color: #555; cursor: pointer;
+      font-size: 16px; padding: 0 4px; margin-left: 2px;
     }
     #updateToast .x:hover { color: #aaa; }
   `;
   document.head.appendChild(style);
 
-  function toast(state, detail) {
-    var t = document.getElementById('updateToast');
+  function toast(state, info) {
+    var t = document.getElementById("updateToast");
     if (!t) {
-      t = document.createElement('div');
-      t.id = 'updateToast';
+      t = document.createElement("div");
+      t.id = "updateToast";
       document.body.appendChild(t);
     }
-    if (state === 'loading') {
-      t.innerHTML = '<span class="dot"></span><span>Actualizando…</span>';
-    } else if (state === 'error') {
-      t.innerHTML = '<span class="dot" style="background:#666"></span><span class="message">No se pudo aplicar la actualización</span><button class="x" onclick="this.parentElement.remove()">✕</button>';
-      var message = t.querySelector('.message');
-      if (message && detail) message.textContent = String(detail);
+    if (state === "loading") {
+      t.innerHTML = '<span class="dot"></span><span class="txt">Actualizando…</span>';
+    } else if (state === "error") {
+      t.innerHTML = '<span class="dot" style="background:#666"></span><span class="txt">No se pudo actualizar<small>Revisa la conexión</small></span><button class="x" onclick="this.parentElement.remove()">✕</button>';
     } else {
+      var ver = (info && info.remote) ? info.remote : "";
       t.innerHTML =
         '<span class="dot"></span>' +
-        '<span>Actualización lista</span>' +
+        '<span class="txt">Nueva versión<small>' + ver + '</small></span>' +
         '<button onclick="applyCodeinwUpdate()">Actualizar</button>' +
         '<button class="x" onclick="this.parentElement.classList.remove(\'show\')">✕</button>';
     }
-    requestAnimationFrame(function () { t.classList.add('show'); });
+    requestAnimationFrame(function () { t.classList.add("show"); });
     return t;
   }
 
   window.applyCodeinwUpdate = async function () {
-    toast('loading');
+    toast("loading");
     try {
-      var r = await pyApi('apply_update');
-      if (r && r.ok === false) toast('error', r.message || 'El actualizador rechazó la operación');
+      var r = await pyApi("apply_update");
+      if (r && r.ok === false) toast("error");
     } catch (e) {
-      toast('error', e && e.message ? e.message : String(e));
+      toast("error");
     }
   };
 
   async function check() {
     try {
-      if (typeof pyApi !== 'function') return;
-      var r = await pyApi('check_update');
-      if (r && r.update) {
-        if (r.exe_url) toast('ready');
-        else toast('error', 'El último Release no contiene codeinw.exe');
-      }
+      if (typeof pyApi !== "function") return;
+      var r = await pyApi("check_update");
+      if (r && r.update) toast("ready", r);
     } catch (e) {}
   }
 
   function boot() {
-    setTimeout(check, 2200);
-    setInterval(check, 20 * 60 * 1000);
+    setTimeout(check, 2500);
+    setInterval(check, 15 * 60 * 1000);
   }
 
   if (window.pywebview && window.pywebview.api) boot();
-  else window.addEventListener('pywebviewready', boot);
+  else window.addEventListener("pywebviewready", boot);
 })();
