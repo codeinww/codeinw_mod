@@ -13,11 +13,31 @@ import updater as _updater
 def _bot():
     return _ns.get("bot")
 
+def _person(obj):
+    user = getattr(obj, "user", None)
+    if user is not None and getattr(user, "id", None):
+        return user
+    return obj
+
+def _name(user):
+    for attr in ("global_name", "display_name", "name", "username"):
+        val = getattr(user, attr, None)
+        if val and "Relationship" not in str(val):
+            return str(val)
+    uid = getattr(user, "id", None)
+    return str(uid) if uid else "usuario"
+
 def _avatar(user):
     try:
-        return str(user.display_avatar.url)
+        url = str(user.display_avatar.url)
+        if url:
+            return url
     except Exception:
-        return ""
+        pass
+    uid = getattr(user, "id", None)
+    if uid:
+        return f"https://cdn.discordapp.com/embed/avatars/{(int(uid) >> 22) % 6}.png"
+    return ""
 
 def _ready(bot):
     try:
@@ -33,10 +53,10 @@ def list_open_dms(self):
     for ch in list(getattr(bot, "private_channels", []) or []):
         kind = type(ch).__name__
         if kind == "DMChannel":
-            user = getattr(ch, "recipient", None)
+            user = _person(getattr(ch, "recipient", None))
             items.append({
                 "id": str(getattr(ch, "id", "")),
-                "name": getattr(user, "global_name", None) or getattr(user, "name", None) or "DM",
+                "name": _name(user) if user else "DM",
                 "avatar": _avatar(user) if user else "",
             })
         elif kind == "GroupChannel":
@@ -52,10 +72,11 @@ def list_friends(self):
     if not _ready(bot):
         return {"ok": False, "items": [], "message": "Sin sesión"}
     items = []
-    for user in list(getattr(bot, "friends", []) or []):
+    for rel in list(getattr(bot, "friends", []) or []):
+        user = _person(rel)
         items.append({
-            "id": str(getattr(user, "id", "")),
-            "name": getattr(user, "global_name", None) or getattr(user, "name", None) or str(user),
+            "id": str(getattr(user, "id", "") or getattr(rel, "id", "")),
+            "name": _name(user),
             "avatar": _avatar(user),
         })
     return {"ok": True, "items": items, "count": len(items)}
@@ -82,13 +103,41 @@ def close_one_dm(self, channel_id):
     except Exception as e:
         return f"Error: {e}"
 
+def close_all_dms(self, delay_ms=300):
+    def make():
+        async def _do():
+            bot = _bot()
+            try:
+                delay = max(0, int(delay_ms)) / 1000.0
+            except Exception:
+                delay = 0.3
+            closed = 0
+            for ch in list(getattr(bot, "private_channels", []) or []):
+                if type(ch).__name__ not in ("DMChannel", "GroupChannel"):
+                    continue
+                try:
+                    await ch.close()
+                    closed += 1
+                    if delay:
+                        await asyncio.sleep(delay)
+                except Exception:
+                    pass
+            return f"{closed} DMs cerradas"
+        return _do()
+    try:
+        return _run_on_bot(make, timeout=300)
+    except Exception as e:
+        return f"Error: {e}"
+
 def remove_one_friend(self, user_id):
     def make():
         async def _do():
             bot = _bot()
-            for user in list(getattr(bot, "friends", []) or []):
-                if str(getattr(user, "id", "")) == str(user_id):
-                    await user.remove_friend()
+            for rel in list(getattr(bot, "friends", []) or []):
+                user = _person(rel)
+                rid = str(getattr(user, "id", "") or getattr(rel, "id", ""))
+                if rid == str(user_id):
+                    await rel.remove_friend()
                     return "Amigo eliminado"
             return "No encontrado"
         return _do()
@@ -103,6 +152,7 @@ _Api.apply_update = lambda self: _updater.apply_and_restart()
 _Api.list_open_dms = list_open_dms
 _Api.list_friends = list_friends
 _Api.close_one_dm = close_one_dm
+_Api.close_all_dms = close_all_dms
 _Api.remove_one_friend = remove_one_friend
 
 if __name__ == "__main__":
