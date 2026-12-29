@@ -563,7 +563,7 @@ html[data-layout="upbar"] .account-popover .token-card {
 }
 
 /* The activity surface belongs to the content column, not the account rail. */
-html[data-layout="upbar"] .log-dock {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .log-dock {
   position: fixed !important;
   left: calc(var(--rail-w) + 18px) !important;
   right: 18px !important;
@@ -578,7 +578,7 @@ html[data-layout="upbar"] .log-dock {
   box-shadow: 0 18px 48px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.045) !important;
   z-index: 75 !important;
 }
-html[data-layout="upbar"] .log-resizer {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .log-resizer {
   position: fixed !important;
   left: calc(var(--rail-w) + 18px) !important;
   right: 18px !important;
@@ -590,7 +590,7 @@ html[data-layout="upbar"] .log-resizer {
   z-index: 76 !important;
   cursor: ns-resize;
 }
-html[data-layout="upbar"] .log-resizer::after {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .log-resizer::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -602,7 +602,7 @@ html[data-layout="upbar"] .log-resizer::after {
   background: #343434;
   transition: width .16s ease, background .16s ease;
 }
-html[data-layout="upbar"] .log-resizer:hover::after {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .log-resizer:hover::after {
   width: 64px;
   background: var(--accent);
 }
@@ -614,16 +614,16 @@ html[data-layout="upbar"] .log-header {
   letter-spacing: .12em;
 }
 html[data-layout="upbar"] .log-body { padding: 9px 15px !important; }
-html[data-layout="upbar"] .content {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .content {
   padding-bottom: calc(var(--log-h, 158px) + 42px) !important;
 }
-html[data-layout="upbar"] .app:has(#leftRail.is-collapsed) .log-dock {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .app:has(#leftRail.is-collapsed) .log-dock {
   left: 18px !important;
 }
-html[data-layout="upbar"] .app:has(#leftRail.is-collapsed) .log-resizer {
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .app:has(#leftRail.is-collapsed) .log-resizer {
   left: 18px !important;
 }
-html[data-layout="upbar"] #toastStack { bottom: calc(var(--log-h, 158px) + 28px) !important; }
+html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) #toastStack { bottom: calc(var(--log-h, 158px) + 28px) !important; }
 
 /* A little more breathing room in the account overview. */
 html[data-layout="upbar"] #tab-dashboard .hero-card {
@@ -757,8 +757,8 @@ html[data-layout="upbar"] #tab-dashboard .grid.grid-4 .card {
 .update-confirm-actions .btn.primary { background: var(--accent); color: #050505; }
 @media (max-width: 900px) {
   html[data-layout="upbar"] { --rail-w: 194px; }
-  html[data-layout="upbar"] .log-dock { left: calc(var(--rail-w) + 12px) !important; right: 12px !important; }
-  html[data-layout="upbar"] .log-resizer { left: calc(var(--rail-w) + 12px) !important; right: 12px !important; }
+  html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .log-dock { left: calc(var(--rail-w) + 12px) !important; right: 12px !important; }
+  html[data-layout="upbar"]:not([data-log-pos="right"]):not([data-log-pos="float"]) .log-resizer { left: calc(var(--rail-w) + 12px) !important; right: 12px !important; }
 }
 @media (max-width: 700px) {
   .update-confirm-box { padding: 20px; }
