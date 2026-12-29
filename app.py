@@ -337,6 +337,13 @@ if __name__ == "__main__":
             html_path = next((p for p in candidates if os.path.exists(p)), candidates[0])
         print("HTML path:", html_path, "exists:", os.path.exists(html_path))
         api = _Api()
+        icon_file = None
+        for p in [os.path.join(os.path.dirname(sys.executable), "icon", "app.ico"),
+                  os.path.join(_ROOT, "icon", "app.ico"),
+                  "icon/app.ico"]:
+            if os.path.exists(p):
+                icon_file = p
+                break
         window = webview.create_window(
             title="codeinw",
             url=html_path,
