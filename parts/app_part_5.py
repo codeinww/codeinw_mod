@@ -147,10 +147,23 @@
                     AUTOPULL_STATE['active'] = False; remove_task('autopull'); return 'Auto-Pull detenido'
                 elif op == 'anchor_start' and extra:
                     ps = extra.split('|')
-                    ANCHOR_STATE['user_id'] = int(ps[0]) if ps[0].isdigit() else bot.user.id
-                    ANCHOR_STATE['channel_id'] = int(ps[1]); ANCHOR_STATE['active'] = True
-                    register_task('anchor','Anti-Move (Ancla)', f'User {ANCHOR_STATE["user_id"]} -> VC {ANCHOR_STATE["channel_id"]}')
-                    return 'Ancla activada'
+                    try:
+                        uid = int(ps[0]); cid = int(ps[1])
+                        gid = int(ps[2]) if len(ps) > 2 else SERVER_ID_GLOBAL
+                        guild = bot.get_guild(gid)
+                        ch = guild.get_channel(cid) if guild else None
+                        if uid <= 0 or not guild or not ch or not isinstance(ch, (discord.VoiceChannel, discord.StageChannel)):
+                            return 'Servidor o canal de voz inválido'
+                        if not guild.get_member(uid):
+                            return 'La persona no está disponible en ese servidor'
+                    except (ValueError, IndexError, TypeError):
+                        return 'IDs inválidos'
+                    ANCHOR_STATE['guild_id'] = gid
+                    ANCHOR_STATE['user_id'] = uid
+                    ANCHOR_STATE['channel_id'] = cid
+                    ANCHOR_STATE['active'] = True
+                    register_task('anchor','Correa', f'User {uid} -> VC {cid}')
+                    return 'Correa activada'
                 elif op == 'anchor_stop':
                     ANCHOR_STATE['active'] = False; remove_task('anchor'); return 'Ancla desactivada'
                 elif op == 'vc_mass_mute' and extra:
