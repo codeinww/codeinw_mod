@@ -1,0 +1,7 @@
+.heatmap-cell.lv4 { background: #5a5a5a; box-shadow: 0 0 8px rgba(255,255,255,0.08); }
+
+/* Force no blur on cards so music ink shows through */
+.card, .hero-card, .panel, .sidebar, .titlebar, .log-dock, .left-rail {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
