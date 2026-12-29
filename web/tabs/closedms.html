@@ -1,0 +1,19 @@
+<div class="page-title">Cerrar DMs</div>
+<div class="page-sub">Cierra las conversaciones abiertas de la cuenta.</div>
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Abiertas <span id="cdmCount" style="color:#999;font-weight:500;font-size:12px"></span></h3>
+    <div id="cdmList" style="min-height:120px;max-height:360px;overflow:auto">
+      <div style="color:#666;font-size:12.5px">Cargando…</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Acciones</h3>
+    <div style="font-size:12.5px;color:#999;margin-bottom:12px">Solo cierra el chat. No borra mensajes ni amigos.</div>
+    <div class="row">
+      <button class="btn" onclick="refreshOpenDms()">Actualizar</button>
+      <button class="btn danger" onclick="closeAllOpenDms()">Cerrar todas</button>
+    </div>
+    <div id="cdmStatus" style="margin-top:14px;font-size:12px;color:#999">—</div>
+  </div>
+</div>
