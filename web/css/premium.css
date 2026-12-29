@@ -1009,3 +1009,24 @@ html[data-layout="upbar"] .upbar-ico {
   opacity: .86;
 }
 html[data-layout="upbar"] .upbar-item.active .upbar-ico { opacity: 1; }
+
+
+/* Keep the compact server switcher reachable in Classic layout as well. */
+html[data-layout="classic"] .left-rail .rail-head {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px 0 9px !important;
+  margin: 0 0 5px !important;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+html[data-layout="classic"] .left-rail .rail-section-title,
+html[data-layout="classic"] .left-rail .rail-collapse {
+  display: none !important;
+}
+html[data-layout="classic"] .left-rail .rail-head-actions {
+  justify-content: center;
+  width: 100%;
+}
