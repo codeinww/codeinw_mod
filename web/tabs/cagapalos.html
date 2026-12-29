@@ -1,0 +1,73 @@
+<div class="hb-top">
+          <div>
+            <div class="page-title">Caga Palos</div>
+            <div class="page-sub">Agrega usuarios por ID con avatar real, activa acciones, rota apodos y enlaza HardBan LIVE.</div>
+          </div>
+          <div id="cpHbLiveBox" class="hb-live">
+            <span>HB LIVE <span id="cpHbLiveCount" class="hb-live-num">0</span></span>
+            <div class="hb-dots" id="cpHbDots"></div>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>
+              <span>Usuarios objetivo</span>
+              <span class="pm-actions">
+                <button class="pm-btn" title="Agregar" onclick="addCagaPalosUser()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="pm-btn" title="Quitar último" onclick="if(cpUsers.length){cpUsers.pop();renderCagaPalosUsers();}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </span>
+            </h3>
+            <label>Agregar usuario por ID</label>
+            <input id="cpAddUid" class="sensitive" placeholder="123456789012345678" oninput="previewUser(this.value, 'pv-cpAddUid')" onkeydown="if(event.key==='Enter') addCagaPalosUser()">
+            <div id="pv-cpAddUid" class="user-preview"></div>
+            <div id="cpUserList" class="cp-user-list"><div style="color:var(--text-muted);font-size:12px;padding:6px 2px">No hay usuarios agregados.</div></div>
+            <div class="row"><button class="btn danger sm" onclick="clearCagaPalosUsers()">Limpiar lista</button></div>
+          </div>
+
+          <div class="card">
+            <h3>Acciones & Rotación de Apodos</h3>
+            <label>Apodos para rotar (separados por coma)</label>
+            <input id="cpNickList" placeholder="apodo 1, apodo 2, apodo 3">
+            <label>Tiempo entre cambios de apodo (segundos)</label>
+            <input id="cpRotateSec" type="number" min="0.5" step="0.5" value="5">
+            <div class="cp-toggle-grid">
+              <div id="chip-cpMute" class="cp-toggle-chip" onclick="toggleCpChip('cpMute')">
+                <span class="cp-toggle-label">Mute</span>
+                <span class="cp-toggle-state" id="st-cpMute">OFF</span>
+                <input id="cpMute" type="checkbox" style="display:none" onchange="syncCpChipVisuals()">
+              </div>
+              <div id="chip-cpDeaf" class="cp-toggle-chip" onclick="toggleCpChip('cpDeaf')">
+                <span class="cp-toggle-label">Deaf</span>
+                <span class="cp-toggle-state" id="st-cpDeaf">OFF</span>
+                <input id="cpDeaf" type="checkbox" style="display:none" onchange="syncCpChipVisuals()">
+              </div>
+              <div id="chip-cpKick" class="cp-toggle-chip" onclick="toggleCpChip('cpKick')">
+                <span class="cp-toggle-label">Kick VC</span>
+                <span class="cp-toggle-state" id="st-cpKick">OFF</span>
+                <input id="cpKick" type="checkbox" style="display:none" onchange="syncCpChipVisuals()">
+              </div>
+              <div id="chip-cpNick" class="cp-toggle-chip is-on" onclick="toggleCpChip('cpNick')">
+                <span class="cp-toggle-label">Rotar Apodo</span>
+                <span class="cp-toggle-state" id="st-cpNick">ON</span>
+                <input id="cpNick" type="checkbox" checked style="display:none" onchange="syncCpChipVisuals()">
+              </div>
+              <div id="chip-cpChat" class="cp-toggle-chip" onclick="toggleCpChip('cpChat')">
+                <span class="cp-toggle-label">Borrar Mensajes</span>
+                <span class="cp-toggle-state" id="st-cpChat">OFF</span>
+                <input id="cpChat" type="checkbox" style="display:none" onchange="syncCpChipVisuals()">
+              </div>
+              <div id="chip-cpHardban" class="cp-toggle-chip" onclick="toggleCpHardbanLink()">
+                <span class="cp-toggle-label">HardBan LIVE</span>
+                <span class="cp-toggle-state" id="st-cpHardban">OFF</span>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn primary" onclick="syncCagaPalos(true)">Activar / Actualizar</button>
+              <button class="btn danger" onclick="syncCagaPalos(false)">Detener</button>
+            </div>
+          </div>
+        </div>

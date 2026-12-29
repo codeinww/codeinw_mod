@@ -1,0 +1,57 @@
+<div class="page-title">Servidores & Execute</div>
+        <div class="page-sub">Crear/borrar canales, Spam, Nuke, Ban All, Cloner y Backup de Perfil.</div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Execute: Canales & Spam</h3>
+            <label>Crear canales — Nombre</label><input id="mkchName" placeholder="nuevo-canal">
+            <label>Cantidad</label><input id="mkchAmt" type="number" value="5">
+            <div class="row"><button class="btn primary" onclick="runCmd('mkch', val('mkchName')+'|'+val('mkchAmt'))">Crear Canales</button></div>
+            <label>Borrar un canal — ID del Canal</label><input id="delChId" class="sensitive" placeholder="ID del canal a borrar">
+            <div class="row"><button class="btn danger" onclick="runCmd('del_ch', val('delChId'))">Borrar Canal</button></div>
+            <label>Spam en canal — ID Canal / Texto / Cantidad</label>
+            <input id="spamChId" class="sensitive" placeholder="ID del canal">
+            <input id="spamText" style="margin-top:6px" placeholder="Mensaje">
+            <input id="spamAmt" style="margin-top:6px" type="number" value="5">
+            <div class="row"><button class="btn danger" onclick="runCmd('spam', val('spamChId')+'|'+val('spamText')+'|'+val('spamAmt'))">Ejecutar Spam</button></div>
+          </div>
+
+          <div class="card">
+            <h3>Acciones Destructivas</h3>
+            <div class="row">
+              <button class="btn danger" onclick="runCmd('ban_all')">Ban All</button>
+              <button class="btn danger" onclick="runCmd('nuke')">Nuke Canales</button>
+            </div>
+            <label>Remover Amigos (delay ms)</label><input id="rmFriendsDelay" type="number" value="900">
+            <div class="row"><button class="btn danger" onclick="runCmd('remove_friends', val('rmFriendsDelay'))">Remover Amigos</button></div>
+            <label>Salir de servidores (whitelist IDs coma)</label><input id="leaveWl" class="sensitive" placeholder="ID1, ID2 (opcional)">
+            <div class="row"><button class="btn danger" onclick="runCmd('leave_guilds', val('leaveWl'))">Leave Guilds</button></div>
+          </div>
+
+          <div class="card">
+            <h3>Clonar Servidor & Backups</h3>
+            <label>ID Servidor Origen</label><input id="cloneSrcG" class="sensitive" placeholder="ID Origen">
+            <label>ID Servidor Destino</label><input id="cloneDstG" class="sensitive" placeholder="ID Destino">
+            <div class="row">
+              <button class="btn primary" onclick="runCmd('clone_server', val('cloneSrcG')+'|'+val('cloneDstG'))">Clonar Servidor</button>
+              <button class="btn" onclick="runCmd('backup_guild_json')">Backup JSON</button>
+              <button class="btn" onclick="runCmd('scrape_icons')">Scrape Icons</button>
+            </div>
+            <div class="row">
+              <button class="btn" onclick="runCmd('export_data', 'friends')">Exportar Amigos</button>
+              <button class="btn" onclick="runCmd('export_data', 'guilds')">Exportar Servers</button>
+              <button class="btn" onclick="openBackupsFolder()">Abrir ./backups</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Backup & Clonar Perfil</h3>
+            <label>ID del usuario a clonar</label>
+            <input id="cloneUserId" class="sensitive" placeholder="ID de usuario" oninput="previewUser(this.value, 'pv-cloneUserId')">
+            <div id="pv-cloneUserId" class="user-preview"></div>
+            <div class="row">
+              <button class="btn" onclick="runCmd('backup_own_profile')">Backup de mi perfil</button>
+              <button class="btn primary" onclick="runCmd('clone_profile', val('cloneUserId'))">Clonar (auto-backup)</button>
+              <button class="btn" onclick="runCmd('restore_avatar_url', '')">Restaurar original</button>
+            </div>
+          </div>
+        </div>

@@ -1,0 +1,55 @@
+<div class="page-title">Voice Control & Robar Voice Channel</div>
+        <div class="page-sub">Utilidades de voz, movimiento, protección y Voice Spy.</div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Robar Voice Channel (Intercambiar Salas)</h3>
+            <label>ID Canal A</label><input id="vcStealA" class="sensitive" placeholder="ID Canal A">
+            <label>ID Canal B</label><input id="vcStealB" class="sensitive" placeholder="ID Canal B">
+            <div class="row">
+              <button class="btn primary" onclick="runCmd('vc_steal_swap', `${val('vcStealA')}|${val('vcStealB')}`)">Robar / Intercambiar</button>
+              <button class="btn" onclick="runCmd('vc_move_all', `${val('vcStealA')}|${val('vcStealB')}`)">Mover A → B</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Acciones Masivas & Farm 24/7</h3>
+            <label>ID Canal de Voz</label><input id="vcTargetId" class="sensitive" placeholder="ID Canal de Voz">
+            <div class="row">
+              <button class="btn danger" onclick="runCmd('vc_disconnect_all', val('vcTargetId'))">Desconectar</button>
+              <button class="btn" onclick="runCmd('vc_mass_mute', val('vcTargetId')+'|1')">Mute All</button>
+              <button class="btn" onclick="runCmd('vc_mass_mute', val('vcTargetId')+'|0')">Unmute All</button>
+              <button class="btn" onclick="runCmd('vc_mass_deaf', val('vcTargetId')+'|1')">Deaf All</button>
+              <button class="btn" onclick="runCmd('vc_mass_deaf', val('vcTargetId')+'|0')">Undeaf All</button>
+            </div>
+            <div class="row">
+              <button class="btn primary" onclick="runCmd('farm_vc_start', val('vcTargetId')+'|1|1')">Farm Call 24/7</button>
+              <button class="btn" onclick="runCmd('farm_vc_stop')">Stop Farm</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Rebote Ping-Pong & Elevador</h3>
+            <label>IDs Objetivos (coma)</label><input id="vcLoopTargets" class="sensitive" placeholder="123, 456">
+            <label>IDs Canales (coma)</label><input id="vcLoopChannels" class="sensitive" placeholder="canal1, canal2, canal3">
+            <div class="row">
+              <button class="btn primary" onclick="startElevator()">Elevador</button>
+              <button class="btn" onclick="runCmd('elevator_stop')">Stop Elevador</button>
+              <button class="btn primary" onclick="startPingPong()">Rebote</button>
+              <button class="btn" onclick="runCmd('pingpong_stop')">Stop Rebote</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Imán (Auto-Pull), Ancla, Correa & Proteger</h3>
+            <label>ID Usuario</label><input id="vcUtilUid" class="sensitive" placeholder="ID Usuario" oninput="previewUser(this.value, 'pv-vcUtilUid')">
+            <div id="pv-vcUtilUid" class="user-preview"></div>
+            <label>ID Canal (para Ancla)</label><input id="vcAnchorCid" class="sensitive" placeholder="ID Canal">
+            <div class="row">
+              <button class="btn" onclick="runCmd('autopull_start', JSON.stringify({targets:[val('vcUtilUid')]}))">Imán</button>
+              <button class="btn" onclick="runCmd('anchor_start', val('vcUtilUid')+'|'+val('vcAnchorCid'))">Ancla</button>
+              <button class="btn" onclick="runCmd('leash_start', '|'+val('vcUtilUid'))">Correa</button>
+              <button class="btn primary" onclick="runCmd('protect_add', val('vcUtilUid'))">Proteger</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Voice Spy <button class="btn sm" onclick="refreshVoiceSpy()">Actualizar</button></h3>
+          <div id="voiceSpyBox" class="grid grid-3" style="margin-top:8px;color:var(--text-dim);font-size:12px">Pulsa Actualizar para ver las salas de voz ocupadas.</div>
+        </div>
