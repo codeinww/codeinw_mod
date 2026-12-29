@@ -1,5 +1,6 @@
 """codeinw entry. Loads app parts, adds in-app updater, then starts."""
 from pathlib import Path
+import asyncio
 
 _ROOT = Path(__file__).resolve().parent
 _parts = sorted(_ROOT.glob("app_part_*.py"))
@@ -9,9 +10,100 @@ exec(compile(_src, str(_ROOT / "app.py"), "exec"), _ns)
 
 import updater as _updater
 
+def _bot():
+    return _ns.get("bot")
+
+def _avatar(user):
+    try:
+        return str(user.display_avatar.url)
+    except Exception:
+        return ""
+
+def _ready(bot):
+    try:
+        return bool(bot and bot.is_ready())
+    except Exception:
+        return False
+
+def list_open_dms(self):
+    bot = _bot()
+    if not _ready(bot):
+        return {"ok": False, "items": [], "message": "Sin sesión"}
+    items = []
+    for ch in list(getattr(bot, "private_channels", []) or []):
+        kind = type(ch).__name__
+        if kind == "DMChannel":
+            user = getattr(ch, "recipient", None)
+            items.append({
+                "id": str(getattr(ch, "id", "")),
+                "name": getattr(user, "global_name", None) or getattr(user, "name", None) or "DM",
+                "avatar": _avatar(user) if user else "",
+            })
+        elif kind == "GroupChannel":
+            items.append({
+                "id": str(getattr(ch, "id", "")),
+                "name": getattr(ch, "name", None) or "Grupo",
+                "avatar": "",
+            })
+    return {"ok": True, "items": items, "count": len(items)}
+
+def list_friends(self):
+    bot = _bot()
+    if not _ready(bot):
+        return {"ok": False, "items": [], "message": "Sin sesión"}
+    items = []
+    for user in list(getattr(bot, "friends", []) or []):
+        items.append({
+            "id": str(getattr(user, "id", "")),
+            "name": getattr(user, "global_name", None) or getattr(user, "name", None) or str(user),
+            "avatar": _avatar(user),
+        })
+    return {"ok": True, "items": items, "count": len(items)}
+
+def _run_on_bot(coro_factory, timeout=25):
+    bot = _bot()
+    if not bot or not getattr(bot, "loop", None):
+        return "Sin sesión"
+    fut = asyncio.run_coroutine_threadsafe(coro_factory(), bot.loop)
+    return fut.result(timeout=timeout)
+
+def close_one_dm(self, channel_id):
+    def make():
+        async def _do():
+            bot = _bot()
+            for ch in list(getattr(bot, "private_channels", []) or []):
+                if str(getattr(ch, "id", "")) == str(channel_id):
+                    await ch.close()
+                    return "DM cerrada"
+            return "No encontrada"
+        return _do()
+    try:
+        return _run_on_bot(make)
+    except Exception as e:
+        return f"Error: {e}"
+
+def remove_one_friend(self, user_id):
+    def make():
+        async def _do():
+            bot = _bot()
+            for user in list(getattr(bot, "friends", []) or []):
+                if str(getattr(user, "id", "")) == str(user_id):
+                    await user.remove_friend()
+                    return "Amigo eliminado"
+            return "No encontrado"
+        return _do()
+    try:
+        return _run_on_bot(make)
+    except Exception as e:
+        return f"Error: {e}"
+
 _Api = _ns["Api"]
 _Api.check_update = lambda self: _updater.check()
 _Api.apply_update = lambda self: _updater.apply_and_restart()
+_Api.list_open_dms = list_open_dms
+_Api.list_friends = list_friends
+_Api.close_one_dm = close_one_dm
+_Api.remove_one_friend = remove_one_friend
 
 if __name__ == "__main__":
     import os
@@ -50,8 +142,9 @@ if __name__ == "__main__":
 
         def _boot():
             try:
-                js = (_ROOT / "web" / "js" / "updater.js").read_text(encoding="utf-8")
-                window.evaluate_js(js)
+                for name in ("updater.js", "social-nav.js"):
+                    js = (_ROOT / "web" / "js" / name).read_text(encoding="utf-8")
+                    window.evaluate_js(js)
             except Exception:
                 traceback.print_exc()
 
