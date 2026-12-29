@@ -12,6 +12,14 @@ import threading
 import time
 import urllib.request
 from datetime import datetime, timezone
+
+# The updater launches a copy of this same one-file EXE in helper mode.
+# Exit before importing Discord/webview or starting the normal application.
+if len(sys.argv) > 1 and sys.argv[1] == "--codeinw-update-helper":
+    import updater as _update_helper
+    _helper_code = _update_helper.run_update_helper_cli(sys.argv[2] if len(sys.argv) > 2 else "")
+    raise SystemExit(_helper_code)
+
 import discord
 from discord.ext import commands
 
