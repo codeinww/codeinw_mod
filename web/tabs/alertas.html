@@ -1,0 +1,16 @@
+<div class="page-title">Alertas</div>
+<div class="page-sub">Aviso cuando un usuario entra a voz o cambia de estado.</div>
+<div class="grid grid-2">
+  <div class="card">
+    <label>ID de usuario</label>
+    <input id="alUid" class="sensitive" placeholder="ID" onkeydown="if(event.key==='Enter') addAlertUser()">
+    <div class="row">
+      <button class="btn primary" onclick="addAlertUser()">Agregar</button>
+      <button class="btn" onclick="runCmd('stalker_clear')">Limpiar</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>En vivo</h3>
+    <div id="alertLive" style="max-height:260px;overflow:auto;font-size:12px;color:#ccc">Sin alertas</div>
+  </div>
+</div>
