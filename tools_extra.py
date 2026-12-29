@@ -159,6 +159,14 @@ def rich_profile(self, uid):
         banner = f"https://cdn.discordapp.com/banners/{user.get('id')}/{data['banner']}.{bext}?size=600"
     accent = user.get("accent_color") or data.get("accent_color") or 0
     accent_hex = f"#{int(accent):06x}" if accent else ""
+    premium_since = data.get("premium_since") or user.get("premium_since") or ""
+    boost_since = data.get("premium_guild_since") or user.get("premium_guild_since") or ""
+    created_ts = ""
+    try:
+        sid = int(user.get("id") or uid)
+        created_ts = str(int(((sid >> 22) + 1420070400000) / 1000))
+    except Exception:
+        pass
     return {
         "ok": True,
         "id": str(user.get("id") or uid),
@@ -168,8 +176,11 @@ def rich_profile(self, uid):
         "banner": banner,
         "accent": accent_hex,
         "nitro": nitro,
+        "nitro_type": int(user.get("premium_type") or data.get("premium_type") or 0),
+        "premium_since": premium_since,
+        "boost_since": boost_since,
         "badges": ", ".join(names) or "—",
-        "created": "",
+        "created": created_ts,
     }
 
 def tray_toggle(self):
@@ -184,3 +195,94 @@ def tray_toggle(self):
         return "Oculta"
     except Exception as e:
         return f"Error: {e}"
+
+
+
+def backup_dm(self, target, save_media="0"):
+    """Backup messages of a DM/channel. target = user id or channel id. save_media = '1' to download attachments."""
+    import os, json, time
+    from pathlib import Path
+    def make():
+        async def _do():
+            bot = _bot()
+            if not _ready(bot):
+                return {"ok": False, "message": "Sin sesión"}
+            # resolve channel
+            ch = None
+            try:
+                ch = bot.get_channel(int(target)) or await bot.fetch_channel(int(target))
+            except Exception:
+                ch = None
+            if not ch:
+                try:
+                    user = bot.get_user(int(target)) or await bot.fetch_user(int(target))
+                    if user:
+                        ch = await user.create_dm()
+                except Exception:
+                    pass
+            if not ch:
+                return {"ok": False, "message": "Canal o usuario no encontrado"}
+            # collect messages
+            msgs = []
+            async for m in ch.history(limit=None):
+                msgs.append(m)
+            msgs.reverse()
+            # folder
+            base = Path(os.environ.get("APPDATA", str(Path.home()))) / "codeinw" / "backups"
+            base.mkdir(parents=True, exist_ok=True)
+            name = getattr(ch, "name", None) or getattr(getattr(ch, "recipient", None), "name", None) or str(target)
+            folder = base / f"{name}_{getattr(ch, 'id', target)}_{int(time.time())}"
+            folder.mkdir(exist_ok=True)
+            assets = folder / "assets"
+            if save_media == "1":
+                assets.mkdir(exist_ok=True)
+            out = []
+            for m in msgs:
+                atts = []
+                for a in getattr(m, "attachments", []) or []:
+                    item = {"id": str(a.id), "name": a.filename, "url": a.url, "size": a.size, "type": a.content_type}
+                    if save_media == "1":
+                        try:
+                            data = await a.read()
+                            p = assets / f"{a.id}_{a.filename}"
+                            p.write_bytes(data)
+                            item["local"] = str(p.name)
+                        except Exception:
+                            pass
+                    atts.append(item)
+                out.append({
+                    "id": str(m.id),
+                    "author": str(getattr(m.author, "id", "")),
+                    "name": getattr(m.author, "display_name", None) or getattr(m.author, "name", ""),
+                    "content": m.content or "",
+                    "ts": int(m.created_at.timestamp()) if getattr(m, "created_at", None) else 0,
+                    "attachments": atts,
+                })
+            meta = {"id": str(getattr(ch, "id", "")), "name": name, "count": len(out), "saved": time.time()}
+            (folder / "backup.json").write_text(json.dumps({"meta": meta, "messages": out}, ensure_ascii=False, indent=2), encoding="utf-8")
+            return {"ok": True, "message": f"{len(out)} mensajes en {folder.name}", "folder": str(folder), "count": len(out)}
+        return _do()
+    try:
+        return _run_on_bot(make, timeout=600)
+    except Exception as e:
+        return {"ok": False, "message": str(e)}
+
+def list_backups(self):
+    import os, json
+    from pathlib import Path
+    base = Path(os.environ.get("APPDATA", str(Path.home()))) / "codeinw" / "backups"
+    if not base.exists():
+        return {"ok": True, "items": []}
+    items = []
+    for d in sorted(base.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        if not d.is_dir():
+            continue
+        jf = d / "backup.json"
+        meta = {}
+        if jf.exists():
+            try:
+                meta = json.loads(jf.read_text(encoding="utf-8")).get("meta") or {}
+            except Exception:
+                pass
+        items.append({"folder": d.name, "path": str(d), "count": meta.get("count") or 0, "name": meta.get("name") or d.name})
+    return {"ok": True, "items": items}
