@@ -5,17 +5,18 @@ import sys
 import shutil
 import zipfile
 import tempfile
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = "locksix66-alt/codeinw_mod"
 ZIP_URL = f"https://github.com/{REPO}/archive/refs/heads/main.zip"
+API_COMMITS = f"https://api.github.com/repos/{REPO}/commits/main"
 
 def _is_frozen():
     return getattr(sys, "frozen", False)
 
 def _data_dir():
-    """Where the app reads its files from. For EXE, next to the executable."""
     if _is_frozen():
         return Path(sys.executable).parent
     return ROOT
@@ -26,28 +27,48 @@ def _run(args, timeout=40):
 def _git(*args, timeout=40):
     return _run(["git", *args], timeout=timeout)
 
+def _get_remote_sha():
+    """Return short SHA of origin/main, or None on any error."""
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            API_COMMITS,
+            headers={"User-Agent": "codeinw", "Accept": "application/vnd.github.v3+json"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.loads(r.read().decode())
+            return (data.get("sha") or "")[:7] or None
+    except Exception:
+        return None
+
 def check():
     if _is_frozen():
-        # Compare stored version next to EXE vs remote
         ver_file = _data_dir() / ".version"
-        local = ver_file.read_text(encoding="utf-8").strip() if ver_file.exists() else ""
-        try:
-            import urllib.request
-            # Get latest commit sha from GitHub API
-            req = urllib.request.Request(
-                f"https://api.github.com/repos/{REPO}/commits/main",
-                headers={"User-Agent": "codeinw", "Accept": "application/vnd.github.v3+json"}
-            )
-            with urllib.request.urlopen(req, timeout=10) as r:
-                import json
-                remote = json.loads(r.read().decode()).get("sha", "")[:7]
-            if not local:
-                # First run: save current and don't nag
+        local = ""
+        if ver_file.exists():
+            try:
+                local = ver_file.read_text(encoding="utf-8").strip()
+            except Exception:
+                local = ""
+        remote = _get_remote_sha()
+        # No connection or private repo: do not show update
+        if not remote:
+            return {"update": False, "error": "no-remote", "local": local or "?", "repo": REPO}
+        # First run: save and stay quiet
+        if not local:
+            try:
                 ver_file.write_text(remote, encoding="utf-8")
-                return {"update": False, "local": remote, "remote": remote, "repo": REPO, "mode": "zip"}
-            return {"update": local != remote, "local": local, "remote": remote, "repo": REPO, "mode": "zip"}
-        except Exception as e:
-            return {"update": False, "error": str(e)}
+            except Exception:
+                pass
+            return {"update": False, "local": remote, "remote": remote, "repo": REPO, "mode": "zip"}
+        return {
+            "update": local != remote,
+            "local": local,
+            "remote": remote,
+            "repo": REPO,
+            "mode": "zip",
+        }
+    # Source / git mode
     if not (ROOT / ".git").exists():
         return {"update": False, "reason": "no-git"}
     try:
@@ -65,7 +86,7 @@ def check():
 def apply_and_restart():
     data = _data_dir()
     if _is_frozen():
-        # Download zip and extract next to EXE
+        remote = _get_remote_sha()
         try:
             import urllib.request
             tmp = Path(tempfile.mkdtemp())
@@ -73,50 +94,34 @@ def apply_and_restart():
             urllib.request.urlretrieve(ZIP_URL, zpath)
             with zipfile.ZipFile(zpath) as z:
                 z.extractall(tmp)
-            # The zip extracts to codeinw_mod-main/
             src = next(tmp.glob("codeinw_mod-*"), None)
             if not src:
                 return {"ok": False, "message": "Zip inválido"}
-            # Copy key files next to EXE
             for name in ("app.py", "tools_extra.py", "updater.py", "requirements.txt"):
                 p = src / name
                 if p.exists():
                     shutil.copy2(p, data / name)
-            # Copy parts/
-            parts_src = src / "parts"
-            parts_dst = data / "parts"
-            if parts_src.exists():
-                if parts_dst.exists():
-                    shutil.rmtree(parts_dst)
-                shutil.copytree(parts_src, parts_dst)
-            # Copy web/
-            web_src = src / "web"
-            web_dst = data / "web"
-            if web_src.exists():
-                if web_dst.exists():
-                    shutil.rmtree(web_dst)
-                shutil.copytree(web_src, web_dst)
+            for folder in ("parts", "web", "workers", "core"):
+                s = src / folder
+                d = data / folder
+                if s.exists():
+                    if d.exists():
+                        shutil.rmtree(d)
+                    shutil.copytree(s, d)
             shutil.rmtree(tmp, ignore_errors=True)
         except Exception as e:
-            return {"ok": False, "message": f"Update failed: {e}"}
-        # Restart EXE
+            return {"ok": False, "message": f"No se pudo descargar: {e}"}
+        # Save version BEFORE exiting
+        if remote:
+            try:
+                (data / ".version").write_text(remote, encoding="utf-8")
+            except Exception:
+                pass
         flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
         subprocess.Popen([sys.executable], cwd=str(data), creationflags=flags, close_fds=True)
         os._exit(0)
-        # Save new version
-        try:
-            import urllib.request, json
-            req = urllib.request.Request(
-                f"https://api.github.com/repos/{REPO}/commits/main",
-                headers={"User-Agent": "codeinw", "Accept": "application/vnd.github.v3+json"}
-            )
-            with urllib.request.urlopen(req, timeout=10) as r:
-                sha = json.loads(r.read().decode()).get("sha", "")[:7]
-            (_data_dir() / ".version").write_text(sha, encoding="utf-8")
-        except Exception:
-            pass
-        return {"ok": True, "message": "Actualizado. Reiniciando..."}
-    # Normal git mode
+        return {"ok": True, "message": "Actualizado"}
+    # Git mode
     if not (ROOT / ".git").exists():
         return {"ok": False, "message": "No es un clon de git"}
     try:
