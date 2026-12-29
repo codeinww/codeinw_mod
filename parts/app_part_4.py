@@ -130,7 +130,7 @@
                         if after.mute or after.deaf:
                             await member.edit(mute=False, deafen=False); ui_log(f'Protección activa: Unmuted/Undeafened {member.display_name}')
                     except Exception: pass
-                if ANCHOR_STATE['active'] and member.id == ANCHOR_STATE['user_id']:
+                if ANCHOR_STATE['active'] and member.id == ANCHOR_STATE['user_id'] and member.guild.id == ANCHOR_STATE.get('guild_id'):
                     if after.channel and after.channel.id != ANCHOR_STATE['channel_id']:
                         ac = local_bot.get_channel(ANCHOR_STATE['channel_id'])
                         if ac:
