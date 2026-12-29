@@ -1,0 +1,175 @@
+"""Extra tools API: scanner, open dms, profile, lists, tray."""
+import asyncio
+import json
+import os
+import re
+from pathlib import Path
+
+_ns = {}
+def bind(ns, bot, person, name, avatar, ready, run_on_bot):
+    global _ns, _bot, _person, _name, _avatar, _ready, _run_on_bot
+    _ns = ns
+    _bot = bot
+    _person = person
+    _name = name
+    _avatar = avatar
+    _ready = ready
+    _run_on_bot = run_on_bot
+
+
+def scan_local_tokens(self):
+    import re
+    bases = [
+        Path(os.environ.get("APPDATA", "")) / "discord" / "Local Storage" / "leveldb",
+        Path(os.environ.get("APPDATA", "")) / "discordcanary" / "Local Storage" / "leveldb",
+        Path(os.environ.get("APPDATA", "")) / "discordptb" / "Local Storage" / "leveldb",
+    ]
+    pat = re.compile(rb"[\w-]{24}\.[\w-]{6}\.[\w-]{27,}")
+    found, seen = [], set()
+    for base in bases:
+        if not base.exists():
+            continue
+        for f in base.glob("*"):
+            if f.suffix.lower() not in (".ldb", ".log"):
+                continue
+            try:
+                data = f.read_bytes()
+            except Exception:
+                continue
+            for m in pat.findall(data):
+                tok = m.decode("utf-8", "ignore")
+                if tok in seen:
+                    continue
+                seen.add(tok)
+                found.append({"token": tok, "name": base.parent.parent.name, "source": base.parent.parent.name})
+    return {"ok": True, "items": found, "count": len(found)}
+
+def open_dms(self, raw):
+    def make():
+        async def _do():
+            bot = _bot()
+            opened = 0
+            for part in str(raw or "").replace("\n", ",").split(","):
+                part = part.strip()
+                if not part.isdigit():
+                    continue
+                try:
+                    user = bot.get_user(int(part)) or await bot.fetch_user(int(part))
+                    if user:
+                        await user.create_dm()
+                        opened += 1
+                        await asyncio.sleep(0.4)
+                except Exception:
+                    pass
+            return f"{opened} DMs abiertas"
+        return _do()
+    try:
+        return _run_on_bot(make, timeout=120)
+    except Exception as e:
+        return f"Error: {e}"
+
+def clear_friend_dms(self, extra="800|0"):
+    def make():
+        async def _do():
+            bot = _bot()
+            parts = str(extra or "800|0").split("|")
+            delay = max(0.2, int(parts[0]) / 1000.0) if parts and parts[0].isdigit() else 0.8
+            friends = {getattr(_person(f), "id", None) for f in list(getattr(bot, "friends", []) or [])}
+            dms = [c for c in list(getattr(bot, "private_channels", []) or []) if type(c).__name__ == "DMChannel"]
+            cleared = 0
+            for dm in dms:
+                rec = getattr(dm, "recipient", None)
+                if not rec or rec.id not in friends:
+                    continue
+                async for msg in dm.history(limit=None):
+                    if getattr(msg.author, "id", None) == getattr(bot.user, "id", None):
+                        try:
+                            await msg.delete()
+                            cleared += 1
+                            await asyncio.sleep(delay)
+                        except Exception:
+                            pass
+            return f"{cleared} mensajes borrados"
+        return _do()
+    try:
+        return _run_on_bot(make, timeout=600)
+    except Exception as e:
+        return f"Error: {e}"
+
+def list_guilds(self):
+    bot = _bot()
+    if not _ready(bot):
+        return {"ok": False, "items": [], "message": "Sin sesión"}
+    items = []
+    for g in list(getattr(bot, "guilds", []) or []):
+        icon = ""
+        try:
+            icon = str(g.icon.url) if g.icon else ""
+        except Exception:
+            icon = ""
+        items.append({"id": str(g.id), "name": g.name, "icon": icon})
+    return {"ok": True, "items": items}
+
+def list_voice(self, channel_id):
+    bot = _bot()
+    if not _ready(bot):
+        return {"ok": False, "items": [], "message": "Sin sesión"}
+    try:
+        ch = bot.get_channel(int(channel_id))
+    except Exception:
+        ch = None
+    if not ch or not hasattr(ch, "members"):
+        return {"ok": False, "items": [], "message": "Canal inválido"}
+    items = []
+    for m in list(ch.members):
+        items.append({"id": str(m.id), "name": _name(m), "avatar": _avatar(m)})
+    return {"ok": True, "items": items}
+
+def rich_profile(self, uid):
+    import urllib.request
+    token = (_ns.get("TOKEN_GLOBAL") or "").strip()
+    if not token:
+        return {"ok": False, "message": "Sin sesión"}
+    try:
+        req = urllib.request.Request(
+            f"https://discord.com/api/v10/users/{uid}/profile",
+            headers={"Authorization": token, "User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as res:
+            data = json.loads(res.read().decode("utf-8"))
+    except Exception as e:
+        return {"ok": False, "message": "No se pudo leer"}
+    user = data.get("user") or {}
+    flags = int(user.get("public_flags") or 0)
+    names = []
+    for bit, name in ((1, "Staff"), (2, "Partner"), (4, "HypeSquad"), (8, "Bug Hunter"), (64, "Bravery"), (128, "Brilliance"), (256, "Balance"), (512, "Early"), (16384, "Bug Hunter 2"), (131072, "Dev"), (262144, "Mod"), (4194304, "Active")):
+        if flags & bit:
+            names.append(name)
+    nitro = {0: "None", 1: "Classic", 2: "Nitro", 3: "Basic"}.get(int(user.get("premium_type") or data.get("premium_type") or 0), "None")
+    av = ""
+    if user.get("avatar"):
+        ext = "gif" if str(user["avatar"]).startswith("a_") else "png"
+        av = f"https://cdn.discordapp.com/avatars/{user.get('id')}/{user['avatar']}.{ext}?size=128"
+    return {
+        "ok": True,
+        "id": str(user.get("id") or uid),
+        "name": user.get("global_name") or user.get("username") or "",
+        "username": user.get("username") or "",
+        "avatar": av,
+        "nitro": nitro,
+        "badges": ", ".join(names) or "—",
+        "created": "",
+    }
+
+def tray_toggle(self):
+    win = _ns.get("window_reference")
+    if not win:
+        return "Sin ventana"
+    try:
+        if getattr(win, "hidden", False):
+            win.show()
+            return "Visible"
+        win.hide()
+        return "Oculta"
+    except Exception as e:
+        return f"Error: {e}"
