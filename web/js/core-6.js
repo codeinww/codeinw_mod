@@ -8,7 +8,12 @@
     } catch (e) {}
   })();
 
-    
+    // The OLED migration above is retained for legacy preference cleanup.
+    // Re-apply the selected theme afterwards so its palette is not overwritten.
+    if (typeof window.applyThemePalette === 'function') {
+      window.applyThemePalette(document.documentElement.getAttribute('data-theme') || 'oled');
+    }
+
   } catch (bootErr) {
     console.error('boot', bootErr);
     try { addLog('Boot warning: ' + (bootErr.message || bootErr)); } catch (_) {}

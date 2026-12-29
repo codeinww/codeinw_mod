@@ -37,7 +37,9 @@
       if (p.shadows) { applyShadows(p.shadows); const el = document.getElementById('setShadows'); if (el) el.value = p.shadows; }
       if (p.logPos) { applyLogPos(p.logPos); const el = document.getElementById('setLogPos'); if (el) el.value = p.logPos; }
       if (p.bgColor) { const el = document.getElementById('setBgColor'); if (el) el.value = p.bgColor; applyBgColor(p.bgColor); }
-      if (p.accent) { const el = document.getElementById('setAccent'); if (el) el.value = p.accent; applyAccent(p.accent); }
+      // Named themes own their accent color. Keep legacy custom accents only
+      // when no recognized theme has been selected.
+      if (p.accent && !validThemes.includes(p.theme)) { const el = document.getElementById('setAccent'); if (el) el.value = p.accent; applyAccent(p.accent); }
       if (typeof p.glow !== 'undefined') { const el = document.getElementById('setGlow'); if (el) el.value = p.glow; applyGlow(p.glow); }
       if (p.radius) { const el = document.getElementById('setRadius'); if (el) el.value = p.radius; applyRadius(p.radius); }
       if (p.sidebarW) { const el = document.getElementById('setSidebarW'); if (el) el.value = p.sidebarW; applySidebarW(p.sidebarW); }
