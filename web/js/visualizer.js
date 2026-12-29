@@ -249,7 +249,11 @@
 
   const previousSpotifyUi = window.actualizar_spotify_ui;
   window.actualizar_spotify_ui = function (s) {
-    if (typeof previousSpotifyUi === "function") previousSpotifyUi(s);
+    try {
+      if (typeof previousSpotifyUi === "function") previousSpotifyUi(s);
+    } catch (error) {
+      console.warn("[visualizer] Spotify UI refresh failed:", error);
+    }
     applySpotifyState(s);
   };
 

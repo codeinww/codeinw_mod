@@ -281,20 +281,25 @@ def spotify_local_worker():
                 try:
                     api_st = _SPOTIFY_WEB.playback()
                     if api_st and (api_st.get("track") or api_st.get("title")):
-                        st = {
-                            "listening": True,
-                            "playing": bool(api_st.get("playing")),
-                            "track": api_st.get("track") or api_st.get("title") or "",
-                            "artist": api_st.get("artist") or "",
-                            "album": api_st.get("album") or "",
-                            "track_id": api_st.get("track_id") or "",
-                            "album_art": api_st.get("album_art") or api_st.get("albumArt") or api_st.get("art_url") or "",
-                            "thumbnail": api_st.get("album_art") or api_st.get("albumArt") or "",
-                            "art_url": api_st.get("album_art") or api_st.get("albumArt") or "",
-                            "position": api_st.get("position") or api_st.get("progressMs") or 0,
-                            "duration": api_st.get("duration") or api_st.get("durationMs") or 0,
-                            "source": "Spotify API",
-                        }
+                        # If the Web API cache says "paused" but Windows SMTC
+                        # reports Spotify actively playing, keep the live local state.
+                        api_playing = bool(api_st.get("playing"))
+                        local_playing = bool(st.get("playing"))
+                        if api_playing or not local_playing:
+                            st = {
+                                "listening": True,
+                                "playing": api_playing,
+                                "track": api_st.get("track") or api_st.get("title") or "",
+                                "artist": api_st.get("artist") or "",
+                                "album": api_st.get("album") or "",
+                                "track_id": api_st.get("track_id") or "",
+                                "album_art": api_st.get("album_art") or api_st.get("albumArt") or api_st.get("art_url") or "",
+                                "thumbnail": api_st.get("album_art") or api_st.get("albumArt") or "",
+                                "art_url": api_st.get("album_art") or api_st.get("albumArt") or "",
+                                "position": api_st.get("position") or api_st.get("progressMs") or 0,
+                                "duration": api_st.get("duration") or api_st.get("durationMs") or 0,
+                                "source": "Spotify API",
+                            }
                 except Exception:
                     pass
             sig = json.dumps(st, sort_keys=True, default=str)

@@ -305,6 +305,11 @@ return "ok"
                     "durationMs": api_st.get("duration") or api_st.get("durationMs") or 0,
                     "source": "Spotify API",
                 }
+                # Spotify Web API can briefly return a cached paused track while
+                # the desktop client is already playing again. Prefer live SMTC
+                # playback in that case; otherwise keep Web API metadata/progress.
+                if not out["playing"] and isinstance(local, dict) and local.get("playing"):
+                    return local
                 return out
             return local if isinstance(local, dict) else {"listening": False, "playing": False}
         except Exception as e:

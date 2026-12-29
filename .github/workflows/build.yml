@@ -36,8 +36,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
-      - name: Validate Python sources
-        run: python -m compileall -q app.py core workers tools_extra.py updater.py
+      - name: Validate assembled application fragments
+        run: python validate_bundle.py
+
+      - name: Validate Python modules
+        run: python -m compileall -q app.py core workers tools_extra.py updater.py validate_bundle.py
 
       - name: Build EXE
         run: pyinstaller --noconfirm --clean codeinw.spec
