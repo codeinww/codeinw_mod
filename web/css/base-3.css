@@ -1,0 +1,528 @@
+  @media (prefers-reduced-motion: reduce) { .btn, .nav-item { transition: none !important; } }
+
+
+/* Visual polish: consistent surfaces and responsive motion */
+.card, .hero-card, #splashPicker, .token-card { border-radius: var(--radius); }
+.card { border-color: color-mix(in srgb, var(--border-strong) 75%, var(--accent) 12%); }
+.card:hover { border-color: color-mix(in srgb, var(--border-strong) 55%, var(--accent) 35%); }
+.page-title { letter-spacing: -0.035em; }
+button, select, input { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+
+/* ============================================================
+   OLED LOCK — True Black + Glass monocromático (siempre gana)
+   ============================================================ */
+
+html, body {
+  background: #000000 !important;
+  color: var(--text);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at top, #101010 0%, #030303 35%, #000000 75%) !important;
+}
+
+body::after {
+  opacity: var(--glow-opacity) !important;
+  background:
+    radial-gradient(600px circle at 12% 0%, rgba(255,255,255,0.04), transparent 55%),
+    radial-gradient(420px circle at 88% 100%, rgba(255,255,255,0.02), transparent 55%) !important;
+}
+
+/* Scrollbar negra minimal */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #000000; }
+::-webkit-scrollbar-thumb { background: #252525; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #505050; }
+
+/* Titlebar integrada */
+.titlebar {
+  background: #000000 !important;
+  border-bottom: 1px solid #252525 !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.04) !important;
+  backdrop-filter: none !important;
+}
+
+.brand {
+  color: #F5F5F5 !important;
+  text-shadow: 0 0 24px rgba(255,255,255,0.25), 0 0 48px rgba(255,255,255,0.08) !important;
+}
+.brand:hover {
+  color: #FFFFFF !important;
+  text-shadow: 0 0 32px rgba(255,255,255,0.4), 0 0 60px rgba(255,255,255,0.12) !important;
+}
+
+.sidebar {
+  background: #000000 !important;
+  border-right: 1px solid #252525 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.nav-item {
+  color: #999999 !important;
+  border: 1px solid transparent !important;
+  transition: all 0.18s ease !important;
+}
+.nav-item:hover {
+  background: #080808 !important;
+  color: #F5F5F5 !important;
+  border-color: #252525 !important;
+}
+.nav-item.active {
+  background: #0C0C0C !important;
+  color: #F5F5F5 !important;
+  border-color: rgba(255,255,255,0.18) !important;
+  box-shadow: inset 3px 0 0 #F5F5F5, 0 0 16px rgba(255,255,255,0.06) !important;
+}
+
+/* Cards — glass + edge lighting */
+.card, .hero-card {
+  background: #030303 !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  border-radius: var(--radius) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,0.08),
+    0 4px 20px rgba(0,0,0,0.6) !important;
+  backdrop-filter: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease !important;
+}
+.card:hover, .hero-card:hover {
+  border-color: rgba(255,255,255,0.30) !important;
+  box-shadow:
+    0 0 20px rgba(255,255,255,0.06),
+    inset 0 1px 2px rgba(255,255,255,0.12),
+    0 4px 24px rgba(0,0,0,0.7) !important;
+}
+
+html[data-card-style="flat"] .card {
+  background: #030303 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-card-style="glass"] .card {
+  background: rgba(3, 3, 3, 0.85) !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* Buttons */
+.btn {
+  background: #0C0C0C !important;
+  border: 1px solid #252525 !important;
+  color: #F5F5F5 !important;
+  border-radius: 10px !important;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease !important;
+}
+.btn:hover {
+  background: #121212 !important;
+  border-color: #505050 !important;
+  box-shadow: 0 0 12px rgba(255,255,255,0.04) !important;
+  transform: translateY(-1px) !important;
+}
+.btn:active {
+  transform: scale(0.97) !important;
+}
+.btn.primary {
+  background: #F5F5F5 !important;
+  border-color: #F5F5F5 !important;
+  color: #000000 !important;
+  box-shadow: 0 0 20px rgba(255,255,255,0.08) !important;
+}
+.btn.primary:hover {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+.btn.danger {
+  background: transparent !important;
+  border-color: #252525 !important;
+  color: #C8C8C8 !important;
+}
+.btn.danger:hover {
+  border-color: #505050 !important;
+  color: #F5F5F5 !important;
+  background: #080808 !important;
+}
+.btn.active {
+  color: #F5F5F5 !important;
+  border-color: rgba(255,255,255,0.30) !important;
+  background: rgba(255,255,255,0.06) !important;
+}
+
+/* Inputs */
+input, select, textarea {
+  background: #080808 !important;
+  border: 1px solid #252525 !important;
+  color: #F5F5F5 !important;
+  border-radius: 10px !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #505050 !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.06), 0 0 18px rgba(255,255,255,0.04) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #5A5A5A !important;
+}
+
+/* Log dock */
+.log-dock {
+  background: #000000 !important;
+  border-top: 1px solid #252525 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.log-header {
+  border-bottom: 1px solid #252525 !important;
+  color: #999999 !important;
+}
+.log-body { color: #C8C8C8 !important; }
+.log-ts { color: #5A5A5A !important; }
+
+/* Splash logo glow (letras, no rectángulo) */
+.splash-logo {
+  color: #F5F5F5 !important;
+  text-shadow: 0 0 40px rgba(255,255,255,0.2), 0 0 80px rgba(255,255,255,0.06) !important;
+}
+.splash-logo:hover {
+  text-shadow: 0 0 50px rgba(255,255,255,0.35), 0 0 100px rgba(255,255,255,0.1) !important;
+}
+.splash-login-btn {
+  background: #0C0C0C !important;
+  border: 1px solid #252525 !important;
+  color: #F5F5F5 !important;
+}
+.splash-login-btn:hover {
+  border-color: #505050 !important;
+  background: #121212 !important;
+  box-shadow: 0 0 24px rgba(255,255,255,0.06) !important;
+}
+
+/* Toasts monocromáticos */
+.toast {
+  background: #030303 !important;
+  border: 1px solid #252525 !important;
+  border-left: 3px solid #F5F5F5 !important;
+}
+.toast.warn { border-left-color: #C8C8C8 !important; }
+.toast.success { border-left-color: #B0B0B0 !important; }
+.toast.stalker { border-left-color: #E0E0E0 !important; }
+
+/* Pills */
+.pill-mini { border-color: #252525 !important; color: #999999 !important; background: #080808 !important; }
+.pill-mini.ok { color: #B0B0B0 !important; border-color: #505050 !important; background: #0C0C0C !important; }
+.pill-mini.warn { color: #C8C8C8 !important; border-color: #505050 !important; background: #0C0C0C !important; }
+
+/* Page titles */
+.page-title {
+  color: #F5F5F5 !important;
+  text-shadow: 0 0 24px rgba(255,255,255,0.08) !important;
+}
+.page-sub { color: #999999 !important; }
+
+/* Win buttons */
+.win-btn { color: #999999 !important; }
+.win-btn:hover { background: #080808 !important; border-color: #252525 !important; color: #F5F5F5 !important; }
+.win-btn.close:hover { background: #1a1a1a !important; border-color: #505050 !important; color: #F5F5F5 !important; }
+
+/* Content area transparent so body gradient shows */
+.content { background: transparent !important; }
+.main-wrap { background: transparent !important; }
+
+/* Switch */
+.switch-input:checked { background: #F5F5F5 !important; border-color: #F5F5F5 !important; }
+.switch-input:checked::before { background: #000000 !important; }
+
+/* Progress */
+.prog-fill {
+  background: linear-gradient(90deg, #505050, #F5F5F5) !important;
+}
+.progress-fill.nitro, .progress-fill.boost {
+  background: linear-gradient(90deg, #505050, #F5F5F5) !important;
+  box-shadow: 0 0 12px rgba(255,255,255,0.15) !important;
+}
+
+/* Heatmap levels monochrome */
+.heatmap div.lv1 { background: rgba(255,255,255,0.08) !important; }
+.heatmap div.lv2 { background: rgba(255,255,255,0.16) !important; }
+.heatmap div.lv3 { background: rgba(255,255,255,0.28) !important; }
+.heatmap div.lv4 { background: rgba(255,255,255,0.45) !important; }
+
+/* Account dock */
+.account-dock {
+  background: #030303 !important;
+  border: 1px solid #252525 !important;
+}
+.account-dock:hover {
+  border-color: #505050 !important;
+  box-shadow: 0 0 16px rgba(255,255,255,0.06) !important;
+}
+
+/* Kill blue tones from pure-oled overrides */
+html[data-theme="pure-oled"] .card,
+html[data-theme="oled"] .card {
+  background: #030303 !important;
+}
+
+/* Patcher panel on dashboard */
+.patcher-list { display: flex; flex-direction: column; gap: 8px; }
+.patcher-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px;
+  background: #000000; border: 1px solid #252525;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.patcher-row:hover {
+  border-color: #505050;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 18px rgba(255,255,255,0.04);
+}
+.patcher-name { font-size: 13.5px; font-weight: 600; color: #F5F5F5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.patcher-meta { font-size: 11.5px; color: #999999; margin-top: 4px; font-family: var(--font-mono); }
+.pill-mini.patched { color: #B0B0B0; border-color: #505050; background: #0C0C0C; }
+.pill-mini.unpatched { color: #C8C8C8; border-color: #505050; background: #080808; }
+.pill-mini.ready { color: #F5F5F5; border-color: #505050; }
+
+/* Patcher tab */
+.patcher-console {
+  min-height: 140px; max-height: 240px; overflow-y: auto;
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
+  color: rgba(245,245,245,0.84); white-space: pre-wrap;
+  background: #000; border: 1px solid #252525; border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.patch-confirm {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(0,0,0,0.82); backdrop-filter: blur(12px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.patch-confirm.open, .patch-confirm:not([hidden]).open { display: flex; }
+.patch-confirm-card {
+  width: 100%; max-width: 420px; background: #000;
+  border: 1px solid #383838; border-radius: 24px; padding: 22px;
+  box-shadow: 0 0 0 1px #151515, 0 24px 90px #000, 0 0 42px rgba(255,255,255,0.07);
+  position: relative; overflow: hidden;
+}
+.patch-confirm-card::before {
+  content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+}
+
+/* === TRUE BLACK HARD LOCK + PATCHER BADGES === */
+.card, .hero-card, .panel, .token-card, .cp-user-card,
+.account-dock, .account-popover, #spotifyPopover,
+.confirm-box, .cmd-box, .toast, .prog-wrap {
+  background: #000000 !important;
+  border-color: #252525 !important;
+}
+.card:hover, .hero-card:hover {
+  background: #000000 !important;
+  border-color: #505050 !important;
+}
+html[data-card-style="glass"] .card {
+  background: rgba(0, 0, 0, 0.92) !important;
+  border-color: rgba(255,255,255,0.12) !important;
+}
+
+/* Patch badges — same language as standalone */
+.patch-badge {
+  display: inline-flex; align-items: center;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 2px 9px; border-radius: 999px;
+  border: 1px solid #34343a; color: #999999; background: #000;
+  white-space: nowrap;
+}
+.patch-badge.patched {
+  color: #e5e7eb; border-color: #686c76; background: #101010;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 12px rgba(255,255,255,0.07);
+}
+.patch-badge.unpatched {
+  color: #ff747d; border-color: #a33b45; background: #19080b;
+  box-shadow: inset 0 1px 0 rgba(255,128,128,0.1), 0 0 12px rgba(255,57,64,0.12);
+}
+.patch-badge.ready {
+  color: #f5f5f5; border-color: #505050; background: #0c0c0c;
+  box-shadow: 0 0 12px rgba(255,255,255,0.12);
+}
+.patch-badge.warn {
+  color: #e8e0c8; border-color: #6a6040; background: #12100a;
+}
+.patch-badge.muted {
+  color: #666; border-color: #2a2a2a; background: #000;
+}
+
+/* Row edge signal */
+.patcher-row {
+  background: #000000 !important;
+  border: 1px solid #303030 !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 6px 22px rgba(0,0,0,0.5) !important;
+  position: relative;
+}
+.patcher-row.is-patched {
+  border-color: #505050 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 18px rgba(255,255,255,0.05) !important;
+}
+.patcher-row.is-patched::before {
+  content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #c8c8c8;
+  box-shadow: 0 0 10px rgba(255,255,255,0.25);
+}
+.patcher-row.is-unpatched {
+  border-color: #5a3030 !important;
+}
+.patcher-row.is-unpatched::before {
+  content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #ff747d;
+  box-shadow: 0 0 10px rgba(255,80,80,0.25);
+}
+.patcher-row.is-ready {
+  border-color: #404040 !important;
+}
+.patcher-row.is-ready::before {
+  content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #f5f5f5;
+}
+.patcher-path {
+  opacity: 0.65; font-size: 10.5px; word-break: break-all;
+}
+.patcher-row-left { min-width: 0; flex: 1; padding-left: 6px; }
+
+/* Kill residual blue-ish surfaces */
+.sidebar, .titlebar, .log-dock, .content, .main-wrap {
+  background: #000000 !important;
+}
+.nav-item:hover { background: #0c0c0c !important; }
+.nav-item.active {
+  background: #0c0c0c !important;
+  border-color: rgba(255,255,255,0.18) !important;
+}
+
+/* Particles OVER the UI so rain is visible */
+#bgCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 40 !important; /* particles; clicks pass through */
+  pointer-events: none !important;
+  opacity: 0.95 !important;
+}
+/* Keep interactions below particles working: canvas doesn't capture events */
+.app, .sidebar, .content, .titlebar, .main-wrap, .log-dock {
+  position: relative;
+}
+.sidebar { z-index: 60 !important; }
+.titlebar { z-index: 70 !important; }
+#toastStack, #cmdModal, #confirmModal, .patch-confirm,
+#spotifyPopover, .account-popover, #floatingTip, #switchBanner {
+  z-index: 10050 !important;
+}
+#splashScreen { z-index: 12000 !important; }
+/* Particles also visible on splash (canvas under splash but above black) */
+#splashScreen { background: transparent !important; }
+#splashScreen::before {
+  content: ""; position: absolute; inset: 0; background: #000000; z-index: -1;
+}
+
+/* Splash / token picker TRUE BLACK (no navy) */
+#splashPicker, #splashPicker.show {
+  background: #000000 !important;
+  border: 1px solid #252525 !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+}
+.token-card {
+  background: #000000 !important;
+  border: 1px solid #252525 !important;
+}
+.token-card:hover {
+  background: #0c0c0c !important;
+  border-color: #505050 !important;
+}
+#splashManualToken, #popoverManualToken, input.sensitive {
+  background: #000000 !important;
+  border-color: #252525 !important;
+}
+.splash-login-btn {
+  background: #0c0c0c !important;
+  border: 1px solid #252525 !important;
+  color: #f5f5f5 !important;
+}
+.splash-login-btn:hover {
+  border-color: #505050 !important;
+  background: #121212 !important;
+}
+
+
+/* Mouse-reactive card lighting */
+.card, .hero-card, .patcher-row, .cp-user-card, .hb-row {
+  background:
+    radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 40%),
+    #000000 !important;
+  transition: border-color 0.18s ease;
+}
+.card:hover, .hero-card:hover {
+  border-color: #505050 !important;
+}
+
+/* Hardban rows with avatar */
+.hb-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; margin-bottom: 8px;
+  border-radius: 12px; border: 1px solid #252525;
+}
+.hb-av-ph {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #999;
+  background: #0c0c0c !important;
+}
+
+/* Spotify progress */
+.sp-progress-wrap { margin: 12px 0 6px; }
+.sp-progress-track {
+  height: 4px; border-radius: 99px; background: #1a1a1a; overflow: hidden;
+}
+.sp-progress-fill {
+  height: 100%; width: 0%; background: #f5f5f5;
+  border-radius: 99px; box-shadow: 0 0 10px rgba(255,255,255,0.25);
+  transition: width 0.35s linear;
+}
+.sp-times {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: #666; margin-top: 4px;
+  font-family: var(--font-mono);
+}
+.sp-art-frame {
+  width: 56px; height: 56px; border-radius: 10px; overflow: hidden;
+  background: #0c0c0c; border: 1px solid #252525; flex-shrink: 0;
+  position: relative;
+}
+.sp-album { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp-art-placeholder {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #444; font-size: 18px;
+}
+
+/* Tab drag */
+.nav-item.dragging { opacity: 0.45; }
+.nav-item.drag-over { border-color: #505050 !important; box-shadow: 0 0 12px rgba(255,255,255,0.08); }
+
+/* Hash verify chips */
+.hash-chip {
+  font-size: 10.5px; font-family: var(--font-mono);
+  padding: 2px 8px; border-radius: 999px; border: 1px solid #303030; color: #999;
+}
+.hash-chip.ok { color: #e5e5e5; border-color: #505050; }
+.hash-chip.bad { color: #ff8a8a; border-color: #5a3030; }
+
+.heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.heatmap-cell {
+  aspect-ratio: 1; border-radius: 4px; background: #0c0c0c; border: 1px solid #1a1a1a;
+}
+.heatmap-cell.lv1 { background: #1a1a1a; }
+.heatmap-cell.lv2 { background: #2a2a2a; }
+.heatmap-cell.lv3 { background: #3f3f3f; }
