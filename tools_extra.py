@@ -149,13 +149,24 @@ def rich_profile(self, uid):
     av = ""
     if user.get("avatar"):
         ext = "gif" if str(user["avatar"]).startswith("a_") else "png"
-        av = f"https://cdn.discordapp.com/avatars/{user.get('id')}/{user['avatar']}.{ext}?size=128"
+        av = f"https://cdn.discordapp.com/avatars/{user.get('id')}/{user['avatar']}.{ext}?size=256"
+    banner = ""
+    if user.get("banner"):
+        bext = "gif" if str(user["banner"]).startswith("a_") else "png"
+        banner = f"https://cdn.discordapp.com/banners/{user.get('id')}/{user['banner']}.{bext}?size=600"
+    elif data.get("banner"):
+        bext = "gif" if str(data["banner"]).startswith("a_") else "png"
+        banner = f"https://cdn.discordapp.com/banners/{user.get('id')}/{data['banner']}.{bext}?size=600"
+    accent = user.get("accent_color") or data.get("accent_color") or 0
+    accent_hex = f"#{int(accent):06x}" if accent else ""
     return {
         "ok": True,
         "id": str(user.get("id") or uid),
         "name": user.get("global_name") or user.get("username") or "",
         "username": user.get("username") or "",
         "avatar": av,
+        "banner": banner,
+        "accent": accent_hex,
         "nitro": nitro,
         "badges": ", ".join(names) or "—",
         "created": "",
