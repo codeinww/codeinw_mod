@@ -1,239 +1,139 @@
-"""In-app updater for codeinw. Release builds come from GitHub Actions."""
-import hashlib
-import hmac
-import json
+"""In-app updater for codeinw. EXE updates via GitHub Releases."""
 import os
-import shutil
 import subprocess
 import sys
+import shutil
 import tempfile
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = "locksix66-alt/codeinw_mod"
 API_RELEASES = f"https://api.github.com/repos/{REPO}/releases/latest"
 
-
 def _is_frozen():
-    return bool(getattr(sys, "frozen", False))
-
+    return getattr(sys, "frozen", False)
 
 def _hidden_run(args, **kwargs):
-    """Run a command without opening a console window on Windows."""
+    """Run a command with no visible window on Windows."""
     if os.name == "nt":
-        startup = subprocess.STARTUPINFO()
-        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-        startup.wShowWindow = 0
-        kwargs["startupinfo"] = startup
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        kwargs["startupinfo"] = si
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
     return subprocess.run(args, **kwargs)
 
-
 def _data_dir():
-    return Path(sys.executable).parent if _is_frozen() else ROOT
-
-
-def _embedded_version():
-    if hasattr(sys, "_MEIPASS"):
-        try:
-            path = Path(sys._MEIPASS) / ".version"
-            if path.is_file():
-                return path.read_text(encoding="utf-8").strip()
-        except Exception:
-            pass
-    return ""
-
+    if _is_frozen():
+        return Path(sys.executable).parent
+    return ROOT
 
 def _get_latest_release():
-    """Return latest release tag, EXE URL and GitHub's SHA-256 digest."""
+    """Return {tag, exe_url, sha} or None."""
     try:
         import urllib.request
-
         req = urllib.request.Request(
             API_RELEASES,
-            headers={"User-Agent": "codeinw", "Accept": "application/vnd.github+json"},
+            headers={"User-Agent": "codeinw", "Accept": "application/vnd.github.v3+json"},
         )
-        with urllib.request.urlopen(req, timeout=15) as response:
-            release = json.loads(response.read().decode("utf-8"))
-
-        tag = str(release.get("tag_name") or "").strip()
-        if not tag:
-            return None
-
-        exe_asset = next(
-            (asset for asset in (release.get("assets") or [])
-             if str(asset.get("name") or "").lower() == "codeinw.exe"),
-            None,
-        )
-        if not exe_asset:
-            return {"tag": tag, "exe_url": None, "sha256": ""}
-
-        digest = str(exe_asset.get("digest") or "")
-        sha256 = digest.split(":", 1)[1].lower() if digest.lower().startswith("sha256:") else ""
-        return {
-            "tag": tag,
-            "exe_url": exe_asset.get("browser_download_url"),
-            "sha256": sha256,
-        }
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.loads(r.read().decode())
+        tag = data.get("tag_name") or ""
+        assets = data.get("assets") or []
+        exe_url = None
+        for a in assets:
+            if a.get("name", "").lower().endswith(".exe"):
+                exe_url = a.get("browser_download_url")
+                break
+        return {"tag": tag, "exe_url": exe_url} if tag else None
     except Exception:
         return None
 
-
 def check():
     if _is_frozen():
-        # The embedded tag is part of the EXE itself and is authoritative.
-        # Older builds did not embed a tag; their previous updater could stamp
-        # the newest tag into a sidecar without actually replacing the EXE.
-        # Treat those unversioned binaries as update candidates even if that
-        # legacy sidecar falsely claims they are current.
-        local = _embedded_version()
+        ver_file = _data_dir() / ".version"
+        local = ""
+        if ver_file.exists():
+            try:
+                local = ver_file.read_text(encoding="utf-8").strip()
+            except Exception:
+                local = ""
+        rel = _get_latest_release()
+        if not rel:
+            return {"update": False, "error": "no-release", "local": local or "?"}
+        remote = rel["tag"]
         if not local:
-            local = ""
-
-        release = _get_latest_release()
-        if not release:
-            return {"update": False, "error": "no-release", "local": local or "unknown"}
-        remote = release["tag"]
+            try:
+                ver_file.write_text(remote, encoding="utf-8")
+            except Exception:
+                pass
+            return {"update": False, "local": remote, "remote": remote, "repo": REPO}
         return {
-            "update": not local or local != remote,
-            "local": local or "unknown",
+            "update": local != remote,
+            "local": local,
             "remote": remote,
             "repo": REPO,
-            "exe_url": release.get("exe_url"),
-            "sha256": release.get("sha256") or "",
+            "exe_url": rel.get("exe_url"),
         }
-
+    # Source mode: git
     if not (ROOT / ".git").exists():
         return {"update": False, "reason": "no-git"}
     try:
         flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-        fetch = _hidden_run(
-            ["git", "fetch", "origin", "main"], cwd=str(ROOT),
-            capture_output=True, text=True, timeout=45, creationflags=flags,
-        )
-        if fetch.returncode:
+        fetch = _hidden_run(["git", "fetch", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True, timeout=45, creationflags=flags)
+        if fetch.returncode != 0:
             return {"update": False, "error": "git fetch failed"}
-        local_result = _hidden_run(
-            ["git", "rev-parse", "HEAD"], cwd=str(ROOT),
-            capture_output=True, text=True, timeout=15, creationflags=flags,
-        )
-        remote_result = _hidden_run(
-            ["git", "rev-parse", "origin/main"], cwd=str(ROOT),
-            capture_output=True, text=True, timeout=15, creationflags=flags,
-        )
-        if local_result.returncode or remote_result.returncode:
-            return {"update": False, "error": "No se pudieron comparar las versiones de Git"}
-        local = local_result.stdout.strip()[:7]
-        remote = remote_result.stdout.strip()[:7]
+        local = _hidden_run(["git", "rev-parse", "HEAD"], cwd=str(ROOT), capture_output=True, text=True, creationflags=flags).stdout.strip()[:7]
+        remote = _hidden_run(["git", "rev-parse", "origin/main"], cwd=str(ROOT), capture_output=True, text=True, creationflags=flags).stdout.strip()[:7]
         return {"update": local != remote, "local": local, "remote": remote, "repo": REPO, "mode": "git"}
-    except Exception as exc:
-        return {"update": False, "error": str(exc)}
-
-
-def _download_release_exe(release, destination):
-    import urllib.request
-
-    request = urllib.request.Request(
-        release["exe_url"],
-        headers={"User-Agent": "codeinw-updater"},
-    )
-    with urllib.request.urlopen(request, timeout=90) as response, open(destination, "wb") as output:
-        shutil.copyfileobj(response, output)
-
-    if not destination.is_file() or destination.stat().st_size < 5_000_000:
-        raise RuntimeError("El archivo descargado está incompleto o no parece un EXE válido")
-
-    expected = (release.get("sha256") or "").strip().lower()
-    if expected:
-        digest = hashlib.sha256(destination.read_bytes()).hexdigest().lower()
-        if not hmac.compare_digest(digest, expected):
-            raise RuntimeError("La verificación SHA-256 del EXE no coincide")
-
-
-def _schedule_windows_replace(current, new_exe, backup, version_file, version):
-    """Replace a running Windows EXE only after its process has exited."""
-    if os.name != "nt":
-        raise RuntimeError("La sustitución automática del EXE solo está disponible en Windows")
-    pid = os.getpid()
-    script_path = new_exe.parent / "apply_codeinw_update.cmd"
-    script = f"""@echo off
-setlocal DisableDelayedExpansion
-set "TARGET={current}"
-set "NEW={new_exe}"
-set "BACKUP={backup}"
-set "VERSION={version_file}"
-:wait_old
-tasklist /FI "PID eq {pid}" /FO CSV /NH | findstr /C:"{pid}" >nul
-if not errorlevel 1 (
-  timeout /t 1 /nobreak >nul
-  goto wait_old
-)
-if exist "%BACKUP%" del /f /q "%BACKUP%" >nul 2>&1
-move /y "%TARGET%" "%BACKUP%" >nul
-if errorlevel 1 goto failed
-move /y "%NEW%" "%TARGET%" >nul
-if errorlevel 1 (
-  move /y "%BACKUP%" "%TARGET%" >nul
-  goto failed
-)
-> "%VERSION%" echo {version}
-start "" "%TARGET%"
-del /f /q "%BACKUP%" >nul 2>&1
-del /f /q "%~f0" >nul 2>&1
-exit /b 0
-:failed
-echo No se pudo reemplazar codeinw.exe. Se conserva la copia de seguridad.
-exit /b 1
-"""
-    script_path.write_text(script, encoding="utf-8")
-    flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-    subprocess.Popen(["cmd.exe", "/c", str(script_path)], cwd=str(new_exe.parent), creationflags=flags, close_fds=True)
-
+    except Exception as e:
+        return {"update": False, "error": str(e)}
 
 def apply_and_restart():
+    data = _data_dir()
     if _is_frozen():
-        release = _get_latest_release()
-        if not release or not release.get("exe_url"):
-            return {"ok": False, "message": "No hay codeinw.exe en el último Release."}
-        if not release.get("tag"):
-            return {"ok": False, "message": "El Release no tiene una versión válida."}
-
-        temp_dir = Path(tempfile.mkdtemp(prefix="codeinw-update-"))
-        new_exe = temp_dir / "codeinw_new.exe"
+        rel = _get_latest_release()
+        if not rel or not rel.get("exe_url"):
+            return {"ok": False, "message": "No hay EXE en el último Release. Espera a que Actions termine."}
         try:
-            _download_release_exe(release, new_exe)
-            current = Path(sys.executable).resolve()
-            backup = current.with_suffix(current.suffix + ".bak")
-            version_file = current.parent / ".version"
-            _schedule_windows_replace(current, new_exe, backup, version_file, release["tag"])
+            import urllib.request
+            tmp = Path(tempfile.mkdtemp())
+            new_exe = tmp / "codeinw_new.exe"
+            urllib.request.urlretrieve(rel["exe_url"], new_exe)
+            # Replace current EXE
+            current = Path(sys.executable)
+            backup = current.with_suffix(".exe.bak")
+            if backup.exists():
+                backup.unlink()
+            shutil.move(str(current), str(backup))
+            shutil.move(str(new_exe), str(current))
+            # Save version BEFORE exit
+            try:
+                (data / ".version").write_text(rel["tag"], encoding="utf-8")
+            except Exception:
+                pass
+            # Restart
+            flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
+            subprocess.Popen([str(current)], cwd=str(data), creationflags=flags, close_fds=True)
             os._exit(0)
-        except Exception as exc:
-            shutil.rmtree(temp_dir, ignore_errors=True)
-            return {"ok": False, "message": f"No se pudo preparar la actualización: {exc}"}
-
+        except Exception as e:
+            return {"ok": False, "message": f"No se pudo actualizar: {e}"}
+        return {"ok": True}
+    # Git mode
     if not (ROOT / ".git").exists():
-        return {"ok": False, "message": "No es un clon de Git"}
-    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        return {"ok": False, "message": "No es un clon de git"}
     try:
-        pull = _hidden_run(
-            ["git", "pull", "--ff-only", "origin", "main"],
-            cwd=str(ROOT), capture_output=True, text=True, timeout=120,
-            creationflags=flags,
-        )
-        if pull.returncode:
-            detail = (pull.stderr or pull.stdout or "").strip()
-            return {"ok": False, "message": detail or "git pull failed"}
-    except Exception as exc:
-        return {"ok": False, "message": str(exc)}
-
-    restart_flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
-    python_exe = sys.executable
+        pull = _hidden_run(["git", "pull", "--ff-only", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True, timeout=120, creationflags=flags)
+        if pull.returncode != 0:
+            return {"ok": False, "message": "git pull failed"}
+    except Exception as e:
+        return {"ok": False, "message": str(e)}
+    flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
+    exe = sys.executable
     if os.name == "nt":
-        candidate = str(Path(python_exe).with_name("pythonw.exe"))
-        if Path(candidate).is_file():
-            python_exe = candidate
-    subprocess.Popen(
-        [python_exe, str(ROOT / "app.py")],
-        cwd=str(ROOT), creationflags=restart_flags, close_fds=True,
-    )
+        w = exe.lower().replace("python.exe", "pythonw.exe")
+        if os.path.exists(w):
+            exe = w
+    subprocess.Popen([exe, str(ROOT / "app.py")], cwd=str(ROOT), creationflags=flags, close_fds=True)
     os._exit(0)
