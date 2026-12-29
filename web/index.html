@@ -74,7 +74,13 @@
     <aside class="sidebar left-rail" id="leftRail">
       <div class="rail-head">
         <div class="rail-section-title" id="railSectionTitle">Home</div>
-        <button type="button" class="rail-collapse btn sm" onclick="toggleLeftRail()" title="Colapsar">‹</button>
+        <div class="rail-head-actions">
+          <button type="button" id="globalGuildTrigger" class="global-guild-trigger" onclick="toggleGlobalGuildPopover(event)" title="Servidor global" aria-label="Seleccionar servidor global" aria-haspopup="dialog" aria-expanded="false" disabled>
+            <img id="globalGuildCurrentIcon" alt="" style="display:none">
+            <svg id="globalGuildFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h.01M12 8h.01M17 8h.01M7 12h.01M12 12h.01M17 12h.01M7 16h.01M12 16h.01M17 16h.01"/></svg>
+          </button>
+          <button type="button" class="rail-collapse btn sm" onclick="toggleLeftRail()" title="Colapsar" aria-label="Colapsar">‹</button>
+        </div>
       </div>
       <div class="nav-scroll" id="railNav">
         <div class="nav-item active" data-tab="dashboard" data-section="home" data-tip="Dashboard" onclick="switchTab('dashboard')">
@@ -148,9 +154,6 @@
               <div id="dockSub" class="dock-sub sensitive">OFFLINE</div>
             </div>
           </div>
-          <button type="button" id="btnSettingsGear" class="settings-gear-inline" onclick="event.stopPropagation(); switchTab('settings'); if(window.selectSection) selectSection('system', true);" title="Settings" aria-label="Settings">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          </button>
         </div>
       </div>
     </aside>
@@ -290,6 +293,15 @@
             <button class="btn danger sm" style="flex:1" onclick="disconnectSession(true)">Cerrar sesión</button>
           </div>
         </div>
+<div id="globalGuildPopover" class="global-guild-popover" role="dialog" aria-label="Seleccionar servidor global" aria-hidden="true">
+  <div class="global-guild-popover-head">
+    <div><strong>Servidor global</strong><span id="globalGuildCount">0 servidores disponibles</span></div>
+    <button type="button" class="global-guild-close" onclick="closeGlobalGuildPopover()" aria-label="Cerrar">×</button>
+  </div>
+  <div id="globalGuildList" class="global-guild-list">
+    <div class="global-guild-empty">Conecta una cuenta para cargar servidores.</div>
+  </div>
+</div>
 <!-- visual-preferences in core.js -->
 <!-- studio-themes in core.js -->
 
