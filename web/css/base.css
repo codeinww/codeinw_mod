@@ -1018,3 +1018,23 @@ html[data-card-style="glass"] .card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* Theme accent application */
+html[data-theme="rose"] .btn:hover,
+html[data-theme="rose"] .btn.primary { border-color: #ff6b8a; }
+html[data-theme="rose"] .progress-fill { background: #ff6b8a; }
+html[data-theme="red"] .btn:hover,
+html[data-theme="red"] .btn.primary { border-color: #ff4444; }
+html[data-theme="red"] .progress-fill { background: #ff4444; }
+html[data-theme="blue"] .btn:hover,
+html[data-theme="blue"] .btn.primary { border-color: #4a9eff; }
+html[data-theme="blue"] .progress-fill { background: #4a9eff; }
+html[data-theme="purple"] .btn:hover,
+html[data-theme="purple"] .btn.primary { border-color: #a855f7; }
+html[data-theme="purple"] .progress-fill { background: #a855f7; }
+html[data-theme="green"] .btn:hover,
+html[data-theme="green"] .btn.primary { border-color: #4ade80; }
+html[data-theme="green"] .progress-fill { background: #4ade80; }
+html[data-theme="amber"] .btn:hover,
+html[data-theme="amber"] .btn.primary { border-color: #fbbf24; }
+html[data-theme="amber"] .progress-fill { background: #fbbf24; }
