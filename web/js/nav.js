@@ -4,7 +4,7 @@
     home: { title: 'Home', tabs: ['dashboard', 'analytics', 'tasks'] },
     voice: { title: 'Voice', tabs: ['patcher', 'voice', 'presence'] },
     tools: { title: 'Tools', tabs: ['cagapalos', 'hardban', 'servers'] },
-    social: { title: 'Social', tabs: ['dms', 'stalker', 'inspector'] },
+    social: { title: 'Social', tabs: ['dms', 'closedms', 'amigos', 'stalker', 'inspector'] },
     system: { title: 'System', tabs: ['settings'] },
   };
   window.SECTION_MAP = SECTION_MAP;
@@ -77,6 +77,7 @@
       mode = localStorage.getItem('codeinw_layout') || 'upbar';
     } catch (_) {}
     document.documentElement.setAttribute('data-layout', mode);
+    ensureSocialTabs();
     bindUpbar();
     if (mode === 'upbar') window.selectSection('home', true);
     else window.applyLayoutMode('classic');
@@ -85,9 +86,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+}
 
 
-/* === Music visualizer: ONLY when Spotify is actively playing === */
+/* DISABLED_OLD_VIZ === Music visualizer: ONLY when Spotify is actively playing === */
+if (false) {
 (function () {
   const canvas = document.getElementById('musicCanvas');
   if (!canvas) return;
