@@ -1,0 +1,15 @@
+<div class="page-title">Farm call</div>
+<div class="page-sub">Entra a un canal y se queda ahí.</div>
+<div class="card">
+  <label>ID del canal de voz</label>
+  <input id="farmCh" class="sensitive" placeholder="ID canal">
+  <div class="row">
+    <label class="switch-row compact"><input id="farmMute" class="switch-input" type="checkbox" checked><span>Mute</span></label>
+    <label class="switch-row compact"><input id="farmDeaf" class="switch-input" type="checkbox" checked><span>Deaf</span></label>
+  </div>
+  <div class="row">
+    <button class="btn primary" onclick="startFarm()">Entrar</button>
+    <button class="btn danger" onclick="stopFarm()">Salir</button>
+  </div>
+  <div id="farmStatus" style="margin-top:12px;font-size:12px;color:#999">—</div>
+</div>
