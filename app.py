@@ -274,6 +274,15 @@ def remove_one_friend(self, user_id):
 _Api = _ns["Api"]
 _Api.check_update = lambda self: _updater.check()
 _Api.apply_update = lambda self: _updater.apply_and_restart()
+
+def get_me(self):
+    bot = _bot()
+    if not bot or not getattr(bot, "user", None):
+        return {}
+    u = bot.user
+    return {"id": str(u.id), "name": getattr(u, "name", "") or getattr(u, "global_name", "")}
+
+_Api.get_me = get_me
 _Api.list_open_dms = list_open_dms
 _Api.list_friends = list_friends
 _Api.close_one_dm = close_one_dm
