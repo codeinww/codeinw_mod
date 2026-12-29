@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+known_tokens.json
+ui_prefs.json
+*.log
+.venv/
+venv/
