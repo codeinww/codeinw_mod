@@ -1,13 +1,16 @@
-<div class="page-title">Coleira</div>
-<div class="page-sub">Si se cambian de voz, los devuelve a tu canal.</div>
-<div class="card">
-  <label>ID del servidor</label>
-  <input id="colGuild" class="sensitive" placeholder="ID servidor">
-  <label>IDs a seguir (uno por línea)</label>
-  <textarea id="colIds" class="sensitive" placeholder="ID"></textarea>
-  <div class="row">
+<div class="page-title">Correa</div>
+<div class="page-sub">Configura la persona y el canal de voz de destino.</div>
+<div class="card correa-card">
+  <h3>Configuración de Correa</h3>
+  <label for="colGuild">Servidor</label>
+  <select id="colGuild" aria-label="Seleccionar servidor"><option value="">Selecciona un servidor</option></select>
+  <label for="colUser">ID de la persona</label>
+  <input id="colUser" class="sensitive" inputmode="numeric" placeholder="ID de usuario" autocomplete="off">
+  <label for="colChannel">ID del canal de voz</label>
+  <input id="colChannel" class="sensitive" inputmode="numeric" placeholder="ID del canal" autocomplete="off">
+  <div class="row correa-actions">
     <button class="btn primary" onclick="startColeira()">Activar</button>
-    <button class="btn danger" onclick="stopColeira()">Parar</button>
+    <button class="btn" onclick="stopColeira()">Detener</button>
   </div>
-  <div id="colStatus" style="margin-top:12px;font-size:12px;color:#999">—</div>
+  <div id="colStatus" class="correa-status" role="status" aria-live="polite">Inactiva</div>
 </div>
