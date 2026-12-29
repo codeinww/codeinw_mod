@@ -85,7 +85,7 @@ def apply_and_restart():
     if _is_frozen():
         rel = _get_latest_release()
         if not rel or not rel.get("exe_url"):
-            return {"ok": False, "message": "No hay EXE en el último Release"}
+            return {"ok": False, "message": "No hay EXE en el último Release. Espera a que Actions termine."}
         try:
             import urllib.request
             tmp = Path(tempfile.mkdtemp())
