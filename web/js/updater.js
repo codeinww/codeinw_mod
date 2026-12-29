@@ -39,6 +39,8 @@
   `;
   document.head.appendChild(style);
 
+  function escapeHtml(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
   function toast(state, info) {
     var t = document.getElementById("updateToast");
     if (!t) {
@@ -49,9 +51,10 @@
     if (state === "loading") {
       t.innerHTML = '<span class="dot"></span><span class="txt">Actualizando…</span>';
     } else if (state === "error") {
-      t.innerHTML = '<span class="dot" style="background:#666"></span><span class="txt">No se pudo actualizar<small>Revisa la conexión</small></span><button class="x" onclick="this.parentElement.remove()">✕</button>';
+      var detail = info && info.message ? escapeHtml(info.message) : "Revisa la conexión e inténtalo de nuevo";
+      t.innerHTML = '<span class="dot" style="background:#666"></span><span class="txt">No se pudo actualizar<small>' + detail + '</small></span><button class="x" onclick="this.parentElement.remove()">✕</button>';
     } else {
-      var ver = (info && info.remote) ? info.remote : "";
+      var ver = (info && info.remote) ? escapeHtml(info.remote) : "";
       t.innerHTML =
         '<span class="dot"></span>' +
         '<span class="txt">Nueva versión<small>' + ver + '</small></span>' +
@@ -66,9 +69,12 @@
     toast("loading");
     try {
       var r = await pyApi("apply_update");
-      if (r && r.ok === false) toast("error");
+      if (r && r.ok === false) toast("error", r);
+      return r;
     } catch (e) {
-      toast("error");
+      var message = e && e.message ? e.message : String(e);
+      toast("error", { message: message });
+      return { ok: false, message: message };
     }
   };
 
