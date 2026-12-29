@@ -1,14 +1,65 @@
 """codeinw entry. Loads app parts, adds in-app updater, then starts."""
 from pathlib import Path
 import asyncio
+import json
+import os
 
 _ROOT = Path(__file__).resolve().parent
+os.chdir(_ROOT)
 _parts = sorted(_ROOT.glob("app_part_*.py"))
 _src = "\n".join(p.read_text(encoding="utf-8") for p in _parts)
 _ns = {"__name__": "codeinw_app", "__file__": str(_ROOT / "app.py")}
 exec(compile(_src, str(_ROOT / "app.py"), "exec"), _ns)
 
 import updater as _updater
+
+_TOKEN_STORE = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / "known_tokens.json"
+_TOKEN_LOCAL = _ROOT / "known_tokens.json"
+
+def _read_tokens(path):
+    try:
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+    except Exception:
+        pass
+    return []
+
+def _merge_tokens(*groups):
+    out = []
+    seen = set()
+    for group in groups:
+        for item in group or []:
+            if not isinstance(item, dict):
+                continue
+            token = (item.get("token") or "").strip()
+            key = token or str(item.get("id") or "")
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            item = dict(item)
+            item["token"] = token
+            out.append(item)
+    out.sort(key=lambda x: x.get("last_login") or "", reverse=True)
+    return out
+
+def load_known_tokens():
+    return _merge_tokens(_read_tokens(_TOKEN_STORE), _read_tokens(_TOKEN_LOCAL))
+
+def save_known_tokens(tokens_list):
+    tokens = _merge_tokens(tokens_list)
+    text = json.dumps(tokens, indent=2, ensure_ascii=False)
+    _TOKEN_STORE.parent.mkdir(parents=True, exist_ok=True)
+    _TOKEN_STORE.write_text(text, encoding="utf-8")
+    try:
+        _TOKEN_LOCAL.write_text(text, encoding="utf-8")
+    except Exception:
+        pass
+
+_ns["load_known_tokens"] = load_known_tokens
+_ns["save_known_tokens"] = save_known_tokens
+_ns["KNOWN_TOKENS_FILE"] = str(_TOKEN_STORE)
 
 def _bot():
     return _ns.get("bot")
