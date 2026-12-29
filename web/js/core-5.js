@@ -49,7 +49,15 @@
       if (typeof p.wallpaperBlur !== 'undefined') { const el = document.getElementById('setWallpaperBlur'); if (el) el.value = p.wallpaperBlur; applyWallpaperBlur(p.wallpaperBlur); }
       if (typeof p.wallpaperOpacity !== 'undefined') { const el = document.getElementById('setWallpaperOpacity'); if (el) el.value = p.wallpaperOpacity; applyWallpaperOpacity(p.wallpaperOpacity); }
       if (p.bgMode) { bgMode = p.bgMode; window.__particlesEnabled = p.bgMode !== 'off'; const el = document.getElementById('setBgMode'); if (el) el.value = p.bgMode; }
-      if (typeof p.particlesOn === 'boolean') window.__particlesEnabled = p.particlesOn;
+      if (typeof p.particlesOn === 'boolean') {
+        window.__particlesEnabled = p.particlesOn;
+        if (!p.particlesOn) bgMode = 'off';
+        else if (bgMode === 'off') {
+          try { bgMode = localStorage.getItem('codeinw_pt_mode') || 'rain'; } catch (_) { bgMode = 'rain'; }
+        }
+      }
+      const particleSwitch = document.getElementById('setParticles');
+      if (particleSwitch) particleSwitch.checked = window.__particlesEnabled !== false;
       if (p.ptSpeed) { window.__ptSpeed = Number(p.ptSpeed) || 0.5; const el = document.getElementById('setPtSpeed'); if (el) el.value = window.__ptSpeed; const lab = document.getElementById('setPtSpeedVal'); if (lab) lab.textContent = window.__ptSpeed.toFixed(1) + 'x'; }
       if (p.ptGlow) { window.__ptGlow = Number(p.ptGlow) || 0.65; const el = document.getElementById('setPtGlow'); if (el) el.value = window.__ptGlow; const lab = document.getElementById('setPtGlowVal'); if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%'; }
       if (typeof p.sounds === 'boolean') { const el = document.getElementById('setSounds'); if (el) el.checked = p.sounds; }
