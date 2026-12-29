@@ -1,0 +1,50 @@
+<div class="hb-top">
+          <div>
+            <div class="page-title">HardBan</div>
+            <div class="page-sub">Auto-ban repetitivo cuando el objetivo entra o permanece en el servidor.</div>
+          </div>
+          <div id="hbLiveBox" class="hb-live">
+            <span>LIVE <span id="hbLiveCount" class="hb-live-num">0</span></span>
+            <div class="hb-dots" id="hbDots"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span>Configuration</span>
+            <span class="pm-actions">
+              <button class="pm-btn" title="Agregar ID" onclick="hbAddRow('')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button class="pm-btn" title="Quitar último" onclick="hbPopRow()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </span>
+          </h3>
+          <label>Guild ID (vacío = servidor seleccionado)</label>
+          <input id="hbGuildId" class="sensitive" placeholder="ID del servidor">
+
+          <label>Target User IDs</label>
+          <div id="hbRows"></div>
+
+          <label>Execution</label>
+          <div class="hb-seg">
+            <button id="hbModeApi" class="active" onclick="hbSetMode('api')">API (direct)</button>
+            <button id="hbModePrefix" onclick="hbSetMode('prefix')">Prefix command</button>
+          </div>
+          <div id="hbPrefixWrap" style="display:none;margin-top:10px">
+            <input id="hbPrefixCmd" value=".ban" placeholder=".ban">
+          </div>
+
+          <div id="hbStatusPill" class="hb-status">● IDLE</div>
+          <div class="row" style="margin-top:16px">
+            <button class="btn primary" onclick="hbSync(true)">▶ Start</button>
+            <button class="btn danger" onclick="hbSync(false)">■ Stop</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Statistics</h3>
+          <div id="hbStatBanned" class="hb-stat-num">0</div>
+          <div class="hb-stat-lbl">Banned</div>
+        </div>

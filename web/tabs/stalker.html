@@ -1,0 +1,35 @@
+<div class="page-title">Stalker & Ghost Logger</div>
+        <div class="page-sub">Alertas visibles en vivo cuando un objetivo cambia de estado o entra a voz.</div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>
+              <span>Stalker</span>
+              <span class="pm-actions">
+                <button class="pm-btn" title="Agregar" onclick="addStalkerUser()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button class="pm-btn" title="Quitar último" onclick="if(stalkerUsers.length){stalkerUsers.pop();renderStalkerUsers();}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </span>
+            </h3>
+            <label>ID del usuario a monitorear</label>
+            <input id="stalkerUid" class="sensitive" placeholder="ID de usuario" oninput="previewUser(this.value, 'pv-stalkerUid')" onkeydown="if(event.key==='Enter') addStalkerUser()">
+            <div id="pv-stalkerUid" class="user-preview"></div>
+            <div class="row">
+              <button class="btn primary" onclick="addStalkerUser()">Agregar</button>
+              <button class="btn danger" onclick="clearStalkerUsers()">Limpiar</button>
+            </div>
+            <div id="stalkerUsersList" class="cp-user-list" style="margin-top:10px"></div>
+            <div id="stalkerAlertsBox" style="margin-top:12px;font-size:11.8px;color:var(--text-dim)"></div>
+          </div>
+          <div class="card">
+            <h3>Ghost Logger</h3>
+            <div class="row">
+              <button class="btn primary" onclick="runCmd('ghost_toggle', '1')">Activar</button>
+              <button class="btn" onclick="runCmd('ghost_toggle', '0')">Desactivar</button>
+              <button class="btn" onclick="clearGhostLogs()">Limpiar logs</button>
+            </div>
+            <div id="ghostLogList" style="margin-top:12px;max-height:260px;overflow-y:auto;font-family:var(--font-mono);font-size:11.2px;color:var(--text-dim)"></div>
+          </div>
+        </div>

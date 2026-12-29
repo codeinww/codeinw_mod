@@ -1,0 +1,23 @@
+<div class="page-title">Rich Presence & AFK</div>
+        <div class="page-sub">Configura tu estado en Discord y auto-respuesta AFK.</div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Rich Presence</h3>
+            <label>Estado</label>
+            <select id="rpStatus"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do Not Disturb</option><option value="invisible">Invisible</option></select>
+            <label>Tipo de actividad</label>
+            <select id="rpType"><option value="none">Ninguna</option><option value="playing">Playing</option><option value="listening">Listening to</option><option value="watching">Watching</option><option value="streaming">Streaming</option></select>
+            <label>Texto</label>
+            <input id="rpText" placeholder="CODEINE">
+            <div class="row"><button class="btn primary" onclick="runCmd('set_presence', `${val('rpStatus')}|${val('rpType')}|${val('rpText')}`)">Aplicar Presence</button></div>
+          </div>
+          <div class="card">
+            <h3>Auto-Responder AFK</h3>
+            <label>Mensaje automático (DM / menciones)</label>
+            <textarea id="afkMsg">Estoy AFK, te contesto luego.</textarea>
+            <div class="row">
+              <button class="btn primary" onclick="runCmd('afk_toggle', JSON.stringify({active:true, message:val('afkMsg')}))">Activar AFK</button>
+              <button class="btn danger" onclick="runCmd('afk_toggle', JSON.stringify({active:false, message:val('afkMsg')}))">Desactivar</button>
+            </div>
+          </div>
+        </div>
