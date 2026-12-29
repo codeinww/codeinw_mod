@@ -260,15 +260,22 @@
   function renderTokenCards(containerId, list) {
     const box = document.getElementById(containerId);
     if (!box) return;
-    if (!list || !list.length) { box.innerHTML = ''; selectedSavedIdx = null; return; }
-    box.innerHTML = list.map((a, idx) => `
-      <div class="token-card${selectedSavedIdx === idx ? ' selected' : ''}" data-idx="${idx}"
-           onclick="selectSavedAccount(${idx})"
-           ondblclick="useSavedAccount(${idx})">
-        ${a.avatar_url ? `<img class="token-av" src="${escapeHtml(a.avatar_url)}" alt="">` : `<div class="token-av"></div>`}
-        <div class="token-card-name">${escapeHtml(a.global_name || a.username || 'account')}</div>
-        <button class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount(${idx})" title="Quitar">✕</button>
-      </div>`).join('');
+    if (!list || !list.length) {
+      box.innerHTML = '<div class="saved-accounts-empty">No hay cuentas guardadas</div>';
+      selectedSavedIdx = null;
+      return;
+    }
+    box.innerHTML = list.map((account, idx) => {
+      const username = String(account.username || account.global_name || account.name || 'account').trim();
+      const avatar = account.avatar_url
+        ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">'
+        : '<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
+      return '<div class="token-card saved-account-card' + (selectedSavedIdx === idx ? ' selected' : '') + '" data-idx="' + idx + '" onclick="selectSavedAccount(' + idx + ')" ondblclick="useSavedAccount(' + idx + ')">' +
+        avatar +
+        '<span class="token-card-name">' + escapeHtml(username) + '</span>' +
+        '<button type="button" class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount(' + idx + ')" title="Quitar cuenta" aria-label="Quitar cuenta">×</button>' +
+      '</div>';
+    }).join('');
   }
   function selectSavedAccount(idx) {
     selectedSavedIdx = idx;
