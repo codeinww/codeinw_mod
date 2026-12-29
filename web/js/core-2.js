@@ -188,7 +188,7 @@
     body.appendChild(div); body.scrollTop = body.scrollHeight;
   }
 
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'"',"'":'&#39;'}[c])); }
 
   function switchTab(name) {
     playTone(440, 0.03);
