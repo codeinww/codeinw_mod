@@ -1,0 +1,151 @@
+<div class="page-title">Configuraciones</div><div id="visualSaveStatus" role="status" aria-live="polite">Preferencias locales</div>
+        <div class="page-sub">codeinw • @fintadcholo — Personalización premium de tema, densidad, acentos y comportamiento.</div>
+        
+        
+        <div class="card" style="margin-bottom:16px">
+          <h3>Spotify API</h3>
+          <div style="font-size:12px;color:#999;margin-bottom:10px">Portadas y progreso reales (OAuth PKCE).</div>
+          <div class="row">
+            <button class="btn primary" onclick="spotifyConnectApi()">Conectar Spotify</button>
+            <button class="btn sm" onclick="spotifyDisconnectApi()">Desconectar</button>
+            <span id="spotifyApiStatus" style="font-size:12px;color:#999;align-self:center">—</span>
+          </div>
+        </div>
+<div class="card" style="margin-bottom:16px">
+          <h3>Layout & OLED</h3>
+          <label>Diseño de navegación</label>
+          <select id="setLayoutMode" onchange="applyLayoutMode(this.value)">
+            <option value="upbar">Upbar + panel (nuevo)</option>
+            <option value="classic">Sidebar clásico</option>
+          </select>
+          <label>Iluminación / glow</label>
+          <div class="row" style="align-items:center;gap:10px">
+            <input id="setGlowStrength" type="range" min="0.2" max="1.8" step="0.05" value="0.65" oninput="applyGlowStrength(this.value)" style="flex:1;padding:0;accent-color:#fff">
+            <span id="setGlowStrengthVal" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:40px">65%</span>
+          </div>
+          
+        </div>
+<div class="card" id="visualEditor" style="margin-bottom:16px"><h3>Acabado visual</h3>
+<label>Transparencia de tarjetas de cristal</label><input id="vpAlpha" type="range" min="0.2" max="1" step="0.05" value="0.55">
+<label>Color final del degradado</label><input id="vpEnd" type="color" value="#17171e">
+<label>Ángulo del degradado</label><input id="vpAngle" type="range" min="0" max="360" value="135">
+<label>Duración de transiciones (ms)</label><input id="vpMotion" type="range" min="0" max="500" step="10" value="180">
+<label class="switch-row"><span>Reducir movimiento</span><input id="vpReduce" class="switch-input" type="checkbox"></label>
+<button class="btn" id="vpReset" type="button">Restablecer acabado</button></div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3>Fondo musical</h3>
+          <label class="switch-row"><span>Activar visualizer</span>
+            <input id="setMusicOn" class="switch-input" type="checkbox" checked onchange="toggleMusicViz(this.checked)">
+          </label>
+          <label>Velocidad</label>
+          <div class="row" style="align-items:center;gap:10px">
+            <input id="music-speed" type="range" min="0" max="250" value="100" oninput="setMusicSpeed(this.value)" style="flex:1;padding:0;accent-color:#fff">
+            <span id="music-speed-val" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:42px">100%</span>
+          </div>
+          <label>Intensidad frecuencias</label>
+          <div class="row" style="align-items:center;gap:10px">
+            <input id="music-react" type="range" min="0" max="300" value="100" oninput="setMusicReact(this.value)" style="flex:1;padding:0;accent-color:#fff">
+            <span id="music-react-val" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:42px">100%</span>
+          </div>
+          <label>Diseño</label>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm music-mode" data-music="ink" onclick="setMusicMode('ink')">Ink</button>
+            <button type="button" class="btn sm music-mode" data-music="waves" onclick="setMusicMode('waves')">Waves</button>
+            <button type="button" class="btn sm music-mode" data-music="loops" onclick="setMusicMode('loops')">Loops</button>
+            <button type="button" class="btn sm music-mode" data-music="chaos" onclick="setMusicMode('chaos')">Chaos</button>
+          </div>
+          <label style="margin-top:12px">Transparencia de tarjetas (0 sólido · 100 fondo transparente)</label>
+          <div class="row" style="align-items:center;gap:10px">
+            <input id="card-transparency" type="range" min="0" max="150" value="52" oninput="setCardTransparency(this.value)" style="flex:1;padding:0;accent-color:#fff">
+            <span id="card-val" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:42px">52%</span>
+          </div>
+        </div>
+        <div class="card" id="studio"><h3>Studio de temas</h3><p>Guarda perfiles visuales o aplica una paleta. Los perfiles se almacenan en este navegador.</p>
+<div class="studio-row"><select id="studioPalette" aria-label="Paleta"><option value="">Elegir paleta</option><option value="oled">OLED rojo</option><option value="violet">Midnight purple</option><option value="ice">Ice blue</option><option value="emerald">Emerald</option><option value="crimson">Crimson</option></select><button class="btn" id="studioApply" type="button">Aplicar</button></div>
+<div class="studio-preview" id="studioPreview">Vista previa del degradado</div>
+<div class="studio-row"><input id="studioName" maxlength="40" placeholder="Nombre del perfil" aria-label="Nombre del perfil"><button class="btn" id="studioSave" type="button">Guardar perfil</button></div>
+<div class="studio-row"><select id="studioProfiles" aria-label="Perfiles guardados"></select><button class="btn" id="studioLoad" type="button">Cargar</button><button class="btn" id="studioDelete" type="button">Eliminar</button></div>
+<div class="studio-row"><button class="btn" id="studioUndo" type="button">Deshacer</button><button class="btn" id="studioRedo" type="button">Rehacer</button><button class="btn" id="studioExport" type="button">Exportar tema</button><button class="btn" id="studioImport" type="button">Importar tema</button><input id="studioFile" type="file" accept="application/json,.json" hidden style="display:none"></div><p id="studioStatus" role="status" aria-live="polite"></p></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Estética & Tema</h3>
+            <label>Tema</label><select id="setTheme" onchange="applyTheme(this.value)"><option value="oled">OLED True Black</option><option value="pure-oled">Pure OLED</option><option value="obsidian">Obsidian</option><option value="matte">Matte Grey</option><option value="graphite">Graphite</option></select>
+            <label>Estilo de tarjetas (cards)</label><select id="setCardStyle" onchange="applyCardStyle(this.value)"><option value="bordered">Bordeado</option><option value="flat">Flat</option><option value="glass">Glass (Blur)</option></select>
+            <label>Color base de fondo</label><input id="setBgColor" type="color" value="#000000" oninput="applyBgColor(this.value)" style="height:38px;padding:2px">
+            <label>Color de acento</label><input id="setAccent" type="color" value="#ef4444" oninput="applyAccent(this.value)" style="height:38px;padding:2px">
+            <label>Intensidad de iluminación ambiental</label><input id="setGlow" type="range" min="0" max="1" step="0.05" value="0.22" oninput="applyGlow(this.value)" style="padding:0;accent-color:var(--accent)">
+            <label>Tipografía</label><select id="setFont" onchange="applyFont(this.value)"><option value="inter">Inter</option><option value="jakarta">Plus Jakarta Sans</option><option value="mono">JetBrains Mono</option></select>
+            <label>Densidad de lluvia / partículas</label>
+            <div class="row" style="align-items:center;gap:10px">
+              <input id="setRainDensity" type="range" min="0.3" max="2.5" step="0.1" value="1" oninput="applyParticleDensity(this.value)" style="flex:1;padding:0;accent-color:#f5f5f5">
+              <span id="setRainDensityVal" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:36px">1.0x</span>
+            </div>
+            <label>Partículas</label>
+            <select id="setBgMode" onchange="applyBgMode(this.value)">
+              <option value="rain">Lluvia</option>
+              <option value="dust">Tenues</option>
+              <option value="constellation">Red</option>
+              <option value="off">Apagado</option>
+            </select>
+            <label>Velocidad de partículas</label>
+            <div class="row" style="align-items:center;gap:10px">
+              <input id="setPtSpeed" type="range" min="0.4" max="2.2" step="0.1" value="0.5" oninput="applyPtSpeed(this.value)" style="flex:1;padding:0;accent-color:#fff">
+              <span id="setPtSpeedVal" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:36px">0.5x</span>
+            </div>
+            <label>Brillo de partículas</label>
+            <div class="row" style="align-items:center;gap:10px">
+              <input id="setPtGlow" type="range" min="0.25" max="1.8" step="0.05" value="0.65" oninput="applyPtGlow(this.value)" style="flex:1;padding:0;accent-color:#fff">
+              <span id="setPtGlowVal" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:42px">65%</span>
+            </div>
+            <label>Sombras de cards</label><select id="setShadows" onchange="applyShadows(this.value)"><option value="off">Off</option><option value="soft" selected>Soft</option><option value="deep">Deep</option></select>
+            <label>Wallpaper custom (URL o data)</label><input id="setWallpaper" type="text" placeholder="https://... o data:image/..." onchange="applyWallpaper(this.value)">
+            <label>Imagen local</label><input type="file" accept="image/*" id="wallpaperFile" onchange="loadWallpaperFile(this)">
+            <label>Blur wallpaper (px)</label><input id="setWallpaperBlur" type="range" min="0" max="40" step="1" value="0" oninput="applyWallpaperBlur(this.value)" style="padding:0;accent-color:var(--accent)">
+            <label>Opacidad wallpaper</label><input id="setWallpaperOpacity" type="range" min="0" max="0.8" step="0.05" value="0.35" oninput="applyWallpaperOpacity(this.value)" style="padding:0;accent-color:var(--accent)">
+          </div>
+          <div class="card">
+            <h3>Layout & Densidad</h3>
+            <label>Densidad de interfaz</label><select id="setDensity" onchange="applyDensity(this.value)"><option value="normal">Normal</option><option value="compact">Compacta</option><option value="comfortable">Cómoda</option></select>
+            <label>Radio de bordes (px)</label><input id="setRadius" type="range" min="6" max="20" step="1" value="12" oninput="applyRadius(this.value)" style="padding:0;accent-color:var(--accent)">
+            <label>Ancho de sidebar</label><select id="setSidebarW" onchange="applySidebarW(this.value)"><option value="56">Estrecha (56px)</option><option value="64" selected>Normal (64px)</option><option value="72">Ancha (72px)</option></select>
+            <label>Altura del Activity Log</label><input id="setLogH" type="range" min="100" max="320" step="10" value="158" oninput="applyLogH(this.value)" style="padding:0;accent-color:var(--accent)">
+            <label>Posición del Activity Log</label><select id="setLogPos" onchange="applyLogPos(this.value)"><option value="bottom" selected>Abajo</option><option value="right">Derecha</option><option value="float">Flotante</option></select>
+            <label>Tamaño de avatares (px)</label><input id="setAvatarSize" type="range" min="24" max="56" step="1" value="34" oninput="applyAvatarSize(this.value)" style="padding:0;accent-color:var(--accent)">
+            <label class="switch-row"><span>Micro-animaciones de pestañas</span><input id="setMicroAnim" class="switch-input" type="checkbox" checked onchange="toggleMicroAnim(this.checked)"></label>
+            <label class="switch-row"><span>Solo iconos SVG en sidebar (limpio)</span><input id="setSidebarIconsOnly" class="switch-input" type="checkbox" checked onchange="toggleSidebarIconsOnly(this.checked)"></label>
+            <label class="switch-row"><span>Iconos SVG en sidebar (vs dots)</span><input id="setIconsSvg" class="switch-input" type="checkbox" checked onchange="toggleSidebarIcons(this.checked)"></label>
+            <label class="switch-row"><span>Tokens ocultos (siempre)</span><input id="setHideToken" class="switch-input" type="checkbox" checked disabled title="Siempre activo por seguridad"></label>
+          </div>
+          <div class="card">
+            <h3>UI, Sonidos & Feedback</h3>
+            <label class="switch-row"><span>Sonidos de UI y alertas</span><input id="setSounds" class="switch-input" type="checkbox" checked onchange="savePrefs()"></label>
+            <label class="switch-row"><span>Notificaciones flotantes (Toasts)</span><input id="setToasts" class="switch-input" type="checkbox" checked onchange="savePrefs()"></label>
+            <label class="switch-row"><span>Mostrar glow en focus de inputs</span><input id="setFocusGlow" class="switch-input" type="checkbox" checked onchange="toggleFocusGlow(this.checked)"></label>
+            <label class="switch-row"><span>Animaciones de cambio de pestaña</span><input id="setTabAnim" class="switch-input" type="checkbox" checked onchange="toggleTabAnim(this.checked)"></label>
+            <div class="row" style="margin-top:14px">
+              <button id="streamerBtn" class="btn" onclick="toggleStreamerMode()">Modo Streamer</button>
+              <button class="btn" onclick="openBackupsFolder()">Abrir Backups</button>
+              <button class="btn" onclick="showToast('Prueba', 'Notificación flotante activa', 'success')">Probar Toast</button>
+              <button class="btn" onclick="playTone(660, 0.08)">Probar Sonido</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Delays & Rendimiento</h3>
+            <label>Presets rápidos de delay global</label>
+            <div class="row" style="margin-top:4px">
+              <button class="btn sm" onclick="setDelayPreset(300)">300ms</button>
+              <button class="btn sm" onclick="setDelayPreset(500)">500ms</button>
+              <button class="btn sm" onclick="setDelayPreset(800)">800ms</button>
+              <button class="btn sm" onclick="setDelayPreset(1000)">1s</button>
+              <button class="btn sm" onclick="setDelayPreset(1500)">1.5s</button>
+            </div>
+            <label>Delay global (ms)</label><input id="setGlobalDelay" type="number" value="800" onchange="pyApi('configurar_delay', this.value)">
+            <label>Delay de voz (ms)</label><input id="setVoiceDelay" type="number" value="600" onchange="pyApi('configurar_delay_voz', this.value)">
+            <label class="switch-row"><span>Reducir partículas (mejor rendimiento)</span><input id="setLowParticles" class="switch-input" type="checkbox" onchange="toggleLowParticles(this.checked)"></label>
+            <div class="row" style="margin-top:14px">
+              <button class="btn primary" onclick="resetPrefs()">Restablecer diseño</button>
+              <button class="btn" onclick="savePrefs(); showToast('Guardado', 'Preferencias aplicadas', 'success')">Guardar todo</button>
+            </div>
+          </div>
+        </div>
