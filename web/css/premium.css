@@ -214,3 +214,51 @@ html[data-layout="upbar"] .upbar-item.active {
   background: #1a0808 !important;
   border-color: #a33 !important;
 }
+
+/* Login splash: token field always usable */
+#splashScreen,
+#splashScreen * {
+  -webkit-app-region: no-drag;
+}
+#splashScreen .splash-topbar {
+  -webkit-app-region: drag;
+}
+#splashScreen .win-controls,
+#splashScreen .win-btn {
+  -webkit-app-region: no-drag;
+}
+#splashPicker,
+#splashPicker.show {
+  display: block !important;
+  pointer-events: auto !important;
+  z-index: 12002 !important;
+  position: relative;
+}
+#splashManualToken,
+#popoverManualToken {
+  pointer-events: auto !important;
+  -webkit-app-region: no-drag !important;
+  color: #f5f5f5 !important;
+  -webkit-text-security: disc !important;
+  text-shadow: none !important;
+  caret-color: #ffffff !important;
+  background: #000000 !important;
+  border: 1px solid #505050 !important;
+  border-radius: 10px !important;
+  width: 100% !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+}
+#splashManualToken::placeholder,
+#popoverManualToken::placeholder {
+  color: #666 !important;
+  -webkit-text-security: none !important;
+}
+.splash-login-btn,
+#splashLoginBtn {
+  pointer-events: auto !important;
+  -webkit-app-region: no-drag !important;
+  position: relative;
+  z-index: 12002;
+}
+
