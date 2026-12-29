@@ -14,3 +14,29 @@ function showAccountAge(uid) {
   } catch (e) {}
 }
 window.showAccountAge = showAccountAge;
+
+async function loadDashNitro() {
+  const card = document.getElementById("dashNitroCard");
+  const info = document.getElementById("dashNitroInfo");
+  const fill = document.getElementById("dashNitroFill");
+  if (!card) return;
+  try {
+    const me = await pyApi("get_me") || {};
+    if (!me.id) return;
+    const p = await pyApi("rich_profile", me.id) || {};
+    if (!p.ok || !p.premium_since) { card.style.display = "none"; return; }
+    const days = Math.floor((Date.now() - new Date(p.premium_since).getTime()) / 86400000);
+    const levels = [0,30,90,180,365,730,1095,1825,2190];
+    const names = ["","Bronze","Plata","Oro","Platino","Diamante","Esmeralda","Rubí","Ópalo"];
+    let cur = 0;
+    for (let i = 0; i < levels.length; i++) if (days >= levels[i]) cur = i;
+    const next = cur + 1 < levels.length ? levels[cur + 1] : null;
+    const pct = next ? Math.min(100, ((days - levels[cur]) / (next - levels[cur])) * 100) : 100;
+    const left = next ? next - days : 0;
+    card.style.display = "block";
+    info.textContent = names[cur] + " · " + days + " días" + (next ? " · " + left + " para " + names[cur+1] : " · máximo");
+    if (fill) fill.style.width = pct.toFixed(1) + "%";
+  } catch (e) {}
+}
+window.loadDashNitro = loadDashNitro;
+setTimeout(loadDashNitro, 1200);
