@@ -1,17 +1,25 @@
 @echo off
 echo Building codeinw.exe ...
 pip install -r requirements.txt pyinstaller --quiet
-pyinstaller --noconfirm --onefile --windowed --name codeinw ^
+set ICON=
+if exist icon\app.ico set ICON=--icon icon\app.ico
+pyinstaller --noconfirm --onefile --windowed --name codeinw %ICON% ^
   --add-data "web;web" ^
-  --add-data "app_part_1.py;." ^
-  --add-data "app_part_2.py;." ^
-  --add-data "app_part_3.py;." ^
-  --add-data "app_part_4.py;." ^
-  --add-data "app_part_5.py;." ^
-  --add-data "app_part_6.py;." ^
+  --add-data "parts;parts" ^
   --add-data "tools_extra.py;." ^
   --add-data "updater.py;." ^
+  --hidden-import html ^
+  --hidden-import logging ^
+  --hidden-import re ^
+  --hidden-import subprocess ^
+  --hidden-import threading ^
+  --hidden-import time ^
+  --hidden-import urllib.request ^
+  --hidden-import datetime ^
+  --hidden-import discord ^
+  --hidden-import webview ^
   app.py
 echo.
 echo Listo: dist\codeinw.exe
+echo Pon el icono en icon\app.ico y vuelve a correr este script para que lo use.
 pause
