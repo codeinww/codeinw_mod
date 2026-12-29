@@ -21,6 +21,17 @@
 
 <div class="card" style="margin-bottom:12px">
   <h3>Apariencia</h3>
+  <label>Tema</label>
+  <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
+    <button class="btn sm" onclick="setTheme('obsidian')">Black</button>
+    <button class="btn sm" onclick="setTheme('rose')">Rose</button>
+    <button class="btn sm" onclick="setTheme('red')">Red</button>
+    <button class="btn sm" onclick="setTheme('blue')">Blue</button>
+    <button class="btn sm" onclick="setTheme('purple')">Purple</button>
+    <button class="btn sm" onclick="setTheme('green')">Green</button>
+    <button class="btn sm" onclick="setTheme('amber')">Amber</button>
+  </div>
+
   <label>Navegación</label>
   <select id="setLayoutMode" onchange="applyLayoutMode(this.value)">
     <option value="upbar">Upbar + panel</option>
