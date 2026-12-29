@@ -1,65 +1,86 @@
-/* in-app updater — injected at startup */
+/* in-app updater — clean bottom toast */
 (function () {
   if (window.__codeinwUpdater) return;
   window.__codeinwUpdater = true;
 
-  function banner(state) {
-    var b = document.getElementById("updateBanner");
-    if (!b) {
-      b = document.createElement("div");
-      b.id = "updateBanner";
-      b.style.cssText = [
-        "position:fixed", "top:18px", "left:50%", "transform:translateX(-50%)",
-        "z-index:20000", "display:flex", "align-items:center", "gap:14px",
-        "min-width:280px", "background:#000", "color:#f5f5f5",
-        "border:1px solid #505050", "border-radius:16px", "padding:12px 14px",
-        "box-shadow:0 16px 40px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08)",
-        "-webkit-app-region:no-drag", "font-family:Inter,sans-serif"
-      ].join(";");
-      document.body.appendChild(b);
+  var style = document.createElement('style');
+  style.textContent = `
+    #updateToast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 20000;
+      display: flex; align-items: center; gap: 10px;
+      background: #030303; color: #f5f5f5;
+      border: 1px solid #252525; border-radius: 999px;
+      padding: 8px 12px 8px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+      font-family: Inter, system-ui, sans-serif; font-size: 12.5px;
+      -webkit-app-region: no-drag;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .25s ease, transform .25s ease;
     }
-    if (state === "loading") {
-      b.innerHTML = '<div style="flex:1"><div style="font-size:13px;font-weight:700">Actualizando</div><div style="font-size:11px;color:#999;margin-top:2px">Bajando cambios…</div></div>';
-      return b;
+    #updateToast.show { opacity: 1; transform: translateY(0); }
+    #updateToast .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 8px rgba(255,255,255,.5); flex-shrink: 0;
     }
-    if (state === "error") {
-      b.innerHTML = '<div style="flex:1"><div style="font-size:13px;font-weight:700">No se pudo actualizar</div><div style="font-size:11px;color:#999;margin-top:2px">Inténtalo de nuevo</div></div>';
-      return b;
+    #updateToast button {
+      background: #0c0c0c; color: #fff; border: 1px solid #505050;
+      border-radius: 999px; padding: 5px 12px; cursor: pointer;
+      font-weight: 600; font-size: 12px; margin-left: 4px;
     }
-    b.innerHTML =
-      '<div style="width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7);flex-shrink:0"></div>' +
-      '<div style="flex:1;min-width:0">' +
-        '<div style="font-size:13px;font-weight:700;letter-spacing:.01em">Actualización disponible</div>' +
-        '<div style="font-size:11px;color:#999;margin-top:2px">Hay una versión nueva</div>' +
-      '</div>' +
-      '<button onclick="applyCodeinwUpdate()" style="background:#0c0c0c;color:#fff;border:1px solid #505050;border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700;font-size:12px">Actualizar</button>' +
-      '<button onclick="document.getElementById(\'updateBanner\').remove()" style="background:transparent;color:#777;border:0;cursor:pointer;font-size:14px;padding:0 2px">✕</button>';
-    return b;
+    #updateToast button:hover { border-color: #888; }
+    #updateToast .x {
+      background: transparent; border: 0; color: #666; cursor: pointer;
+      font-size: 14px; padding: 0 2px; margin-left: 2px;
+    }
+    #updateToast .x:hover { color: #aaa; }
+  `;
+  document.head.appendChild(style);
+
+  function toast(state) {
+    var t = document.getElementById('updateToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'updateToast';
+      document.body.appendChild(t);
+    }
+    if (state === 'loading') {
+      t.innerHTML = '<span class="dot"></span><span>Actualizando…</span>';
+    } else if (state === 'error') {
+      t.innerHTML = '<span class="dot" style="background:#666"></span><span>No se pudo</span><button class="x" onclick="this.parentElement.remove()">✕</button>';
+    } else {
+      t.innerHTML =
+        '<span class="dot"></span>' +
+        '<span>Actualización lista</span>' +
+        '<button onclick="applyCodeinwUpdate()">Actualizar</button>' +
+        '<button class="x" onclick="this.parentElement.classList.remove(\'show\')">✕</button>';
+    }
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    return t;
   }
 
   window.applyCodeinwUpdate = async function () {
-    banner("loading");
+    toast('loading');
     try {
-      var r = await pyApi("apply_update");
-      if (r && r.ok === false) banner("error");
+      var r = await pyApi('apply_update');
+      if (r && r.ok === false) toast('error');
     } catch (e) {
-      banner("error");
+      toast('error');
     }
   };
 
   async function check() {
     try {
-      if (typeof pyApi !== "function") return;
-      var r = await pyApi("check_update");
-      if (r && r.update) banner("ready");
+      if (typeof pyApi !== 'function') return;
+      var r = await pyApi('check_update');
+      if (r && r.update) toast('ready');
     } catch (e) {}
   }
 
   function boot() {
-    setTimeout(check, 1800);
+    setTimeout(check, 2200);
     setInterval(check, 20 * 60 * 1000);
   }
 
   if (window.pywebview && window.pywebview.api) boot();
-  else window.addEventListener("pywebviewready", boot);
+  else window.addEventListener('pywebviewready', boot);
 })();
