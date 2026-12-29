@@ -50,6 +50,20 @@
 
 <div class="card" style="margin-bottom:12px">
   <h3>Visualizer</h3>
+  <label>Modo</label>
+  <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+    <button class="btn sm" onclick="setMusicMode('ink')">Ink</button>
+    <button class="btn sm" onclick="setMusicMode('waves')">Waves</button>
+    <button class="btn sm" onclick="setMusicMode('scribbles')">Scribbles</button>
+    <button class="btn sm" onclick="setMusicMode('loops')">Loops</button>
+    <button class="btn sm" onclick="setMusicMode('chaos')">Chaos</button>
+  </div>
+  <label>Color</label>
+  <div class="row" style="align-items:center;gap:8px">
+    <input id="music-color" type="color" value="#ffffff" oninput="setMusicColor(this.value)" style="width:40px;height:28px;padding:0;border:0;background:transparent">
+    <span id="music-color-val" style="font-family:var(--font-mono);font-size:12px;color:#999">#FFFFFF</span>
+  </div>
+
   <label>Velocidad</label>
   <div class="row" style="align-items:center;gap:10px">
     <input id="music-speed" type="range" min="0" max="250" value="100" oninput="setMusicSpeed(this.value)" style="flex:1;padding:0;accent-color:#fff">
