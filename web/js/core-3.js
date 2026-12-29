@@ -8,6 +8,184 @@
     }
   });
 
+  function globalGuildPreferenceKey() {
+    const userId = String(window.__currentUserId || 'default');
+    return 'codeinw_server_global_' + userId;
+  }
+
+  function updateGlobalGuildTrigger(guild) {
+    const button = document.getElementById('globalGuildTrigger');
+    const image = document.getElementById('globalGuildCurrentIcon');
+    const fallback = document.getElementById('globalGuildFallback');
+    if (!button) return;
+    const available = Array.isArray(window.__availableGuilds) && window.__availableGuilds.length > 0;
+    button.disabled = !available;
+    button.title = guild ? 'Servidor global: ' + guild.name : 'Seleccionar servidor global';
+    button.setAttribute('aria-label', guild ? 'Servidor global: ' + guild.name : 'Seleccionar servidor global');
+    if (image) {
+      if (guild && guild.icon_url) {
+        image.src = guild.icon_url;
+        image.style.display = 'block';
+        if (fallback) fallback.style.display = 'none';
+      } else {
+        image.removeAttribute('src');
+        image.style.display = 'none';
+        if (fallback) fallback.style.display = 'block';
+      }
+    }
+  }
+
+  function renderGlobalGuildPicker(guilds, selectedId) {
+    const list = document.getElementById('globalGuildList');
+    const count = document.getElementById('globalGuildCount');
+    if (!list) return;
+    const items = Array.isArray(guilds) ? guilds : [];
+    const selected = String(selectedId || window.__selectedGuildId || '');
+    if (count) count.textContent = items.length + (items.length === 1 ? ' servidor disponible' : ' servidores disponibles');
+    list.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'global-guild-empty';
+      empty.textContent = 'No hay servidores disponibles para esta cuenta.';
+      list.appendChild(empty);
+      updateGlobalGuildTrigger(null);
+      return;
+    }
+    items.forEach((guild) => {
+      const isActive = String(guild.id) === selected;
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'global-guild-option' + (isActive ? ' active' : '');
+      option.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      option.addEventListener('click', () => window.selectGlobalGuild(guild.id));
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'global-guild-option-icon';
+      if (guild.icon_url) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.src = guild.icon_url;
+        image.onerror = () => {
+          image.remove();
+          const fallback = document.createElement('span');
+          fallback.className = 'global-guild-option-fallback';
+          fallback.textContent = String(guild.name || '?').slice(0, 2).toUpperCase();
+          iconWrap.appendChild(fallback);
+        };
+        iconWrap.appendChild(image);
+      } else {
+        const fallback = document.createElement('span');
+        fallback.className = 'global-guild-option-fallback';
+        fallback.textContent = String(guild.name || '?').slice(0, 2).toUpperCase();
+        iconWrap.appendChild(fallback);
+      }
+
+      const copy = document.createElement('span');
+      copy.className = 'global-guild-option-copy';
+      const name = document.createElement('strong');
+      name.textContent = guild.name || 'Servidor sin nombre';
+      const meta = document.createElement('small');
+      meta.textContent = (Number(guild.member_count) ? Number(guild.member_count).toLocaleString() + ' miembros' : 'Servidor') + ' · ' + String(guild.id);
+      copy.append(name, meta);
+
+      const check = document.createElement('span');
+      check.className = 'global-guild-option-check';
+      check.textContent = isActive ? '✓' : '';
+      option.append(iconWrap, copy, check);
+      list.appendChild(option);
+    });
+    updateGlobalGuildTrigger(items.find(g => String(g.id) === selected) || items[0]);
+  }
+
+  function positionGlobalGuildPopover() {
+    const button = document.getElementById('globalGuildTrigger');
+    const popover = document.getElementById('globalGuildPopover');
+    if (!button || !popover || !popover.classList.contains('show')) return;
+    const rect = button.getBoundingClientRect();
+    const width = Math.min(310, window.innerWidth - 24);
+    popover.style.width = width + 'px';
+    const popWidth = popover.offsetWidth || width;
+    const popHeight = popover.offsetHeight || 300;
+    let left = rect.right + 10;
+    if (left + popWidth > window.innerWidth - 12) left = Math.max(12, rect.left - popWidth - 10);
+    let top = rect.top;
+    if (top + popHeight > window.innerHeight - 12) top = Math.max(12, window.innerHeight - popHeight - 12);
+    popover.style.left = Math.round(left) + 'px';
+    popover.style.top = Math.round(top) + 'px';
+  }
+
+  window.closeGlobalGuildPopover = function() {
+    const popover = document.getElementById('globalGuildPopover');
+    const trigger = document.getElementById('globalGuildTrigger');
+    if (popover) {
+      popover.classList.remove('show');
+      popover.setAttribute('aria-hidden', 'true');
+    }
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  };
+
+  window.toggleGlobalGuildPopover = function(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const popover = document.getElementById('globalGuildPopover');
+    const trigger = document.getElementById('globalGuildTrigger');
+    if (!popover || !trigger || trigger.disabled) return;
+    const open = !popover.classList.contains('show');
+    document.getElementById('accountPopover')?.classList.remove('show');
+    document.getElementById('spotifyPopover')?.classList.remove('show');
+    popover.classList.toggle('show', open);
+    popover.setAttribute('aria-hidden', open ? 'false' : 'true');
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      renderGlobalGuildPicker(window.__availableGuilds || [], window.__selectedGuildId);
+      requestAnimationFrame(positionGlobalGuildPopover);
+    }
+  };
+
+  window.selectGlobalGuild = async function(guildId) {
+    const guilds = Array.isArray(window.__availableGuilds) ? window.__availableGuilds : [];
+    const guild = guilds.find(g => String(g.id) === String(guildId));
+    if (!guild) return;
+    const button = document.getElementById('globalGuildTrigger');
+    if (button) button.disabled = true;
+    try {
+      const result = await pyApi('seleccionar_servidor', String(guild.id));
+      if (result && typeof result === 'object' && result.ok === false) {
+        throw new Error(result.message || 'No se pudo cambiar el servidor');
+      }
+      if (typeof result === 'string' && result.toLowerCase() !== 'ok') {
+        throw new Error(result);
+      }
+      window.__selectedGuildId = String(guild.id);
+      try { localStorage.setItem(globalGuildPreferenceKey(), String(guild.id)); } catch (_) {}
+      const selector = document.getElementById('guildSelect');
+      if (selector) selector.value = String(guild.id);
+      const hbGuild = document.getElementById('hbGuildId');
+      if (hbGuild) hbGuild.value = String(guild.id);
+      document.querySelectorAll('.guild-chip').forEach(chip => chip.classList.toggle('active', chip.dataset.guildId === String(guild.id)));
+      renderGlobalGuildPicker(guilds, guild.id);
+      window.closeGlobalGuildPopover();
+      if (typeof showToast === 'function') showToast('Servidor global', guild.name + ' seleccionado', 'success');
+      if (typeof addLog === 'function') addLog('Servidor global seleccionado: ' + guild.name);
+    } catch (error) {
+      if (typeof showToast === 'function') showToast('Servidor global', error.message || String(error), 'warn');
+    } finally {
+      if (button) button.disabled = !guilds.length;
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const popover = document.getElementById('globalGuildPopover');
+    const trigger = document.getElementById('globalGuildTrigger');
+    if (popover && popover.classList.contains('show') &&
+        !(trigger && trigger.contains(event.target)) && !popover.contains(event.target)) {
+      window.closeGlobalGuildPopover();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') window.closeGlobalGuildPopover();
+  });
+  window.addEventListener('resize', () => window.closeGlobalGuildPopover());
+
   function actualizar_estado_ui(data) {
     try {
       if (data && data.nitro != null) {
@@ -59,8 +237,21 @@
         const safeEmail = escapeHtml(data.email || 'Oculto');
         heroMeta.innerHTML = `ID: ${escapeHtml(data.user_id || '—')} • Creada: ${escapeHtml(data.created_at || '—')} • Email: <span class="streamer-blur">${safeEmail}</span>`;
       }
+      window.__currentUserId = String(data.user_id || '');
       window.__availableGuilds = Array.isArray(data.guilds) ? data.guilds.slice() : [];
       window.dispatchEvent(new CustomEvent('codeinw:guilds', {detail: window.__availableGuilds}));
+      let selectedGuild = String(data.selected_guild || '');
+      try {
+        const savedGuild = localStorage.getItem(globalGuildPreferenceKey()) || '';
+        if (savedGuild && window.__availableGuilds.some(g => String(g.id) === savedGuild)) {
+          selectedGuild = savedGuild;
+          if (savedGuild !== String(data.selected_guild || '')) {
+            Promise.resolve(pyApi('seleccionar_servidor', savedGuild)).catch(() => {});
+          }
+        }
+      } catch (_) {}
+      window.__selectedGuildId = selectedGuild;
+      renderGlobalGuildPicker(window.__availableGuilds, selectedGuild);
       const sel = document.getElementById('guildSelect');
       const strip = document.getElementById('guildStrip');
       if (sel) sel.innerHTML = '';
@@ -70,12 +261,13 @@
           const opt = document.createElement('option');
           opt.value = g.id;
           opt.textContent = `${g.name} (${g.member_count})`;
-          if (String(g.id) === String(data.selected_guild)) opt.selected = true;
+          if (String(g.id) === selectedGuild) opt.selected = true;
           sel.appendChild(opt);
         }
         if (strip) {
           const chip = document.createElement('div');
-          chip.className = 'guild-chip' + (String(g.id) === String(data.selected_guild) ? ' active' : '');
+          chip.className = 'guild-chip' + (String(g.id) === selectedGuild ? ' active' : '');
+          chip.dataset.guildId = String(g.id);
           chip.onclick = () => {
             if (sel) sel.value = g.id;
             if (typeof onGuildChange === 'function') onGuildChange();
@@ -90,7 +282,7 @@
         }
       });
       const hbG = document.getElementById('hbGuildId');
-      if (hbG) hbG.value = data.selected_guild || '';
+      if (hbG) hbG.value = selectedGuild || '';
       if (typeof addLog === 'function') addLog(`Conectado como ${data.username || data.user_id || 'user'}`);
       if (typeof showToast === 'function') showToast('Conectado', data.username || '', 'success');
     } catch (err) {
@@ -244,7 +436,7 @@
     div.textContent = `[${new Date().toLocaleTimeString()}] ${info.user}: ${info.event}`; box.prepend(div);
   }
 
-  function onGuildChange() { const gid = document.getElementById('guildSelect').value; pyApi('seleccionar_servidor', gid); document.querySelectorAll('.guild-chip').forEach(c => c.classList.remove('active')); }
+  function onGuildChange() { const selector = document.getElementById('guildSelect'); if (selector && window.selectGlobalGuild) window.selectGlobalGuild(selector.value); }
   function openBackupsFolder() { pyApi('abrir_carpeta_backups'); }
   function stopAllTasks() { runCmd('stop'); }
   function startElevator() { runCmd('elevator_start', JSON.stringify({ targets: val('vcLoopTargets').split(',').map(s => s.trim()).filter(Boolean), channels: val('vcLoopChannels').split(',').map(s => s.trim()).filter(Boolean) })); }
