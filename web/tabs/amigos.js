@@ -14,7 +14,8 @@ async function refreshFriends() {
   box.innerHTML = items.map(function (f) {
     const name = (f.name || 'amigo').replace(/</g, '');
     const av = f.avatar
-      ? '<img src="' + f.avatar + '" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#0c0c0c">'
+      ? '<img src="' + f.avatar + '" alt="" loading="eager" decoding="sync" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#0c0c0c" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+        '<div style="width:28px;height:28px;border-radius:50%;background:#0c0c0c;border:1px solid #252525;display:none;align-items:center;justify-content:center;font-size:11px;color:#666">' + name.charAt(0).toUpperCase() + '</div>'
       : '<div style="width:28px;height:28px;border-radius:50%;background:#0c0c0c;border:1px solid #252525"></div>';
     return '<div class="token-card" style="margin-top:8px">' +
       av +
