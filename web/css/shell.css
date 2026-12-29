@@ -7,7 +7,7 @@
            0 14px 30px -18px rgba(0, 0, 0, 0.8);
   --glow: 0 0 calc(26px * var(--glow-strength)) rgba(255, 255, 255, calc(0.11 * var(--glow-strength))),
           inset 0 0 calc(14px * var(--glow-strength)) rgba(255, 255, 255, calc(0.03 * var(--glow-strength)));
-  --rail-w: 240px;
+  --rail-w: 188px;
   --upbar-h: 48px;
   --card-alpha: 1;
 }
@@ -118,13 +118,15 @@ html[data-layout="upbar"] .left-rail .nav-item.is-in-section {
   display: flex;
 }
 html[data-layout="upbar"] .left-rail .nav-item:hover {
-  border-color: var(--edge);
-  box-shadow: var(--bevel);
+  border-color: rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.02);
 }
 html[data-layout="upbar"] .left-rail .nav-item.active {
-  border-color: var(--edge-hi);
-  box-shadow: var(--glow), var(--bevel);
-  background: #000;
+  border-color: transparent;
+  border-left: 2px solid rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.03);
+  box-shadow: none;
+  padding-left: 10px;
 }
 html[data-layout="upbar"] .left-rail .nav-icon-svg { display: none; }
 
@@ -887,3 +889,7 @@ html[data-layout="upbar"] .spotify-dock-pill {
   border-radius: 10px !important;
   padding: 7px 8px !important;
 }
+
+html[data-layout="upbar"] .left-rail::-webkit-scrollbar,
+html[data-layout="upbar"] .left-rail *::-webkit-scrollbar { width: 3px; }
+html[data-layout="upbar"] .left-rail::-webkit-scrollbar-thumb { background: #252525; border-radius: 3px; }
