@@ -123,8 +123,16 @@
 
       <div id="spotifyWrap" style="position:relative;width:100%;z-index:55">
         <div id="spotifyDockPill" class="spotify-dock-pill" onclick="toggleSpotifyPopover(event)" data-tip="Spotify">
+          <div class="spotify-dock-art">
+            <span id="spotifyDockArtPlaceholder" aria-hidden="true">♫</span>
+            <img id="spotifyDockArt" alt="" style="display:none" onerror="this.style.display='none'">
+          </div>
+          <div class="spotify-dock-copy">
+            <span class="spotify-dock-kicker">NOW PLAYING</span>
+            <span id="spotifyDockText" class="spotify-text">Spotify</span>
+            <span id="spotifyDockArtist" class="spotify-dock-artist">Sin reproducción</span>
+          </div>
           <span id="spotifyDot" class="spotify-dot"></span>
-          <span id="spotifyDockText" class="spotify-text">Spotify</span>
         </div>
       </div>
 
@@ -213,6 +221,30 @@
   </div>
 </div>
 
+<div id="updateConfirmModal" class="update-confirm-modal" aria-hidden="true">
+  <div class="update-confirm-backdrop" data-update-cancel></div>
+  <section class="update-confirm-box" role="dialog" aria-modal="true" aria-labelledby="updateConfirmTitle" aria-describedby="updateConfirmDescription">
+    <div class="update-confirm-heading">
+      <div class="update-confirm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4.9 16a8 8 0 0 0 13.2 2.1L20 17"/><path d="M4 17v-5h5"/><path d="M19.1 8A8 8 0 0 0 5.9 5.9L4 7"/></svg>
+      </div>
+      <div>
+        <div class="update-confirm-eyebrow">CODEINW · UPDATE</div>
+        <h3 id="updateConfirmTitle">Actualización disponible</h3>
+      </div>
+    </div>
+    <p id="updateConfirmDescription" class="update-confirm-description">Hay una nueva versión lista para instalar.</p>
+    <div class="update-version-grid">
+      <div><span>VERSIÓN ACTUAL</span><strong id="updateLocalVersion">—</strong></div>
+      <div><span>NUEVA VERSIÓN</span><strong id="updateRemoteVersion">—</strong></div>
+    </div>
+    <div class="update-confirm-note">La aplicación se cerrará y volverá a abrir al finalizar la instalación.</div>
+    <div class="update-confirm-actions">
+      <button type="button" class="btn" data-update-cancel>Ahora no</button>
+      <button type="button" class="btn primary" data-update-accept>Descargar e instalar</button>
+    </div>
+  </section>
+</div>
 
 <!-- floating portals -->
 <div id="spotifyPopover">
