@@ -59,6 +59,8 @@
         const safeEmail = escapeHtml(data.email || 'Oculto');
         heroMeta.innerHTML = `ID: ${escapeHtml(data.user_id || '—')} • Creada: ${escapeHtml(data.created_at || '—')} • Email: <span class="streamer-blur">${safeEmail}</span>`;
       }
+      window.__availableGuilds = Array.isArray(data.guilds) ? data.guilds.slice() : [];
+      window.dispatchEvent(new CustomEvent('codeinw:guilds', {detail: window.__availableGuilds}));
       const sel = document.getElementById('guildSelect');
       const strip = document.getElementById('guildStrip');
       if (sel) sel.innerHTML = '';
