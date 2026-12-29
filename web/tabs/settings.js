@@ -86,3 +86,7 @@ try {
 }
 if (typeof window.syncMusicUi === "function") window.syncMusicUi();
 syncThemeButtons(document.documentElement.getAttribute("data-theme") || "oled");
+
+// The settings tab is lazy-loaded after preferences may already be restored.
+const particleSwitch = document.getElementById('setParticles');
+if (particleSwitch) particleSwitch.checked = window.__particlesEnabled !== false;
