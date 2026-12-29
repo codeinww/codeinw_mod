@@ -1,6 +1,8 @@
 const FRIENDS_PAGE_SIZE = 40;
 let friendsOffset = 0;
 let friendsBusy = false;
+let friendsTotal = 0;
+let friendsHasMore = false;
 
 function escapeFriendText(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
@@ -53,6 +55,8 @@ function updateFriendsPager(total, itemCount, hasMore) {
   const page = document.getElementById('amgPage');
   const prev = document.getElementById('amgPrev');
   const next = document.getElementById('amgNext');
+  friendsTotal = total;
+  friendsHasMore = !!hasMore;
   if (count) count.textContent = total ? '(' + total.toLocaleString() + ')' : '';
   const first = total && itemCount ? friendsOffset + 1 : 0;
   const last = Math.min(total, friendsOffset + itemCount);
@@ -77,7 +81,7 @@ async function refreshFriends(nextOffset) {
     if (!items.length && friendsOffset > 0 && friendsOffset >= total) {
       friendsOffset = Math.max(0, Math.floor(Math.max(0, total - 1) / FRIENDS_PAGE_SIZE) * FRIENDS_PAGE_SIZE);
       friendsBusy = false;
-      return refreshFriends(friendsOffset);
+      return await refreshFriends(friendsOffset);
     }
     renderFriendRows(items);
     updateFriendsPager(total, items.length, result.has_more === true);
@@ -86,12 +90,11 @@ async function refreshFriends(nextOffset) {
     updateFriendsPager(0, 0, false);
   } finally {
     friendsBusy = false;
-    const total = Number(document.getElementById('amgCount')?.textContent.replace(/\D/g, '') || 0);
     const page = document.getElementById('amgPage');
     const prev = document.getElementById('amgPrev');
     const next = document.getElementById('amgNext');
     if (prev) prev.disabled = friendsOffset <= 0;
-    if (next && page && page.textContent !== 'Sin amigos') next.disabled = friendsOffset + FRIENDS_PAGE_SIZE >= total;
+    if (next) next.disabled = !friendsHasMore;
   }
 }
 
