@@ -36,3 +36,14 @@ async function manualCheckUpdate() {
   if (btn) btn.disabled = false;
 }
 window.manualCheckUpdate = manualCheckUpdate;
+
+function setTheme(name) {
+  document.documentElement.setAttribute("data-theme", name || "obsidian");
+  try { localStorage.setItem("codeinw_theme", name); } catch(e) {}
+}
+window.setTheme = setTheme;
+// load saved
+try {
+  var t = localStorage.getItem("codeinw_theme");
+  if (t) setTheme(t);
+} catch(e) {}
