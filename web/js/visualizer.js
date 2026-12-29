@@ -241,7 +241,9 @@
 
   // The backend exposes listening/track/title; it does not expose a found flag.
   function applySpotifyState(s) {
-    const hasTrack = !!(s && (s.track || s.title || s.track_id || s.trackId));
+    const source = String((s && s.source) || "").toLowerCase();
+    const isSpotifySource = source.includes("spotify");
+    const hasTrack = !!(s && (s.track || s.title || s.track_id || s.trackId || isSpotifySource));
     spotifyPlaying = !!(s && s.playing === true && hasTrack);
     setActive(spotifyPlaying && cfg.enabled);
     if (!active && cfg.enabled) setStatus(spotifyPlaying ? "Spotify reproduciendo · iniciando captura" : "Esperando reproducción de Spotify");
