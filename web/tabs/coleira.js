@@ -1,52 +1,43 @@
-// Correa: keep form values locally; activation always requires an explicit click.
-(function () {
-  const el = id => document.getElementById(id);
-  const key = 'codeinw_correa_form';
-  let initialized = false;
-  function read() {
-    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { return {}; }
+async function loadColGuilds() {
+  const box = document.getElementById("colGuildPick");
+  if (!box) return;
+  try {
+    const list = await pyApi("list_guilds") || [];
+    if (!list.length) { box.innerHTML = '<span style="color:#666;font-size:12px">Sin servidores</span>'; return; }
+    box.innerHTML = "";
+    for (const g of list) {
+      const chip = document.createElement("div");
+      chip.className = "guild-chip";
+      chip.style.cssText = "display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0c0c0c;border:1px solid #252525;border-radius:999px;cursor:pointer;font-size:12px";
+      const icon = g.icon
+        ? '<img src="' + g.icon + '" style="width:18px;height:18px;border-radius:50%;object-fit:cover">'
+        : '<div style="width:18px;height:18px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:9px;color:#666">' + (g.name||"?").charAt(0) + '</div>';
+      chip.innerHTML = icon + '<span>' + (g.name || g.id) + '</span>';
+      chip.onclick = () => {
+        document.querySelectorAll(".guild-chip").forEach(c => c.style.borderColor = "#252525");
+        chip.style.borderColor = "#fff";
+        document.getElementById("colGuild").value = g.id;
+      };
+      box.appendChild(chip);
+    }
+  } catch (e) {
+    box.innerHTML = '<span style="color:#666;font-size:12px">Error</span>';
   }
-  function save() {
-    try {
-      localStorage.setItem(key, JSON.stringify({
-        guild: el('colGuild')?.value || '', user: el('colUser')?.value || '',
-        channel: el('colChannel')?.value || ''
-      }));
-    } catch (_) {}
-  }
-  function renderGuilds() {
-    const select = el('colGuild');
-    if (!select) return;
-    const saved = read();
-    const selected = select.value || saved.guild || '';
-    const guilds = Array.isArray(window.__availableGuilds) ? window.__availableGuilds : [];
-    select.replaceChildren(new Option('Selecciona un servidor', ''));
-    guilds.slice().sort((a,b) => String(a.name).localeCompare(String(b.name))).forEach(g => {
-      select.add(new Option(g.name + ' · ' + g.id, String(g.id)));
-    });
-    if (guilds.some(g => String(g.id) === selected)) select.value = selected;
-  }
-  function init() {
-    if (!el('colGuild') || initialized) return;
-    initialized = true;
-    const saved = read();
-    el('colUser').value = saved.user || '';
-    el('colChannel').value = saved.channel || '';
-    ['colGuild','colUser','colChannel'].forEach(id => el(id).addEventListener('change', save));
-    renderGuilds();
-  }
-  function status(message) { const n = el('colStatus'); if (n) n.textContent = message; }
-  window.startColeira = async function () {
-    init();
-    const guild = el('colGuild')?.value || '', user = el('colUser')?.value.trim() || '', channel = el('colChannel')?.value.trim() || '';
-    if (!guild || !/^\d+$/.test(user) || !/^\d+$/.test(channel)) { status('Selecciona un servidor y escribe IDs válidos.'); return; }
-    save(); status('Activando…');
-    try { status(await runCmd('anchor_start', user + '|' + channel + '|' + guild) || 'Sin respuesta'); }
-    catch (_) { status('No se pudo activar.'); }
-  };
-  window.stopColeira = async function () {
-    try { status(await runCmd('anchor_stop') || 'Sin respuesta'); } catch (_) { status('No se pudo detener.'); }
-  };
-  window.addEventListener('codeinw:guilds', renderGuilds);
-  init();
-})();
+}
+async function startColeira() {
+  const ids = ((document.getElementById("colIds") || {}).value || "").split(/[\s,]+/).filter(Boolean);
+  const guild = (document.getElementById("colGuild") || {}).value || "";
+  const st = document.getElementById("colStatus");
+  if (st) st.textContent = "Activando…";
+  const r = await runCmd("autopull_start", JSON.stringify({ targets: ids, guild: guild }));
+  if (st) st.textContent = r || "Activa";
+}
+async function stopColeira() {
+  const st = document.getElementById("colStatus");
+  const r = await runCmd("autopull_stop");
+  if (st) st.textContent = r || "Parada";
+}
+window.startColeira = startColeira;
+window.stopColeira = stopColeira;
+window.loadColGuilds = loadColGuilds;
+setTimeout(loadColGuilds, 400);
