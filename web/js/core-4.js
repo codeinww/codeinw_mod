@@ -303,7 +303,7 @@
         glow: document.getElementById('setGlow')?.value || '0.18',
         radius: document.getElementById('setRadius')?.value || '18',
         sidebarW: document.getElementById('setSidebarW')?.value || '64',
-        logH: document.getElementById('setLogH')?.value || '158',
+        logH: document.getElementById('setLogH')?.value || (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--log-h'), 10) || 158),
         avatarSize: document.getElementById('setAvatarSize')?.value || '34',
         wallpaper: (document.getElementById('setWallpaper')?.value || '').startsWith('data:') ? '' : (document.getElementById('setWallpaper')?.value || ''),
         wallpaperBlur: document.getElementById('setWallpaperBlur')?.value || '0',
