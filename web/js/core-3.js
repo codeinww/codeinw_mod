@@ -24,6 +24,10 @@
     button.setAttribute('aria-label', guild ? 'Servidor global: ' + guild.name : 'Seleccionar servidor global');
     if (image) {
       if (guild && guild.icon_url) {
+        image.onerror = () => {
+          image.style.display = 'none';
+          if (fallback) fallback.style.display = 'block';
+        };
         image.src = guild.icon_url;
         image.style.display = 'block';
         if (fallback) fallback.style.display = 'none';
