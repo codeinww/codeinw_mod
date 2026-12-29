@@ -1,0 +1,17 @@
+<div class="page-title">Scanner de tokens</div>
+<div class="page-sub">Busca tokens del Discord instalado en este Windows.</div>
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Encontrados <span id="scCount" style="color:#999;font-weight:500;font-size:12px"></span></h3>
+    <div id="scList" style="min-height:120px;max-height:360px;overflow:auto"><div style="color:#666;font-size:12.5px">Sin escanear</div></div>
+  </div>
+  <div class="card">
+    <h3>Acciones</h3>
+    <div style="font-size:12.5px;color:#999;margin-bottom:12px">Solo lee el Discord local. No envía nada fuera.</div>
+    <div class="row">
+      <button class="btn primary" onclick="scanTokens()">Escanear</button>
+      <button class="btn" onclick="pyApi('tray_toggle')">Bandeja</button>
+    </div>
+    <div id="scStatus" style="margin-top:14px;font-size:12px;color:#999">—</div>
+  </div>
+</div>
