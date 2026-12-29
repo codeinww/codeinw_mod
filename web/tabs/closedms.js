@@ -1,6 +1,8 @@
 const OPEN_DMS_PAGE_SIZE = 40;
 let openDmsOffset = 0;
 let openDmsBusy = false;
+let openDmsTotal = 0;
+let openDmsHasMore = false;
 
 function escapeDmText(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
@@ -53,6 +55,8 @@ function updateOpenDmPager(total, itemCount, hasMore) {
   const page = document.getElementById('cdmPage');
   const prev = document.getElementById('cdmPrev');
   const next = document.getElementById('cdmNext');
+  openDmsTotal = total;
+  openDmsHasMore = !!hasMore;
   if (count) count.textContent = total ? '(' + total.toLocaleString() + ')' : '';
   const first = total && itemCount ? openDmsOffset + 1 : 0;
   const last = Math.min(total, openDmsOffset + itemCount);
@@ -77,7 +81,7 @@ async function refreshOpenDms(nextOffset) {
     if (!items.length && openDmsOffset > 0 && openDmsOffset >= total) {
       openDmsOffset = Math.max(0, Math.floor(Math.max(0, total - 1) / OPEN_DMS_PAGE_SIZE) * OPEN_DMS_PAGE_SIZE);
       openDmsBusy = false;
-      return refreshOpenDms(openDmsOffset);
+      return await refreshOpenDms(openDmsOffset);
     }
     renderOpenDmRows(items);
     updateOpenDmPager(total, items.length, result.has_more === true);
@@ -86,12 +90,11 @@ async function refreshOpenDms(nextOffset) {
     updateOpenDmPager(0, 0, false);
   } finally {
     openDmsBusy = false;
-    const total = Number(document.getElementById('cdmCount')?.textContent.replace(/\D/g, '') || 0);
     const page = document.getElementById('cdmPage');
     const prev = document.getElementById('cdmPrev');
     const next = document.getElementById('cdmNext');
     if (prev) prev.disabled = openDmsOffset <= 0;
-    if (next && page && page.textContent !== 'Sin DMs abiertas') next.disabled = openDmsOffset + OPEN_DMS_PAGE_SIZE >= total;
+    if (next) next.disabled = !openDmsHasMore;
   }
 }
 
