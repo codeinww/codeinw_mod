@@ -56,10 +56,17 @@ def apply_and_restart():
 
     flags = 0
     if os.name == "nt":
-        flags = subprocess.CREATE_NEW_CONSOLE
+        flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS
+    exe = sys.executable
+    # prefer pythonw on Windows so no console flashes
+    if os.name == "nt":
+        w = exe.lower().replace("python.exe", "pythonw.exe")
+        if os.path.exists(w):
+            exe = w
     subprocess.Popen(
-        [sys.executable, str(ROOT / "app.py")],
+        [exe, str(ROOT / "app.py")],
         cwd=str(ROOT),
         creationflags=flags,
+        close_fds=True,
     )
     os._exit(0)
