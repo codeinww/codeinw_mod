@@ -86,10 +86,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
-}
 
-
-/* DISABLED_OLD_VIZ === Music visualizer: ONLY when Spotify is actively playing === */
+/* DISABLED_OLD_VIZ - old visualizer removed */
 if (false) {
 (function () {
   const canvas = document.getElementById('musicCanvas');
@@ -299,6 +297,8 @@ if (false) {
     };
   }
 })();
+}
+
 
 /* Spotify state poll */
 (function () {
