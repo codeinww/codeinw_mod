@@ -110,7 +110,7 @@
   .nav-left { display: flex; align-items: center; justify-content: center; gap: 10px; }
   .nav-left > span:last-child { display: none; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
   html[data-sidebar-mode="full"] .nav-left > span:last-child { display: inline; }
-  .nav-icon-svg { width: 18px; height: 18px; opacity: 0.92; flex-shrink: 0; }
+  .nav-icon-svg { width: 20px; height: 20px; stroke-width: 2; opacity: 0.92; flex-shrink: 0; }
   .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); display: none; flex-shrink: 0; }
   .nav-item.active .nav-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
   html[data-icons="dot"] .nav-icon-svg { display: none; }
