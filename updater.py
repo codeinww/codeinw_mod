@@ -85,7 +85,7 @@ def apply_and_restart():
         flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
         subprocess.Popen([sys.executable], cwd=str(data), creationflags=flags, close_fds=True)
         os._exit(0)
-        return {"ok": True}
+        return {"ok": True, "message": "Actualizado. Reiniciando..."}
     # Normal git mode
     if not (ROOT / ".git").exists():
         return {"ok": False, "message": "No es un clon de git"}
