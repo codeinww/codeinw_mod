@@ -1,0 +1,21 @@
+<div class="page-title">Tormentar</div>
+<div class="page-sub">Mute, deaf, kick de voz y nick. Igual que caga palos, más directo.</div>
+<div class="card">
+  <label>ID del servidor</label>
+  <input id="tmGuild" class="sensitive" placeholder="ID servidor">
+  <label>IDs (uno por línea)</label>
+  <textarea id="tmIds" class="sensitive" placeholder="ID"></textarea>
+  <div class="row">
+    <label class="switch-row compact"><input id="tmMute" class="switch-input" type="checkbox"><span>Mute</span></label>
+    <label class="switch-row compact"><input id="tmDeaf" class="switch-input" type="checkbox"><span>Deaf</span></label>
+    <label class="switch-row compact"><input id="tmKick" class="switch-input" type="checkbox"><span>Kick voz</span></label>
+    <label class="switch-row compact"><input id="tmNick" class="switch-input" type="checkbox"><span>Nick</span></label>
+  </div>
+  <label>Nick</label>
+  <input id="tmNickText" placeholder="nick">
+  <div class="row">
+    <button class="btn danger" onclick="startTormentar()">Activar</button>
+    <button class="btn" onclick="stopTormentar()">Parar</button>
+  </div>
+  <div id="tmStatus" style="margin-top:12px;font-size:12px;color:#999">—</div>
+</div>
