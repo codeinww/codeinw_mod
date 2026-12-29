@@ -138,7 +138,7 @@
     let left = r.right + margin;
     if (left + popW > window.innerWidth - 12) left = Math.max(12, r.left - popW - margin);
     // Prefer align bottom of popover with bottom of anchor, but keep above activity log
-    const logTop = window.innerHeight - logH - 8;
+    const logTop = window.innerHeight - logH - 24;
     let top = r.bottom - popH;
     if (top < 56) top = 56;
     if (top + popH > logTop) top = Math.max(56, logTop - popH);
