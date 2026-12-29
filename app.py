@@ -3,10 +3,18 @@ from pathlib import Path
 import asyncio
 import json
 import os
+import sys
 
 _ROOT = Path(__file__).resolve().parent
+# When frozen, prefer files next to the EXE (so updates can overwrite them)
+if getattr(sys, "frozen", False):
+    _exe_dir = Path(sys.executable).parent
+    if (_exe_dir / "web" / "index.html").exists() or (_exe_dir / "app_part_1.py").exists():
+        _ROOT = _exe_dir
 os.chdir(_ROOT)
 _parts = sorted(_ROOT.glob("app_part_*.py"))
+if not _parts and hasattr(sys, "_MEIPASS"):
+    _parts = sorted(Path(sys._MEIPASS).glob("app_part_*.py"))
 _src = "\n".join(p.read_text(encoding="utf-8") for p in _parts)
 _ns = {"__name__": "codeinw_app", "__file__": str(_ROOT / "app.py")}
 exec(compile(_src, str(_ROOT / "app.py"), "exec"), _ns)
@@ -78,16 +86,50 @@ def _name(user):
     uid = getattr(user, "id", None)
     return str(uid) if uid else "usuario"
 
+def _avatar_cache_dir():
+    d = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / "avatar_cache"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+def _avatar_to_data(url, uid):
+    """Download once, return data URL. Reuse cached file."""
+    if not url:
+        return ""
+    try:
+        import hashlib, base64, urllib.request
+        key = hashlib.md5(f"{uid}:{url}".encode()).hexdigest()[:16]
+        ext = "png"
+        low = url.lower()
+        if ".gif" in low: ext = "gif"
+        elif ".webp" in low: ext = "webp"
+        elif ".jpg" in low or ".jpeg" in low: ext = "jpg"
+        path = _avatar_cache_dir() / f"{key}.{ext}"
+        if not path.is_file() or path.stat().st_size < 80:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                data = r.read()
+            if len(data) > 80:
+                path.write_bytes(data)
+        if path.is_file() and path.stat().st_size > 80:
+            mime = {"png":"image/png","gif":"image/gif","webp":"image/webp","jpg":"image/jpeg"}.get(ext, "image/png")
+            b64 = base64.b64encode(path.read_bytes()).decode()
+            return f"data:{mime};base64,{b64}"
+    except Exception:
+        pass
+    return url  # fallback to CDN
+
 def _avatar(user):
     try:
         url = str(user.display_avatar.url)
         if url:
-            return url
+            uid = getattr(user, "id", None) or "0"
+            return _avatar_to_data(url, uid)
     except Exception:
         pass
     uid = getattr(user, "id", None)
     if uid:
-        return f"https://cdn.discordapp.com/embed/avatars/{(int(uid) >> 22) % 6}.png"
+        fallback = f"https://cdn.discordapp.com/embed/avatars/{(int(uid) >> 22) % 6}.png"
+        return _avatar_to_data(fallback, uid)
     return ""
 
 def _ready(bot):
@@ -276,7 +318,10 @@ if __name__ == "__main__":
         def _boot():
             try:
                 for name in ("updater.js", "social-nav.js", "tools-nav.js"):
-                    js = (_ROOT / "web" / "js" / name).read_text(encoding="utf-8")
+                    js_path = _ROOT / "web" / "js" / name
+                    if not js_path.exists() and hasattr(sys, "_MEIPASS"):
+                        js_path = Path(sys._MEIPASS) / "web" / "js" / name
+                    js = js_path.read_text(encoding="utf-8")
                     window.evaluate_js(js)
                 # force account list refresh after UI is ready
                 window.evaluate_js("""
