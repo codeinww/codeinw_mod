@@ -1,4 +1,5 @@
-// settings.js — logic lives in core.js; extend here if needed
+// settings.js — settings tab logic
+const CODEINW_THEMES = new Set(['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber']);
 
 async function loadVersion() {
   const el = document.getElementById("appVersion");
@@ -23,7 +24,8 @@ async function manualCheckUpdate() {
       if (st) st.textContent = "Hay update: " + (r.remote || "");
       if (typeof toast === "function") toast(r);
       else if (confirm("Hay actualización " + (r.remote || "") + ". ¿Actualizar ahora?")) {
-        await pyApi("apply_update");
+        const result = await pyApi("apply_update");
+        if (result && result.ok === false && st) st.textContent = result.message || "No se pudo iniciar la actualización";
       }
     } else if (r.error) {
       if (st) st.textContent = "Error: " + r.error;
@@ -31,19 +33,52 @@ async function manualCheckUpdate() {
       if (st) st.textContent = "Estás al día (" + (r.local || r.remote || "") + ")";
     }
   } catch (e) {
-    if (st) st.textContent = "Error";
+    if (st) st.textContent = "Error: " + (e?.message || e);
+  } finally {
+    if (btn) btn.disabled = false;
   }
-  if (btn) btn.disabled = false;
 }
 window.manualCheckUpdate = manualCheckUpdate;
 
-function setTheme(name) {
-  document.documentElement.setAttribute("data-theme", name || "obsidian");
-  try { localStorage.setItem("codeinw_theme", name); } catch(e) {}
+function syncThemeButtons(theme) {
+  document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+    const selected = button.getAttribute('data-theme-choice') === theme;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+}
+function setTheme(name, persist = true) {
+  const theme = CODEINW_THEMES.has(name) ? name : 'oled';
+  document.documentElement.setAttribute("data-theme", theme);
+  syncThemeButtons(theme);
+  try {
+    localStorage.setItem("codeinw_theme", theme);
+    const prefs = JSON.parse(localStorage.getItem("codeinw_prefs") || "{}");
+    prefs.theme = theme;
+    localStorage.setItem("codeinw_prefs", JSON.stringify(prefs));
+  } catch (e) {
+    console.warn("No se pudo guardar el tema localmente", e);
+  }
+  if (persist) {
+    try {
+      const result = typeof pyApi === "function" ? pyApi("save_preferences", { theme }) : null;
+      if (result && typeof result.catch === "function") {
+        result.catch((e) => console.warn("No se pudo guardar el tema en disco", e));
+      }
+    } catch (e) {
+      console.warn("No se pudo guardar el tema en disco", e);
+    }
+  }
+  return theme;
 }
 window.setTheme = setTheme;
-// load saved
+
 try {
-  var t = localStorage.getItem("codeinw_theme");
-  if (t) setTheme(t);
-} catch(e) {}
+  const prefs = JSON.parse(localStorage.getItem("codeinw_prefs") || "{}");
+  const savedTheme = localStorage.getItem("codeinw_theme") || prefs.theme || document.documentElement.getAttribute("data-theme") || "oled";
+  setTheme(savedTheme, false);
+} catch (e) {
+  setTheme("oled", false);
+}
+if (typeof window.syncMusicUi === "function") window.syncMusicUi();
+syncThemeButtons(document.documentElement.getAttribute("data-theme") || "oled");
