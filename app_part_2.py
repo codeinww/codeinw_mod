@@ -39,7 +39,7 @@ def guardar_backup_html(ruta_archivo: str, titulo: str, mensajes: list):
         grupos_html.append(
             f'<div class="group">{av_html}<div class="g-body">'
             f'<div class="meta"><strong>{autor}</strong> <span>{hora}</span></div>'
-            f'{("".join(cuerpo_items))}</div></div>'
+            f'{"".join(cuerpo_items)}</div></div>'
         )
 
     for m in reversed(mensajes):
