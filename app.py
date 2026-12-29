@@ -287,9 +287,9 @@ def get_version(self):
     frozen = getattr(sys, "frozen", False)
     candidates = []
     if frozen:
-        candidates.append(Path(sys.executable).parent / ".version")
         if hasattr(sys, "_MEIPASS"):
             candidates.append(Path(sys._MEIPASS) / ".version")
+        candidates.append(Path(sys.executable).parent / ".version")
     candidates.append(Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / ".version")
     local = ""
     for ver_file in candidates:

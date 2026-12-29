@@ -81,15 +81,14 @@ def _get_latest_release():
 
 def check():
     if _is_frozen():
-        version_file = _data_dir() / ".version"
-        local = ""
-        try:
-            if version_file.is_file():
-                local = version_file.read_text(encoding="utf-8").strip()
-        except Exception:
-            local = ""
+        # The embedded tag is part of the EXE itself and is authoritative.
+        # Older builds did not embed a tag; their previous updater could stamp
+        # the newest tag into a sidecar without actually replacing the EXE.
+        # Treat those unversioned binaries as update candidates even if that
+        # legacy sidecar falsely claims they are current.
+        local = _embedded_version()
         if not local:
-            local = _embedded_version()
+            local = ""
 
         release = _get_latest_release()
         if not release:
