@@ -1,57 +1,135 @@
-async function refreshFriends() {
-  const box = document.getElementById('amgList');
-  const count = document.getElementById('amgCount');
-  if (!box) return;
-  box.innerHTML = '<div style="color:#666;font-size:12.5px">Cargando…</div>';
-  let res = { items: [] };
-  try { res = await pyApi('list_friends') || {}; } catch (e) { res = { items: [], message: String(e) }; }
-  const items = res.items || [];
-  if (count) count.textContent = items.length ? '(' + items.length + ')' : '';
-  if (!items.length) {
-    box.innerHTML = '<div style="color:#666;font-size:12.5px">' + (res.message || 'No hay amigos') + '</div>';
-    return;
-  }
-  box.innerHTML = items.map(function (f) {
-    const name = (f.name || 'amigo').replace(/</g, '');
-    const av = f.avatar
-      ? '<img src="' + f.avatar + '" alt="" loading="eager" decoding="sync" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:#0c0c0c" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
-        '<div style="width:28px;height:28px;border-radius:50%;background:#0c0c0c;border:1px solid #252525;display:none;align-items:center;justify-content:center;font-size:11px;color:#666">' + name.charAt(0).toUpperCase() + '</div>'
-      : '<div style="width:28px;height:28px;border-radius:50%;background:#0c0c0c;border:1px solid #252525"></div>';
-    return '<div class="token-card" style="margin-top:8px">' +
-      av +
-      '<div class="token-card-name">' + name + '</div>' +
-      '<button class="btn sm danger" onclick="removeOneFriend(\'' + f.id + '\')">Quitar</button>' +
-      '</div>';
-  }).join('');
+const FRIENDS_PAGE_SIZE = 40;
+let friendsOffset = 0;
+let friendsBusy = false;
+
+function escapeFriendText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
 }
 
-async function removeOneFriend(id) {
-  const st = document.getElementById('amgStatus');
-  if (st) st.textContent = 'Eliminando…';
+function renderFriendRows(items) {
+  const box = document.getElementById('amgList');
+  if (!box) return;
+  box.replaceChildren();
+  items.forEach(friend => {
+    const row = document.createElement('div');
+    row.className = 'token-card remote-list-card';
+
+    const avatarWrap = document.createElement('span');
+    avatarWrap.className = 'remote-list-avatar';
+    const fallback = document.createElement('span');
+    fallback.className = 'remote-list-avatar-fallback';
+    fallback.textContent = String(friend.name || 'A').trim().charAt(0).toUpperCase() || 'A';
+    avatarWrap.appendChild(fallback);
+    if (friend.avatar) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.src = friend.avatar;
+      img.onload = () => { fallback.style.display = 'none'; };
+      img.onerror = () => { img.remove(); fallback.style.display = 'grid'; };
+      avatarWrap.appendChild(img);
+    }
+
+    const name = document.createElement('span');
+    name.className = 'token-card-name';
+    name.textContent = friend.name || 'Amigo';
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn sm danger';
+    remove.textContent = 'Quitar';
+    remove.addEventListener('click', () => removeOneFriend(friend.id));
+
+    row.append(avatarWrap, name, remove);
+    box.appendChild(row);
+  });
+}
+
+function updateFriendsPager(total, itemCount, hasMore) {
+  const count = document.getElementById('amgCount');
+  const page = document.getElementById('amgPage');
+  const prev = document.getElementById('amgPrev');
+  const next = document.getElementById('amgNext');
+  if (count) count.textContent = total ? '(' + total.toLocaleString() + ')' : '';
+  const first = total && itemCount ? friendsOffset + 1 : 0;
+  const last = Math.min(total, friendsOffset + itemCount);
+  if (page) page.textContent = total ? first + '–' + last + ' de ' + total : 'Sin amigos';
+  if (prev) prev.disabled = friendsBusy || friendsOffset <= 0;
+  if (next) next.disabled = friendsBusy || !hasMore;
+}
+
+async function refreshFriends(nextOffset) {
+  if (friendsBusy) return;
+  if (Number.isFinite(Number(nextOffset))) friendsOffset = Math.max(0, Math.floor(Number(nextOffset) / FRIENDS_PAGE_SIZE) * FRIENDS_PAGE_SIZE);
+  const box = document.getElementById('amgList');
+  if (!box) return;
+  friendsBusy = true;
+  box.innerHTML = '<div class="remote-list-loading"><span class="loading-dot"></span> Cargando amigos…</div>';
+  updateFriendsPager(0, 0, false);
   try {
-    const r = await pyApi('remove_one_friend', id);
-    if (typeof addLog === 'function') addLog(String(r || 'Amigo eliminado'));
-    if (st) st.textContent = r || 'Eliminado';
-  } catch (e) {
-    if (st) st.textContent = 'Error';
+    const result = await pyApi('list_friends', friendsOffset, FRIENDS_PAGE_SIZE) || {};
+    if (result.ok === false) throw new Error(result.message || 'No se pudo cargar la lista');
+    const items = Array.isArray(result.items) ? result.items : [];
+    const total = Number(result.total ?? result.count ?? items.length) || 0;
+    if (!items.length && friendsOffset > 0 && friendsOffset >= total) {
+      friendsOffset = Math.max(0, Math.floor(Math.max(0, total - 1) / FRIENDS_PAGE_SIZE) * FRIENDS_PAGE_SIZE);
+      friendsBusy = false;
+      return refreshFriends(friendsOffset);
+    }
+    renderFriendRows(items);
+    updateFriendsPager(total, items.length, result.has_more === true);
+  } catch (error) {
+    box.innerHTML = '<div class="remote-list-error">' + escapeFriendText(error.message || error) + '</div>';
+    updateFriendsPager(0, 0, false);
+  } finally {
+    friendsBusy = false;
+    const total = Number(document.getElementById('amgCount')?.textContent.replace(/\D/g, '') || 0);
+    const page = document.getElementById('amgPage');
+    const prev = document.getElementById('amgPrev');
+    const next = document.getElementById('amgNext');
+    if (prev) prev.disabled = friendsOffset <= 0;
+    if (next && page && page.textContent !== 'Sin amigos') next.disabled = friendsOffset + FRIENDS_PAGE_SIZE >= total;
   }
-  refreshFriends();
+}
+
+function prevFriendsPage() { return refreshFriends(Math.max(0, friendsOffset - FRIENDS_PAGE_SIZE)); }
+function nextFriendsPage() { return refreshFriends(friendsOffset + FRIENDS_PAGE_SIZE); }
+
+async function removeOneFriend(id) {
+  const status = document.getElementById('amgStatus');
+  if (status) status.textContent = 'Eliminando…';
+  try {
+    const result = await pyApi('remove_one_friend', String(id));
+    if (status) status.textContent = typeof result === 'string' ? result : (result.message || 'Listo');
+    await refreshFriends(friendsOffset);
+  } catch (error) {
+    if (status) status.textContent = 'Error: ' + (error.message || error);
+  }
 }
 
 async function removeAllFriends() {
-  const ok = typeof openConfirm === 'function'
+  const confirm = typeof openConfirm === 'function'
     ? await openConfirm('Eliminar amigos', 'Se eliminarán todos los amigos de la cuenta.')
     : true;
-  if (!ok) return;
-  const st = document.getElementById('amgStatus');
+  if (!confirm) return;
+  const status = document.getElementById('amgStatus');
   const delay = (document.getElementById('amgDelay') || {}).value || '800';
-  if (st) st.textContent = 'Eliminando…';
-  const r = await runCmd('remove_friends', String(delay));
-  if (st) st.textContent = r || 'Listo';
-  setTimeout(refreshFriends, 800);
+  if (status) status.textContent = 'Eliminando amigos…';
+  try {
+    const result = await runCmd('remove_friends', String(delay));
+    if (status) status.textContent = result || 'Proceso terminado';
+    await refreshFriends(0);
+  } catch (error) {
+    if (status) status.textContent = 'Error: ' + (error.message || error);
+  }
 }
 
 window.refreshFriends = refreshFriends;
+window.prevFriendsPage = prevFriendsPage;
+window.nextFriendsPage = nextFriendsPage;
 window.removeOneFriend = removeOneFriend;
 window.removeAllFriends = removeAllFriends;
-refreshFriends();
+refreshFriends(0);
