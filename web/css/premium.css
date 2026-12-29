@@ -765,3 +765,247 @@ html[data-layout="upbar"] #tab-dashboard .grid.grid-4 .card {
   .update-confirm-actions { flex-direction: column-reverse; }
   .update-confirm-actions .btn { width: 100%; }
 }
+
+
+/* Compact global server picker */
+html[data-layout="upbar"] .rail-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.rail-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.global-guild-trigger {
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.13);
+  background: linear-gradient(145deg, #101010, #030303);
+  color: rgba(255,255,255,.82);
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.global-guild-trigger:hover:not(:disabled),
+.global-guild-trigger[aria-expanded="true"] {
+  border-color: rgba(255,255,255,.34);
+  background: #111;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.035), 0 5px 16px rgba(0,0,0,.35);
+  transform: translateY(-1px);
+}
+.global-guild-trigger:disabled {
+  opacity: .42;
+  cursor: default;
+}
+.global-guild-trigger > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.global-guild-trigger > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.global-guild-popover {
+  display: none;
+  position: fixed;
+  z-index: 10090;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  max-height: min(440px, calc(100vh - 28px));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 16px;
+  background: linear-gradient(155deg, #0c0c0c 0%, #030303 70%, #000 100%);
+  box-shadow: 0 22px 68px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.045);
+}
+.global-guild-popover.show {
+  display: flex;
+  animation: popIn .16s cubic-bezier(.22,1,.36,1);
+}
+.global-guild-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 15px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.global-guild-popover-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.global-guild-popover-head strong {
+  color: #f4f4f4;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.global-guild-popover-head span {
+  color: #777;
+  font-size: 10px;
+}
+.global-guild-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+  color: #888;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.global-guild-close:hover { color: #fff; border-color: rgba(255,255,255,.2); }
+.global-guild-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.global-guild-option {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #eee;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+}
+.global-guild-option:hover {
+  background: rgba(255,255,255,.045);
+  border-color: rgba(255,255,255,.09);
+}
+.global-guild-option.active {
+  background: rgba(255,255,255,.075);
+  border-color: rgba(255,255,255,.16);
+}
+.global-guild-option-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.09);
+  background: #111;
+}
+.global-guild-option-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.global-guild-option-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #cfcfcf;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .03em;
+}
+.global-guild-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.global-guild-option-copy strong {
+  overflow: hidden;
+  color: #ededed;
+  font-size: 11.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.global-guild-option-copy small {
+  overflow: hidden;
+  color: #777;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.global-guild-option-check {
+  width: 18px;
+  flex: 0 0 18px;
+  color: #f5f5f5;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.global-guild-empty {
+  padding: 20px 12px;
+  color: #777;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* SVG proportions: consistent visual weight in the rail and section bar. */
+html[data-layout="upbar"] .left-rail .nav-item.is-in-section {
+  min-height: 42px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-icon-svg {
+  width: 19px !important;
+  height: 19px !important;
+  flex: 0 0 19px !important;
+  stroke-width: 1.85 !important;
+  opacity: .78;
+}
+html[data-layout="upbar"] .left-rail .nav-left {
+  gap: 11px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-label {
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+}
+html[data-layout="upbar"] .upbar-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px !important;
+  letter-spacing: .11em !important;
+}
+html[data-layout="upbar"] .upbar-ico {
+  display: block;
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px;
+  stroke-width: 1.85;
+  opacity: .86;
+}
+html[data-layout="upbar"] .upbar-item.active .upbar-ico { opacity: 1; }
