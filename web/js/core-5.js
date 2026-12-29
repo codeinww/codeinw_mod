@@ -16,7 +16,22 @@
     loadingPrefs = true;
     try {
       const p = JSON.parse(localStorage.getItem('codeinw_prefs') || localStorage.getItem('codeine_prefs') || '{}');
-      if (p.theme) { document.documentElement.setAttribute('data-theme', p.theme); const el = document.getElementById('setTheme'); if (el) el.value = p.theme; }
+      const validThemes = ['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber'];
+      let explicitTheme = '';
+      try { explicitTheme = localStorage.getItem('codeinw_theme') || ''; } catch (_) {}
+      if (validThemes.includes(explicitTheme)) {
+        p.theme = explicitTheme;
+        try {
+          const saved = JSON.parse(localStorage.getItem('codeinw_prefs') || '{}');
+          saved.theme = explicitTheme;
+          localStorage.setItem('codeinw_prefs', JSON.stringify(saved));
+        } catch (_) {}
+      }
+      if (p.theme && validThemes.includes(p.theme)) {
+        document.documentElement.setAttribute('data-theme', p.theme);
+        const el = document.getElementById('setTheme');
+        if (el) el.value = p.theme;
+      }
       if (p.cardStyle) { document.documentElement.setAttribute('data-card-style', p.cardStyle); const el = document.getElementById('setCardStyle'); if (el) el.value = p.cardStyle; }
       if (p.sidebarMode) { document.documentElement.setAttribute('data-sidebar-mode', p.sidebarMode); const el = document.getElementById('setSidebarIconsOnly'); if (el) el.checked = p.sidebarMode === 'icons'; }
       if (p.font) { document.documentElement.setAttribute('data-font', p.font); const el = document.getElementById('setFont'); if (el) el.value = p.font; }

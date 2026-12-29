@@ -1,6 +1,13 @@
-"""Audio loopback FFT levels for music-reactive UI (optional deps)."""
+"""Windows loopback FFT levels for the Spotify-reactive UI.
+
+Capture is system-output loopback, not process-isolated Spotify audio. The UI
+gates it on Spotify playback state so the visualization is only shown while
+Spotify is playing.
+"""
 from __future__ import annotations
+
 import threading
+
 
 class AudioVisualizer:
     def __init__(self):
@@ -11,55 +18,100 @@ class AudioVisualizer:
         self.error = ""
 
     def start(self):
-        if self.thread and self.thread.is_alive():
-            return
-        self.stop_event.clear()
-        self.error = ""
-        self.thread = threading.Thread(target=self._run, daemon=True)
-        self.thread.start()
+        # Avoid the old race where an alive worker kept a previously-set stop
+        # event and refused to resume after a short pause/play transition.
+        thread = self.thread
+        if thread and thread.is_alive() and self.stop_event.is_set():
+            thread.join(timeout=0.20)
+
+        with self.lock:
+            if self.thread and self.thread.is_alive():
+                self.stop_event.clear()
+                return True
+            self.stop_event.clear()
+            self.error = ""
+            self.thread = threading.Thread(
+                target=self._run, name="codeinw-audio-viz", daemon=True
+            )
+            self.thread.start()
+        return True
 
     def stop(self):
         self.stop_event.set()
         with self.lock:
             self.levels = [0.0, 0.0, 0.0]
+        return True
 
     def state(self):
         with self.lock:
-            return {"levels": list(self.levels), "error": self.error}
+            return {
+                "levels": list(self.levels),
+                "error": self.error,
+                "running": bool(self.thread and self.thread.is_alive()),
+            }
 
     def _run(self):
         try:
             import numpy as np
             import soundcard as sc
+
             speaker = sc.default_speaker()
-            mic = sc.get_microphone(id=speaker.id, include_loopback=True)
-            rate = 48000
-            size = 2048
-            freq = np.fft.rfftfreq(size, 1 / rate)
-            window = np.hanning(size)
-            smooth = np.zeros(3)
-            bands = [(35, 180), (180, 1800), (1800, 9000)]
-            masks = [(freq >= lo) & (freq < hi) for lo, hi in bands]
-            with mic.recorder(samplerate=rate, blocksize=size) as rec:
+            if speaker is None:
+                raise RuntimeError("Windows no informó un dispositivo de salida predeterminado")
+            loopback = sc.get_microphone(id=speaker.id, include_loopback=True)
+            if loopback is None:
+                raise RuntimeError("No se pudo abrir el loopback del dispositivo de salida")
+
+            sample_rate = 48000
+            frame_count = 2048
+            frequencies = np.fft.rfftfreq(frame_count, 1.0 / sample_rate)
+            window = np.hanning(frame_count).astype(np.float32)
+            masks = [
+                (frequencies >= 35) & (frequencies < 180),
+                (frequencies >= 180) & (frequencies < 1800),
+                (frequencies >= 1800) & (frequencies < 9000),
+            ]
+            smooth = np.zeros(3, dtype=np.float32)
+
+            with loopback.recorder(samplerate=sample_rate, blocksize=frame_count) as recorder:
                 while not self.stop_event.is_set():
-                    data = rec.record(numframes=size)
-                    mono = np.asarray(data).reshape(size, -1).mean(axis=1)
-                    spectrum = np.abs(np.fft.rfft(mono * window)) / size
-                    raw = np.array([np.sqrt(np.sum(spectrum[m] ** 2)) for m in masks])
-                    target = np.clip(raw * 18.0, 0, 1)
+                    frames = recorder.record(numframes=frame_count)
+                    if self.stop_event.is_set():
+                        break
+                    audio = np.asarray(frames, dtype=np.float32)
+                    if audio.ndim == 1:
+                        mono = audio
+                    elif audio.ndim >= 2:
+                        mono = audio.mean(axis=1)
+                    else:
+                        continue
+
+                    if mono.size < frame_count:
+                        mono = np.pad(mono, (frame_count - mono.size, 0))
+                    elif mono.size > frame_count:
+                        mono = mono[-frame_count:]
+
+                    spectrum = np.abs(np.fft.rfft(mono * window)) / float(frame_count)
+                    raw = np.array(
+                        [np.sqrt(np.sum(spectrum[mask] ** 2)) for mask in masks],
+                        dtype=np.float32,
+                    )
+                    target = np.clip(raw * 28.0, 0.0, 1.0)
                     smooth = np.where(
                         target > smooth,
-                        smooth * 0.35 + target * 0.65,
-                        smooth * 0.85 + target * 0.15,
+                        smooth * 0.30 + target * 0.70,
+                        smooth * 0.84 + target * 0.16,
                     )
                     with self.lock:
-                        self.levels = smooth.tolist()
+                        self.levels = smooth.astype(float).tolist()
+
         except Exception as exc:
             with self.lock:
-                self.error = str(exc)
+                self.error = f"{type(exc).__name__}: {exc}"
                 self.levels = [0.0, 0.0, 0.0]
         finally:
             with self.lock:
                 self.levels = [0.0, 0.0, 0.0]
+
 
 VISUALIZER = AudioVisualizer()

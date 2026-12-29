@@ -23,13 +23,15 @@
   <h3>Apariencia</h3>
   <label>Tema</label>
   <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
-    <button class="btn sm" onclick="setTheme('obsidian')">Black</button>
-    <button class="btn sm" onclick="setTheme('rose')">Rose</button>
-    <button class="btn sm" onclick="setTheme('red')">Red</button>
-    <button class="btn sm" onclick="setTheme('blue')">Blue</button>
-    <button class="btn sm" onclick="setTheme('purple')">Purple</button>
-    <button class="btn sm" onclick="setTheme('green')">Green</button>
-    <button class="btn sm" onclick="setTheme('amber')">Amber</button>
+    <button class="btn sm" data-theme-choice="oled" onclick="setTheme('oled')">Black OLED</button>
+    <button class="btn sm" data-theme-choice="matte" onclick="setTheme('matte')">Matte</button>
+    <button class="btn sm" data-theme-choice="graphite" onclick="setTheme('graphite')">Graphite</button>
+    <button class="btn sm" data-theme-choice="rose" onclick="setTheme('rose')">Rose</button>
+    <button class="btn sm" data-theme-choice="red" onclick="setTheme('red')">Red</button>
+    <button class="btn sm" data-theme-choice="blue" onclick="setTheme('blue')">Blue</button>
+    <button class="btn sm" data-theme-choice="purple" onclick="setTheme('purple')">Purple</button>
+    <button class="btn sm" data-theme-choice="green" onclick="setTheme('green')">Green</button>
+    <button class="btn sm" data-theme-choice="amber" onclick="setTheme('amber')">Amber</button>
   </div>
 
   <label>Navegación</label>
@@ -46,17 +48,18 @@
   <input id="vpAlpha" type="range" min="0.2" max="1" step="0.05" value="0.55">
   <label class="switch-row"><span>Partículas</span><input id="setParticles" class="switch-input" type="checkbox" checked onchange="toggleParticles&&toggleParticles(this.checked)"></label>
   <label class="switch-row"><span>Visualizer automático</span><input id="setMusicOn" class="switch-input" type="checkbox" checked onchange="toggleMusicViz(this.checked)"></label>
+  <div id="musicVizStatus" role="status" aria-live="polite" style="font-size:11px;color:#888;margin-top:5px">Esperando Spotify…</div>
 </div>
 
 <div class="card" style="margin-bottom:12px">
   <h3>Visualizer</h3>
   <label>Modo</label>
   <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
-    <button class="btn sm" onclick="setMusicMode('ink')">Ink</button>
-    <button class="btn sm" onclick="setMusicMode('waves')">Waves</button>
-    <button class="btn sm" onclick="setMusicMode('scribbles')">Scribbles</button>
-    <button class="btn sm" onclick="setMusicMode('loops')">Loops</button>
-    <button class="btn sm" onclick="setMusicMode('chaos')">Chaos</button>
+    <button class="btn sm" data-music="ink" onclick="setMusicMode('ink')">Ink</button>
+    <button class="btn sm" data-music="waves" onclick="setMusicMode('waves')">Waves</button>
+    <button class="btn sm" data-music="scribbles" onclick="setMusicMode('scribbles')">Scribbles</button>
+    <button class="btn sm" data-music="loops" onclick="setMusicMode('loops')">Loops</button>
+    <button class="btn sm" data-music="chaos" onclick="setMusicMode('chaos')">Chaos</button>
   </div>
   <label>Color</label>
   <div class="row" style="align-items:center;gap:8px">

@@ -284,19 +284,23 @@ def get_me(self):
 
 
 def get_version(self):
-    ver_file = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / ".version"
-    # Also check next to exe
-    if getattr(sys, "frozen", False):
-        exe_ver = Path(sys.executable).parent / ".version"
-        if exe_ver.exists():
-            ver_file = exe_ver
+    frozen = getattr(sys, "frozen", False)
+    candidates = []
+    if frozen:
+        candidates.append(Path(sys.executable).parent / ".version")
+        if hasattr(sys, "_MEIPASS"):
+            candidates.append(Path(sys._MEIPASS) / ".version")
+    candidates.append(Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / ".version")
     local = ""
-    if ver_file.exists():
+    for ver_file in candidates:
         try:
-            local = ver_file.read_text(encoding="utf-8").strip()
+            if ver_file.is_file():
+                local = ver_file.read_text(encoding="utf-8").strip()
+                if local:
+                    break
         except Exception:
-            pass
-    return {"version": local or "dev", "frozen": getattr(sys, "frozen", False)}
+            continue
+    return {"version": local or "dev", "frozen": frozen}
 
 _Api.get_version = get_version
 _Api.get_me = get_me

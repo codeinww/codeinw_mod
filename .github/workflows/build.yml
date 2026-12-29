@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: codeinw-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
@@ -19,18 +23,30 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Generate version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = "v$(Get-Date -Format 'yyyyMMdd-HHmmss')-$env:GITHUB_RUN_NUMBER"
+          Set-Content -Path .version -Value $tag -NoNewline -Encoding ascii
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
+      - name: Validate Python sources
+        run: python -m compileall -q app.py parts core workers tools_extra.py updater.py
+
       - name: Build EXE
         run: pyinstaller --noconfirm --clean codeinw.spec
 
-      - name: Get version
-        id: ver
-        shell: bash
-        run: echo "tag=v$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+      - name: Verify build output
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/codeinw.exe")) { throw "No se generó dist/codeinw.exe" }
+          if ((Get-Item "dist/codeinw.exe").Length -lt 5000000) { throw "El EXE generado es demasiado pequeño" }
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
@@ -39,5 +55,7 @@ jobs:
           name: ${{ steps.ver.outputs.tag }}
           files: dist/codeinw.exe
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

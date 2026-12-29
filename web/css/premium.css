@@ -262,3 +262,91 @@ html[data-layout="upbar"] .upbar-item.active {
   z-index: 12002;
 }
 
+
+
+/* Theme system — accent changes; OLED black surfaces remain intact. */
+html[data-theme="oled"], html[data-theme="obsidian"], html[data-theme="pure-oled"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #999999; --accent: #F5F5F5; --accent-soft: rgba(255,255,255,0.09);
+}
+html[data-theme="matte"] {
+  --bg: #000000; --bg-elev: #000000; --card: #060606; --card-hover: #0a0a0a;
+  --text: #F5F5F5; --text-dim: #a0a0a0; --accent: #c4c4c4; --accent-soft: rgba(196,196,196,0.10);
+}
+html[data-theme="graphite"] {
+  --bg: #000000; --bg-elev: #000000; --card: #080808; --card-hover: #101010;
+  --text: #F5F5F5; --text-dim: #a6a6a6; --accent: #aeb7c2; --accent-soft: rgba(174,183,194,0.11);
+}
+html[data-theme="rose"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #d2a1ae; --accent: #ff7898; --accent-soft: rgba(255,120,152,0.12);
+}
+html[data-theme="red"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #d7a0a0; --accent: #ff6268; --accent-soft: rgba(255,98,104,0.12);
+}
+html[data-theme="blue"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #a5bdd8; --accent: #70b6ff; --accent-soft: rgba(112,182,255,0.12);
+}
+html[data-theme="purple"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #c0a8df; --accent: #bb8aff; --accent-soft: rgba(187,138,255,0.12);
+}
+html[data-theme="green"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #a7cdb2; --accent: #69df91; --accent-soft: rgba(105,223,145,0.12);
+}
+html[data-theme="amber"] {
+  --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808;
+  --text: #F5F5F5; --text-dim: #d6c58e; --accent: #ffd166; --accent-soft: rgba(255,209,102,0.12);
+}
+html[data-theme] .card,
+html[data-theme] .hero-card,
+html[data-theme] .panel,
+html[data-theme] .patcher-row,
+html[data-theme] .client-row,
+html[data-theme] .cp-user-card,
+html[data-theme] .hb-row,
+html[data-theme] .account-dock,
+html[data-theme] .account-popover,
+html[data-theme] #spotifyPopover {
+  background-color: rgba(0,0,0,var(--card-alpha)) !important;
+}
+html[data-theme] .btn.primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #000000 !important;
+}
+html[data-theme] .btn.active,
+html[data-theme] .upbar-item.active,
+html[data-theme] .nav-item.active {
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent) !important;
+}
+html[data-theme] .nav-item.active {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 3px 0 0 var(--accent), 0 0 14px var(--accent-soft) !important;
+}
+html[data-theme] .upbar-item.active {
+  text-shadow: 0 0 12px var(--accent-soft);
+}
+html[data-theme] .page-title,
+html[data-theme] .brand {
+  text-shadow: 0 0 20px var(--accent-soft) !important;
+}
+html[data-theme] .progress-fill,
+html[data-theme] .prog-fill,
+html[data-theme] .sp-progress-fill {
+  background: var(--accent) !important;
+}
+html[data-theme] .switch-input:checked {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+html[data-theme] input[type="range"] {
+  accent-color: var(--accent) !important;
+}
+html[data-theme] :focus-visible {
+  outline-color: var(--accent) !important;
+}

@@ -2,3 +2,6 @@ discord.py-self==2.0.1
 pywebview==5.3.2
 aiohttp
 requests
+numpy==1.26.4
+SoundCard==0.4.6
+winsdk==1.0.0b10

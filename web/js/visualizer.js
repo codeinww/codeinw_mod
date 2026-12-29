@@ -7,7 +7,39 @@
   const tctx = trail.getContext("2d");
 
   let active = false, levels = [0,0,0], stereo = 0, busy = false;
+  let spotifyPlaying = false, statePollBusy = false, transitionId = 0;
   let phase = 0, last = 0, prevMode = null;
+
+  function setStatus(message, error = false) {
+    const el = document.getElementById("musicVizStatus");
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = error ? "#ff8585" : "#888";
+  }
+
+  function syncMusicUi() {
+    const speed = document.getElementById("music-speed");
+    const speedLabel = document.getElementById("music-speed-val");
+    const react = document.getElementById("music-react");
+    const reactLabel = document.getElementById("music-react-val");
+    const color = document.getElementById("music-color");
+    const colorLabel = document.getElementById("music-color-val");
+    const enabled = document.getElementById("setMusicOn");
+    if (speed) speed.value = Math.round(cfg.speed * 100);
+    if (speedLabel) speedLabel.textContent = Math.round(cfg.speed * 100) + "%";
+    if (react) react.value = Math.round(cfg.react * 100);
+    if (reactLabel) reactLabel.textContent = Math.round(cfg.react * 100) + "%";
+    if (color) color.value = cfg.color;
+    if (colorLabel) colorLabel.textContent = cfg.color.toUpperCase();
+    if (enabled) enabled.checked = cfg.enabled;
+    document.querySelectorAll("[data-music]").forEach((button) => {
+      const selected = button.getAttribute("data-music") === cfg.mode;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    setStatus(!cfg.enabled ? "Visualizer desactivado" : spotifyPlaying ? "Spotify reproduciendo · esperando audio" : "Esperando reproducción de Spotify");
+  }
+  window.syncMusicUi = syncMusicUi;
 
   const cfg = {
     speed: Number(localStorage.getItem("codeinw_music_speed") || 100) / 100,
@@ -140,42 +172,55 @@
   }
   requestAnimationFrame(draw);
 
-  async function setActive(on) {
-    on = !!on && cfg.enabled;
+  async function setActive(requested) {
+    const on = !!requested && cfg.enabled && spotifyPlaying;
     if (on === active) return;
     active = on;
+    const id = ++transitionId;
     document.body.classList.toggle("music-active", on);
     try {
       const api = window.pywebview && window.pywebview.api;
       if (api) {
-        if (on) await api.visualizer_start();
-        else await api.visualizer_stop();
+        const result = on ? await api.visualizer_start() : await api.visualizer_stop();
+        if (id === transitionId && on && result === false) setStatus("No se pudo iniciar la captura de audio", true);
       }
-      if (!on) { levels = [0,0,0]; ctx.clearRect(0,0,innerWidth,innerHeight); tctx.clearRect(0,0,innerWidth,innerHeight); }
-    } catch (_) {}
+      if (!on) {
+        levels = [0,0,0];
+        ctx.clearRect(0,0,innerWidth,innerHeight);
+        tctx.clearRect(0,0,innerWidth,innerHeight);
+        if (cfg.enabled) setStatus(spotifyPlaying ? "Spotify reproduciendo" : "Esperando reproducción de Spotify");
+      }
+    } catch (error) {
+      if (id === transitionId) setStatus("Error de visualizer: " + (error?.message || error), true);
+    }
   }
   window.setMusicVisualizer = setActive;
 
   window.setMusicMode = function(m) {
     cfg.mode = m || "ink";
     localStorage.setItem("codeinw_music_mode", cfg.mode);
+    syncMusicUi();
   };
   window.setMusicColor = function(c) {
     cfg.color = c || "#ffffff";
     localStorage.setItem("codeinw_music_color", cfg.color);
+    syncMusicUi();
   };
   window.setMusicSpeed = function(v) {
     cfg.speed = Math.max(0, Number(v) || 0) / 100;
     localStorage.setItem("codeinw_music_speed", String(Math.round(cfg.speed * 100)));
+    syncMusicUi();
   };
   window.setMusicReact = function(v) {
     cfg.react = Math.max(0, Number(v) || 0) / 100;
     localStorage.setItem("codeinw_music_react", String(Math.round(cfg.react * 100)));
+    syncMusicUi();
   };
   window.toggleMusicViz = function(on) {
     cfg.enabled = !!on;
     localStorage.setItem("codeinw_music_on", on ? "1" : "0");
-    setActive(on);
+    setActive(spotifyPlaying && cfg.enabled);
+    syncMusicUi();
   };
 
   setInterval(async () => {
@@ -185,21 +230,41 @@
       const api = window.pywebview && window.pywebview.api;
       if (api && api.visualizer_state) {
         const st = await api.visualizer_state();
-        if (st && st.levels) levels = st.levels;
+        if (st && Array.isArray(st.levels)) levels = st.levels;
         if (st && st.stereo != null) stereo = Number(st.stereo) || 0;
+        if (st && st.error) setStatus("Captura de audio: " + st.error, true);
+        else if (active) setStatus("Visualizer activo · audio de salida");
       }
     } catch (_) {}
     busy = false;
   }, 65);
 
-  // Spotify-driven activation
-  setInterval(async () => {
+  // The backend exposes listening/track/title; it does not expose a found flag.
+  function applySpotifyState(s) {
+    const hasTrack = !!(s && (s.track || s.title || s.track_id || s.trackId));
+    spotifyPlaying = !!(s && s.playing === true && hasTrack);
+    setActive(spotifyPlaying && cfg.enabled);
+    if (!active && cfg.enabled) setStatus(spotifyPlaying ? "Spotify reproduciendo · iniciando captura" : "Esperando reproducción de Spotify");
+  }
+
+  const previousSpotifyUi = window.actualizar_spotify_ui;
+  window.actualizar_spotify_ui = function (s) {
+    if (typeof previousSpotifyUi === "function") previousSpotifyUi(s);
+    applySpotifyState(s);
+  };
+
+  async function pollSpotifyState() {
+    if (statePollBusy) return;
+    statePollBusy = true;
     try {
       const api = window.pywebview && window.pywebview.api;
-      if (!api || !api.spotify_state) return;
-      const s = await api.spotify_state();
-      const playing = !!(s && s.playing && s.found);
-      setActive(playing && cfg.enabled);
-    } catch (_) {}
-  }, 900);
+      if (api && api.spotify_state) applySpotifyState(await api.spotify_state());
+    } catch (_) {
+      setStatus("No se pudo leer el estado de Spotify", true);
+    } finally {
+      statePollBusy = false;
+    }
+  }
+  setTimeout(() => { syncMusicUi(); pollSpotifyState(); }, 350);
+  setInterval(pollSpotifyState, 1000);
 })();
