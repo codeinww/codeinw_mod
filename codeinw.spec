@@ -1,10 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
+from pathlib import Path
 
 block_cipher = None
 
-# Icon
-icon_path = "icon/app.ico" if os.path.exists("icon/app.ico") else None
+# Icon (absolute path, fail if missing)
+BASE_DIR = Path(SPECPATH)
+icon_path = BASE_DIR / "icon" / "app.ico"
+if not icon_path.is_file():
+    raise FileNotFoundError(f"Icono no encontrado: {icon_path}")
+icon_path = str(icon_path)
 
 a = Analysis(
     ["app.py"],
