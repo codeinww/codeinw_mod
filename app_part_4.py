@@ -65,7 +65,7 @@
                     _ui_clear_switching()
                 try:
                     uname = getattr(local_bot.user, "display_name", None) or str(local_bot.user)
-                    ui_log(f"welcome \u00b7 {uname}")
+                    ui_log(f"welcome · {uname}")
                 except Exception:
                     ui_log("welcome")
                 sync_tasks_ui()
@@ -76,7 +76,7 @@
                     return
                 if CAGA_PALOS['active'] and CAGA_PALOS['chat_blacklist'] and msg.guild and msg.guild.id == CAGA_PALOS['guild_id'] and msg.author.id in CAGA_PALOS['targets']:
                     try:
-                        pv = (msg.content or '[Archivo / Embed]').replace('\\n', ' ')[:40]
+                        pv = (msg.content or '[Archivo / Embed]').replace('\n', ' ')[:40]
                         await msg.delete(); ui_log(f'[CagaPalos] {msg.author} ({msg.author.id}) -> Mensaje borrado en #{msg.channel.name}: {pv}')
                     except Exception: pass
                 if AFK_STATE['active'] and msg.author.id != local_bot.user.id and not getattr(msg.author, 'bot', False):
@@ -102,7 +102,7 @@
                 if not b.author or b.author.id == local_bot.user.id: return
                 if b.content == a.content: return
                 loc = f'{b.guild.name} #{b.channel.name}' if b.guild else f'DM ({b.author})'
-                ui_push_event('agregar_ghost_log', {'type': 'EDITED', 'author': str(b.author), 'location': loc, 'content': f'Antes: {b.content}\\nDespu\u00e9s: {a.content}', 'attachments': [], 'time': datetime.now().strftime('%H:%M:%S')})
+                ui_push_event('agregar_ghost_log', {'type': 'EDITED', 'author': str(b.author), 'location': loc, 'content': f'Antes: {b.content}\nDespués: {a.content}', 'attachments': [], 'time': datetime.now().strftime('%H:%M:%S')})
 
             @local_bot.event
             async def on_member_join(member):
@@ -128,7 +128,7 @@
                 if member.id in PROTECTED_USERS and after.channel is not None:
                     try:
                         if after.mute or after.deaf:
-                            await member.edit(mute=False, deafen=False); ui_log(f'Protecci\u00f3n activa: Unmuted/Undeafened {member.display_name}')
+                            await member.edit(mute=False, deafen=False); ui_log(f'Protección activa: Unmuted/Undeafened {member.display_name}')
                     except Exception: pass
                 if ANCHOR_STATE['active'] and member.id == ANCHOR_STATE['user_id']:
                     if after.channel and after.channel.id != ANCHOR_STATE['channel_id']:
@@ -142,7 +142,7 @@
                         me = g.get_member(local_bot.user.id)
                         if me and me.voice and me.voice.channel: mvc = me.voice.channel; break
                     if mvc and after.channel.id != mvc.id and after.channel.guild.id == mvc.guild.id:
-                        try: await member.move_to(mvc); ui_log(f'[Im\u00e1n] {member.display_name} jalado a {mvc.name}')
+                        try: await member.move_to(mvc); ui_log(f'[Imán] {member.display_name} jalado a {mvc.name}')
                         except Exception: pass
                 if LEASH_STATE['active'] and member.id == local_bot.user.id and member.guild.id == LEASH_STATE['guild_id']:
                     if after.channel and (not before.channel or before.channel.id != after.channel.id):
@@ -152,14 +152,14 @@
                             except Exception: pass
                 if member.id in STALKER_TARGETS:
                     if not before.channel and after.channel:
-                        msg = f'{member} entr\u00f3 a voz \'{after.channel.name}\' en {member.guild.name}'
+                        msg = f'{member} entró a voz \'{after.channel.name}\' en {member.guild.name}'
                         ui_log(f'[Stalker] {msg}')
-                        ui_push_event('stalkerAlert', {'user': str(member), 'event': f'Entr\u00f3 a #{after.channel.name}'})
+                        ui_push_event('stalkerAlert', {'user': str(member), 'event': f'Entró a #{after.channel.name}'})
                         ui_toast('Stalker Alert', msg, 'stalker')
                     elif before.channel and not after.channel:
-                        msg = f'{member} sali\u00f3 de voz \'{before.channel.name}\''
+                        msg = f'{member} salió de voz \'{before.channel.name}\''
                         ui_log(f'[Stalker] {msg}')
-                        ui_push_event('stalkerAlert', {'user': str(member), 'event': f'Sali\u00f3 de #{before.channel.name}'})
+                        ui_push_event('stalkerAlert', {'user': str(member), 'event': f'Salió de #{before.channel.name}'})
                         ui_toast('Stalker Alert', msg, 'stalker')
 
             @local_bot.event
@@ -167,9 +167,9 @@
                 if SESSION_GEN != current_gen: return
                 if after.id in STALKER_TARGETS and str(before.status) != str(after.status):
                     STALKER_CACHE[after.id] = {'status': str(after.status), 'name': str(after)}
-                    msg = f'{after} cambi\u00f3 estado: {before.status} -> {after.status}'
+                    msg = f'{after} cambió estado: {before.status} -> {after.status}'
                     ui_log(f'[Stalker] {msg}')
-                    ui_push_event('stalkerAlert', {'user': str(after), 'event': f'Estado: {before.status} \u2192 {after.status}'})
+                    ui_push_event('stalkerAlert', {'user': str(after), 'event': f'Estado: {before.status} → {after.status}'})
                     ui_toast('Stalker Alert', msg, 'stalker')
 
             try:
@@ -234,7 +234,7 @@ public class W {
 "@
 [W]::SetForegroundWindow($p.MainWindowHandle)
 Start-Sleep -Milliseconds 120
-# Ctrl+S is save/like in some clients; Spotify desktop: Alt+Shift+B sometimes \u2014 use Ctrl+B
+# Ctrl+S is save/like in some clients; Spotify desktop: Alt+Shift+B sometimes — use Ctrl+B
 [W]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero) # ctrl
 [W]::keybd_event(0x42, 0, 0, [UIntPtr]::Zero) # B
 [W]::keybd_event(0x42, 0, 2, [UIntPtr]::Zero)
@@ -314,7 +314,7 @@ return "ok"
         try:
             if _SPOTIFY_WEB is None:
                 return {"status": "N/A"}
-            return {"status": getattr(_SPOTIFY_WEB, "status", "\u2014")}
+            return {"status": getattr(_SPOTIFY_WEB, "status", "—")}
         except Exception as e:
             return {"status": str(e)}
 
