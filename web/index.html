@@ -73,14 +73,14 @@
     <div class="workspace">
     <aside class="sidebar left-rail" id="leftRail">
       <div class="rail-head">
-        <div class="rail-section-title" id="railSectionTitle">Home</div>
-        <div class="rail-head-actions">
-          <button type="button" id="globalGuildTrigger" class="global-guild-trigger" onclick="toggleGlobalGuildPopover(event)" title="Servidor global" aria-label="Seleccionar servidor global" aria-haspopup="dialog" aria-expanded="false" disabled>
+        <button type="button" id="globalGuildTrigger" class="global-guild-trigger" onclick="toggleGlobalGuildPopover(event)" title="Seleccionar servidor global" aria-label="Seleccionar servidor global" aria-haspopup="dialog" aria-expanded="false" disabled>
+          <span class="global-guild-current-icon">
             <img id="globalGuildCurrentIcon" alt="" style="display:none">
             <svg id="globalGuildFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h.01M12 8h.01M17 8h.01M7 12h.01M12 12h.01M17 12h.01M7 16h.01M12 16h.01M17 16h.01"/></svg>
-          </button>
-          <button type="button" class="rail-collapse btn sm" onclick="toggleLeftRail()" title="Colapsar" aria-label="Colapsar">‹</button>
-        </div>
+          </span>
+          <span id="globalGuildCurrentName" class="global-guild-current-name">Servidor global</span>
+          <svg class="global-guild-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
       </div>
       <div class="nav-scroll" id="railNav">
         <div class="nav-item active" data-tab="dashboard" data-section="home" data-tip="Dashboard" onclick="switchTab('dashboard')">
