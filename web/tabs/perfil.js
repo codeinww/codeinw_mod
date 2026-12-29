@@ -1,52 +1,82 @@
 const NITRO_LEVELS = [
-  { days: 30, name: "Bronze" }, { days: 90, name: "Plata" }, { days: 180, name: "Oro" },
-  { days: 365, name: "Platino" }, { days: 730, name: "Diamante" }, { days: 1095, name: "Esmeralda" },
-  { days: 1825, name: "Rubí" }, { days: 2190, name: "Ópalo" }
+  { days: 0, name: "Ninguno" },
+  { days: 30, name: "Bronze" },
+  { days: 90, name: "Plata" },
+  { days: 180, name: "Oro" },
+  { days: 365, name: "Platino" },
+  { days: 730, name: "Diamante" },
+  { days: 1095, name: "Esmeralda" },
+  { days: 1825, name: "Rubí" },
+  { days: 2190, name: "Ópalo" }
 ];
-const BOOST_LEVELS = [1,2,3,6,9,12,15,18,24];
+const BOOST_LEVELS = [
+  { m: 0, name: "0" },
+  { m: 1, name: "1m" },
+  { m: 2, name: "2m" },
+  { m: 3, name: "3m" },
+  { m: 6, name: "6m" },
+  { m: 9, name: "9m" },
+  { m: 12, name: "12m" },
+  { m: 15, name: "15m" },
+  { m: 18, name: "18m" },
+  { m: 24, name: "24m" }
+];
 
 function daysSince(iso) {
   if (!iso) return 0;
   const t = new Date(iso).getTime();
-  if (!t) return 0;
+  if (!t || isNaN(t)) return 0;
   return Math.max(0, Math.floor((Date.now() - t) / 86400000));
 }
 function monthsSince(iso) {
   return daysSince(iso) / 30.44;
 }
+function fmtDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  return d.toLocaleDateString();
+}
 
-function renderNitro(since) {
+function renderNitro(since, type) {
   const total = daysSince(since);
-  let cur = -1;
+  let cur = 0;
   for (let i = 0; i < NITRO_LEVELS.length; i++) if (total >= NITRO_LEVELS[i].days) cur = i;
   const next = cur + 1 < NITRO_LEVELS.length ? NITRO_LEVELS[cur + 1] : null;
-  const prevDays = cur >= 0 ? NITRO_LEVELS[cur].days : 0;
-  const nextDays = next ? next.days : prevDays;
-  const pct = next ? Math.min(100, ((total - prevDays) / (nextDays - prevDays)) * 100) : 100;
-  const left = next ? Math.max(0, nextDays - total) : 0;
-  const dots = NITRO_LEVELS.map((l, i) =>
-    '<div style="text-align:center;font-size:10px;color:' + (i <= cur ? '#fff' : '#555') + '">' + l.name + '</div>'
+  const prev = NITRO_LEVELS[cur].days;
+  const nextD = next ? next.days : prev;
+  const pct = next ? Math.min(100, ((total - prev) / (nextD - prev)) * 100) : 100;
+  const left = next ? Math.max(0, nextD - total) : 0;
+  const dots = NITRO_LEVELS.slice(1).map((l, i) =>
+    '<div style="text-align:center;font-size:9px;color:' + (i + 1 <= cur ? '#fff' : '#444') + '">' + l.name + '</div>'
   ).join('');
-  return '<div class="card" style="margin-top:0"><h3 style="margin:0 0 8px">Nitro · ' + total + ' días</h3>' +
-    '<div style="height:6px;background:#111;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:#fff"></div></div>' +
+  const started = fmtDate(since);
+  return '<div class="card"><h3 style="margin:0 0 6px">Nitro · ' + (NITRO_LEVELS[cur].name) + '</h3>' +
+    '<div style="font-size:11px;color:#777;margin-bottom:8px">Desde ' + started + ' · ' + total + ' días</div>' +
+    '<div style="height:8px;background:#0c0c0c;border-radius:99px;overflow:hidden;border:1px solid #252525"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:#fff"></div></div>' +
     '<div style="font-size:11px;color:#999;margin-top:6px">' + (next ? left + ' días para ' + next.name : 'Nivel máximo') + '</div>' +
-    '<div style="display:flex;justify-content:space-between;margin-top:10px">' + dots + '</div></div>';
+    '<div style="display:flex;justify-content:space-between;margin-top:10px;gap:2px">' + dots + '</div></div>';
 }
 
 function renderBoost(since) {
   const months = monthsSince(since);
-  let cur = 1;
-  for (const m of BOOST_LEVELS) if (months >= m) cur = m;
-  const next = BOOST_LEVELS.find(m => m > cur) || null;
-  const pct = next ? Math.min(100, ((months - cur) / (next - cur)) * 100) : 100;
-  const left = next ? Math.max(0, Math.ceil((next * 30.44) - (months * 30.44))) : 0;
-  const dots = BOOST_LEVELS.map(m =>
-    '<div style="text-align:center;font-size:10px;color:' + (m <= cur ? '#fff' : '#555') + '">' + m + 'm</div>'
+  const days = daysSince(since);
+  let cur = 0;
+  for (let i = 0; i < BOOST_LEVELS.length; i++) if (months >= BOOST_LEVELS[i].m) cur = i;
+  const next = cur + 1 < BOOST_LEVELS.length ? BOOST_LEVELS[cur + 1] : null;
+  const prev = BOOST_LEVELS[cur].m;
+  const nextM = next ? next.m : prev;
+  const pct = next ? Math.min(100, ((months - prev) / (nextM - prev)) * 100) : 100;
+  const leftDays = next ? Math.max(0, Math.ceil((nextM - months) * 30.44)) : 0;
+  const dots = BOOST_LEVELS.slice(1).map((l, i) =>
+    '<div style="text-align:center;font-size:9px;color:' + (i + 1 <= cur ? '#fff' : '#444') + '">' + l.name + '</div>'
   ).join('');
-  return '<div class="card" style="margin-top:0"><h3 style="margin:0 0 8px">Boost · ' + Math.floor(months) + ' meses</h3>' +
-    '<div style="height:6px;background:#111;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:#fff"></div></div>' +
-    '<div style="font-size:11px;color:#999;margin-top:6px">' + (next ? left + ' días para ' + next + 'm' : 'Nivel máximo') + '</div>' +
-    '<div style="display:flex;justify-content:space-between;margin-top:10px">' + dots + '</div></div>';
+  const started = fmtDate(since);
+  return '<div class="card"><h3 style="margin:0 0 6px">Boost · ' + BOOST_LEVELS[cur].name + '</h3>' +
+    '<div style="font-size:11px;color:#777;margin-bottom:8px">Desde ' + started + ' · ' + Math.floor(months) + ' meses (' + days + 'd)</div>' +
+    '<div style="height:8px;background:#0c0c0c;border-radius:99px;overflow:hidden;border:1px solid #252525"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:#fff"></div></div>' +
+    '<div style="font-size:11px;color:#999;margin-top:6px">' + (next ? leftDays + ' días para ' + next.name : 'Nivel máximo') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:10px;gap:2px">' + dots + '</div></div>';
 }
 
 async function loadRichProfile() {
@@ -74,8 +104,10 @@ async function loadRichProfile() {
     'ID ' + (p.id || '') + '<br>Nitro ' + (p.nitro || 'None') + '<br>Badges ' + (p.badges || '—') +
     '<br>Creada ' + created + '</div></div>';
   let html = '';
-  if (p.premium_since) html += renderNitro(p.premium_since);
+  if (p.premium_since) html += renderNitro(p.premium_since, p.nitro_type);
+  else html += '<div class="card" style="color:#666;font-size:12.5px">Sin Nitro</div>';
   if (p.boost_since) html += renderBoost(p.boost_since);
+  else html += '<div class="card" style="color:#666;font-size:12.5px">Sin Boost</div>';
   if (extra) extra.innerHTML = html;
 }
 window.loadRichProfile = loadRichProfile;
