@@ -1,116 +1,50 @@
 <div class="page-title">Dashboard</div>
-        <div class="page-sub">codeinw • @fintadcholo — Resumen, Nitro, métricas y accesos rápidos.</div>
-        <div class="hero-card">
-          <div id="heroBanner" class="hero-banner"></div>
-          <div class="hero-inner">
-            <img id="heroAvatar" class="hero-av" src="" alt="" onerror="this.style.visibility='hidden'">
-            <div style="min-width:0;flex:1">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <div id="heroName" style="font-size:18px;font-weight:700">Sin conectar</div>
-                <img id="heroNitroBadge" class="nitro-badge" src="assets/nitro_none.png" alt="nitro" onerror="this.style.display='none'">
-              </div>
-              <div id="heroMeta" style="color:var(--text-dim);font-size:12.5px;margin-top:4px">Conecta una cuenta con token manual o desde el selector abajo a la izquierda</div>
-              <div class="progress-track" style="max-width:280px;margin-top:10px"><div id="heroNitroBar" class="progress-fill nitro" style="width:0%"></div></div>
-              <div id="heroNitroMeta" style="font-size:11px;color:var(--text-dim);margin-top:4px;font-family:var(--font-mono)">Nitro —</div>
-            </div>
-          </div>
-        </div>
-        <div class="card" style="margin-bottom:16px">
-          <div class="nitro-card-rich">
-            <img id="statNitroImg" class="nitro-badge lg" src="assets/nitro_none.png" alt="nitro" style="width:56px;height:56px" onerror="this.style.display='none'">
-            <div style="flex:1;min-width:0">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <div id="statNitro" style="font-size:20px;font-weight:800">None</div>
-                <img id="boostBadge" src="assets/boost.png" alt="boost" style="width:22px;height:22px;display:none" onerror="this.style.display='none'">
-              </div>
-              <div id="statNitroDays" style="font-size:12px;color:var(--text-dim);margin-top:2px">0 días</div>
-              <div class="progress-track" style="margin-top:10px"><div id="dashNitroBar" class="progress-fill nitro" style="width:0%"></div></div>
-              <div id="nitroTip" class="nitro-tip">Conecta una cuenta para ver el estado de Nitro y Boost.</div>
-            </div>
-          </div>
-        </div>
-        <div class="grid grid-4" style="margin-bottom:16px">
-          <div class="card"><h3>Amigos</h3><div id="statFriends" style="font-size:22px;font-weight:800">0</div></div>
-          <div class="card"><h3>DMs Abiertas</h3><div id="statDms" style="font-size:22px;font-weight:800">0</div></div>
-          <div class="card"><h3>Tasks</h3><div id="statTasks" style="font-size:22px;font-weight:800;color:var(--accent)">0</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">activas ahora</div></div>
-          <div class="card"><h3>Uptime</h3><div id="statUptime" style="font-size:18px;font-weight:800;font-family:var(--font-mono)">00:00:00</div></div>
-        </div>
-        
-        
-        <div class="card" id="dashNitroCard" style="margin-bottom:16px;display:none">
-          <h3>Tu Nitro</h3>
-          <div id="dashNitroInfo" style="font-size:12.5px;color:#ccc;margin-top:6px">—</div>
-          <div style="height:6px;background:#0c0c0c;border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid #252525"><div id="dashNitroFill" style="height:100%;width:0%;background:#fff"></div></div>
-        </div>
-<div class="card" style="margin-bottom:16px">
-          <h3>Acciones rápidas</h3>
-          <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
-            <button class="btn" onclick="loadTab('closedms')">Cerrar DMs</button>
-            <button class="btn" onclick="loadTab('amigos')">Eliminar amigos</button>
-            <button class="btn" onclick="loadTab('perfil')">Ver perfil</button>
-            <button class="btn" onclick="loadTab('backup')">Backup</button>
-            <button class="btn" onclick="loadTab('cagapalos')">Caga Palos</button>
-            <button class="btn" onclick="loadTab('hardban')">Hardban</button>
-          </div>
-        </div>
-<div class="grid grid-4" style="margin-bottom:16px">
-          <div class="card"><h3>Borrados (sesión)</h3><div id="statDelSession" style="font-size:20px;font-weight:800">0</div></div>
-          <div class="card"><h3>Borrados (hoy)</h3><div id="statDelToday" style="font-size:20px;font-weight:800">0</div></div>
-          <div class="card"><h3>Borrados (total)</h3><div id="statDelTotal" style="font-size:20px;font-weight:800">0</div></div>
-          <div class="card"><h3>Rate limits (hoy)</h3><div id="statRlToday" style="font-size:20px;font-weight:800;color:var(--warn)">0</div></div>
-        </div>
-        <div class="grid grid-2" style="margin-bottom:16px">
-          <div class="card">
-            <h3>Perfil rápido</h3>
-            <div class="info-row"><span class="k">Email</span><span id="dashEmail" class="v streamer-blur">—</span></div>
-            <div class="info-row"><span class="k">Teléfono</span><span id="dashPhone" class="v streamer-blur">—</span></div>
-            <div class="info-row"><span class="k">2FA / MFA</span><span id="dashMfa" class="v">—</span></div>
-            <div class="info-row"><span class="k">Verificado</span><span id="dashVerified" class="v">—</span></div>
-            <div class="info-row"><span class="k">ID</span><span id="dashId" class="v">—</span></div>
-          </div>
-          <div class="card">
-            <h3>Accesos rápidos</h3>
-            <div class="qa-row">
-              <button class="btn primary sm" onclick="switchTab('dms')">Limpiar DM</button>
-              <button class="btn sm" onclick="switchTab('voice')">Voice</button>
-              <button class="btn sm" onclick="switchTab('cagapalos')">Caga Palos</button>
-              <button class="btn sm" onclick="switchTab('hardban')">HardBan</button>
-              <button class="btn sm" onclick="switchTab('servers')">Servers</button>
-              <button class="btn sm" onclick="switchTab('tasks')">Tasks</button>
-              <button class="btn sm" onclick="switchTab('analytics')">Analytics</button>
-              <button class="btn sm" onclick="openBackupsFolder()">Backups</button>
-              <button class="btn danger sm" onclick="stopAllTasks()">Stop All</button>
-            </div>
-          </div>
-        </div>
-        <div class="grid grid-2" style="margin-bottom:16px">
-          <div class="card">
-            <h3>Actividad reciente</h3>
-            <div id="recentActivity" class="recent-list"><div style="color:var(--text-muted);font-size:12px">Sin actividad aún.</div></div>
-          </div>
-          <div class="card">
-            <h3>Resumen 7 días</h3>
-            <div class="chart-wrap"><canvas id="dashMiniChart"></canvas></div>
-          </div>
-        </div>
-        <div class="grid grid-2" style="margin-bottom:16px">
-          <div class="card">
-            <h3>Heatmap (14 días)</h3>
-            <div id="dashHeatmap" class="heatmap"></div>
-          </div>
-          <div class="card">
-            <h3>Mini calendario</h3>
-            <div id="dashMiniCal" class="mini-cal"></div>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Servidores</h3>
-          <div id="guildStrip" class="guild-strip"><span style="color:var(--text-muted);font-size:12px">Conecta una cuenta para ver tus servidores con iconos.</span></div>
-          <select id="guildSelect" style="margin-top:10px" onchange="onGuildChange()"></select>
-        </div>
-<div id="patcherClients" class="patcher-list">
-            <div style="color:var(--text-muted);font-size:12px">Pulsa Detectar para escanear clientes.</div>
-          </div>
-          <div id="patcherLog" class="patcher-log" style="margin-top:12px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);max-height:100px;overflow-y:auto"></div>
-        </div>
+<div class="page-sub">Resumen de la cuenta.</div>
 
+<div class="hero-card" style="margin-bottom:16px">
+  <div id="heroBanner" class="hero-banner"></div>
+  <div class="hero-inner">
+    <img id="heroAvatar" class="hero-av" src="" alt="" onerror="this.style.visibility='hidden'">
+    <div style="min-width:0;flex:1">
+      <div id="heroName" style="font-size:18px;font-weight:700">Sin conectar</div>
+      <div id="heroMeta" style="color:var(--text-dim);font-size:12.5px;margin-top:2px">Conecta una cuenta</div>
+      <div id="heroNitroMeta" style="font-size:11px;color:var(--text-dim);margin-top:6px;font-family:var(--font-mono)">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="card"><h3>Amigos</h3><div id="statFriends" style="font-size:22px;font-weight:800">0</div></div>
+  <div class="card"><h3>DMs</h3><div id="statDms" style="font-size:22px;font-weight:800">0</div></div>
+  <div class="card"><h3>Tasks</h3><div id="statTasks" style="font-size:22px;font-weight:800">0</div></div>
+  <div class="card"><h3>Uptime</h3><div id="statUptime" style="font-size:16px;font-weight:800;font-family:var(--font-mono)">00:00:00</div></div>
+</div>
+
+<div class="card" id="dashNitroCard" style="margin-bottom:16px;display:none">
+  <h3>Nitro</h3>
+  <div id="dashNitroInfo" style="font-size:12.5px;color:var(--text-dim);margin-top:4px">—</div>
+  <div style="height:6px;background:#0c0c0c;border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--border)"><div id="dashNitroFill" style="height:100%;width:0%;background:var(--accent)"></div></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <h3>Acciones</h3>
+  <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+    <button class="btn sm" onclick="loadTab('closedms')">Cerrar DMs</button>
+    <button class="btn sm" onclick="loadTab('amigos')">Amigos</button>
+    <button class="btn sm" onclick="loadTab('perfil')">Perfil</button>
+    <button class="btn sm" onclick="loadTab('backup')">Backup</button>
+    <button class="btn sm" onclick="loadTab('cagapalos')">Caga Palos</button>
+    <button class="btn sm" onclick="loadTab('hardban')">Hardban</button>
+    <button class="btn sm" onclick="loadTab('voice')">Voice</button>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <h3>Servidores</h3>
+  <div id="guildStrip" class="guild-strip" style="margin-top:8px"><span style="color:var(--text-muted);font-size:12px">Conecta para ver servidores</span></div>
+</div>
+
+<div class="card">
+  <h3>Actividad</h3>
+  <div id="recentActivity" class="recent-list" style="margin-top:8px"><div style="color:var(--text-muted);font-size:12px">Sin actividad</div></div>
+</div>
