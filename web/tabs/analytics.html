@@ -1,0 +1,25 @@
+<div class="page-title">Analytics</div>
+        <div class="page-sub">Métricas locales de uso • se guardan en este equipo.</div>
+        <div class="grid grid-4" style="margin-bottom:16px">
+          <div class="card"><h3>Eventos</h3><div id="anTotal" style="font-size:22px;font-weight:800">0</div></div>
+          <div class="card"><h3>Completadas</h3><div id="anDone" style="font-size:22px;font-weight:800;color:var(--good)">0</div></div>
+          <div class="card"><h3>Errores</h3><div id="anErr" style="font-size:22px;font-weight:800;color:var(--warn)">0</div></div>
+          <div class="card"><h3>Hoy</h3><div id="anToday" style="font-size:22px;font-weight:800;color:var(--accent)">0</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Actividad (14 días)</h3>
+            <div class="chart-wrap" style="height:220px"><canvas id="anLineChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Distribución por tipo</h3>
+            <div class="chart-wrap" style="height:220px"><canvas id="anBarChart"></canvas></div>
+            <div id="anLegend" class="chart-legend"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3 style="display:flex;justify-content:space-between;align-items:center">Historial
+            <button class="btn sm danger" onclick="clearAnalytics()">Limpiar historial</button>
+          </h3>
+          <div id="anHistory" class="recent-list" style="max-height:280px"></div>
+        </div>

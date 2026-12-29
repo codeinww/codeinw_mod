@@ -1,0 +1,19 @@
+<div class="page-title">Inspector & Token Checker</div>
+        <div class="page-sub">Inspecciona cualquier usuario por ID o verifica tokens en lote.</div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Inspeccionar Usuario</h3>
+            <label>ID de Usuario</label>
+            <input id="inspUid" class="sensitive" placeholder="ID de usuario" oninput="previewUser(this.value, 'pv-inspUid')" onkeydown="if(event.key==='Enter') inspectUser()">
+            <div id="pv-inspUid" class="user-preview"></div>
+            <div class="row"><button class="btn primary" onclick="inspectUser()">Inspeccionar</button></div>
+            <div id="inspResult" style="margin-top:12px;font-size:12px;color:var(--text-dim)"></div>
+          </div>
+          <div class="card">
+            <h3>Verificador de Tokens en Lote</h3>
+            <label>Tokens (uno por línea)</label>
+            <textarea id="checkerInput" class="sensitive" placeholder="token1&#10;token2"></textarea>
+            <div class="row"><button class="btn primary" onclick="checkTokensBatch()">Verificar</button></div>
+            <div id="checkerResult" style="margin-top:12px;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);max-height:180px;overflow-y:auto"></div>
+          </div>
+        </div>
