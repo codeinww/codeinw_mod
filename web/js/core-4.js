@@ -245,6 +245,21 @@
     showToast('Diseño', 'Preferencias restablecidas a OLED True Black', 'success'); savePrefs();
   }
   // bgMode declared above
+  // Particle visibility is independent of the selected effect.
+  window.toggleParticles = function(on) {
+    const enabled = !!on;
+    if (enabled) {
+      let mode = 'rain';
+      try { mode = localStorage.getItem('codeinw_pt_mode') || 'rain'; } catch (_) {}
+      if (mode === 'off') mode = 'rain';
+      applyBgMode(mode);
+      if (window.__restartParticles) window.__restartParticles(mode);
+    } else {
+      applyBgMode('off');
+    }
+    const control = document.getElementById('setParticles');
+    if (control) control.checked = enabled;
+  };
   function applyBgMode(m) {
     bgMode = m || 'rain';
     window.__particlesEnabled = bgMode !== 'off';
