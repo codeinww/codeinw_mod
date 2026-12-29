@@ -28,8 +28,26 @@ def _git(*args, timeout=40):
 
 def check():
     if _is_frozen():
-        # For EXE, we always offer update (user can pull latest zip)
-        return {"update": True, "local": "exe", "remote": "latest", "repo": REPO, "mode": "zip"}
+        # Compare stored version next to EXE vs remote
+        ver_file = _data_dir() / ".version"
+        local = ver_file.read_text(encoding="utf-8").strip() if ver_file.exists() else ""
+        try:
+            import urllib.request
+            # Get latest commit sha from GitHub API
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{REPO}/commits/main",
+                headers={"User-Agent": "codeinw", "Accept": "application/vnd.github.v3+json"}
+            )
+            with urllib.request.urlopen(req, timeout=10) as r:
+                import json
+                remote = json.loads(r.read().decode()).get("sha", "")[:7]
+            if not local:
+                # First run: save current and don't nag
+                ver_file.write_text(remote, encoding="utf-8")
+                return {"update": False, "local": remote, "remote": remote, "repo": REPO, "mode": "zip"}
+            return {"update": local != remote, "local": local, "remote": remote, "repo": REPO, "mode": "zip"}
+        except Exception as e:
+            return {"update": False, "error": str(e)}
     if not (ROOT / ".git").exists():
         return {"update": False, "reason": "no-git"}
     try:
@@ -85,6 +103,18 @@ def apply_and_restart():
         flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS if os.name == "nt" else 0
         subprocess.Popen([sys.executable], cwd=str(data), creationflags=flags, close_fds=True)
         os._exit(0)
+        # Save new version
+        try:
+            import urllib.request, json
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{REPO}/commits/main",
+                headers={"User-Agent": "codeinw", "Accept": "application/vnd.github.v3+json"}
+            )
+            with urllib.request.urlopen(req, timeout=10) as r:
+                sha = json.loads(r.read().decode()).get("sha", "")[:7]
+            (_data_dir() / ".version").write_text(sha, encoding="utf-8")
+        except Exception:
+            pass
         return {"ok": True, "message": "Actualizado. Reiniciando..."}
     # Normal git mode
     if not (ROOT / ".git").exists():
