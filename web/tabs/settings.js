@@ -13,32 +13,77 @@ async function loadVersion() {
 }
 loadVersion();
 
+let updatePromptResolver = null;
+
+function openUpdatePrompt(info) {
+  const modal = document.getElementById("updateConfirmModal");
+  if (!modal) return Promise.resolve(false);
+  const local = document.getElementById("updateLocalVersion");
+  const remote = document.getElementById("updateRemoteVersion");
+  if (local) local.textContent = info.local || "Desconocida";
+  if (remote) remote.textContent = info.remote || "Nueva versión";
+  if (!modal.dataset.bound) {
+    modal.dataset.bound = "1";
+    modal.addEventListener("click", (event) => {
+      if (event.target.closest("[data-update-accept]")) closeUpdatePrompt(true);
+      else if (event.target.closest("[data-update-cancel]")) closeUpdatePrompt(false);
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.classList.contains("show")) closeUpdatePrompt(false);
+    });
+  }
+  if (updatePromptResolver) closeUpdatePrompt(false);
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden", "false");
+  return new Promise((resolve) => {
+    updatePromptResolver = resolve;
+    modal.querySelector("[data-update-accept]")?.focus();
+  });
+}
+
+function closeUpdatePrompt(accepted) {
+  const modal = document.getElementById("updateConfirmModal");
+  if (modal) {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+  }
+  if (updatePromptResolver) {
+    const resolve = updatePromptResolver;
+    updatePromptResolver = null;
+    resolve(!!accepted);
+  }
+}
+
 async function manualCheckUpdate() {
-  const st = document.getElementById("updateCheckStatus");
-  const btn = document.getElementById("checkUpdateBtn");
-  if (st) st.textContent = "Buscando…";
-  if (btn) btn.disabled = true;
+  const status = document.getElementById("updateCheckStatus");
+  const button = document.getElementById("checkUpdateBtn");
+  if (status) status.textContent = "Buscando actualizaciones…";
+  if (button) button.disabled = true;
   try {
-    const r = await pyApi("check_update") || {};
-    if (r.update) {
-      if (st) st.textContent = "Actualización disponible: " + (r.remote || "");
-      if (confirm("Hay una actualización " + (r.remote || "") + ". ¿Descargarla e instalarla ahora?")) {
+    const result = await pyApi("check_update") || {};
+    if (result.update) {
+      const accepted = await openUpdatePrompt(result);
+      if (accepted) {
+        if (status) status.textContent = "Preparando actualización…";
         if (typeof window.applyCodeinwUpdate === "function") {
-          await window.applyCodeinwUpdate();
+          const applied = await window.applyCodeinwUpdate();
+          if (applied && applied.ok === false && status) status.textContent = applied.message || "No se pudo iniciar la actualización.";
         } else {
-          const result = await pyApi("apply_update");
-          if (result && result.ok === false && st) st.textContent = result.message || "No se pudo iniciar la actualización";
+          const applied = await pyApi("apply_update");
+          if (applied && applied.ok === false && status) status.textContent = applied.message || "No se pudo iniciar la actualización.";
         }
+      } else if (status) {
+        status.textContent = "Actualización disponible: " + (result.remote || "");
       }
-    } else if (r.error) {
-      if (st) st.textContent = "Error: " + r.error;
+    } else if (result.error) {
+      if (status) status.textContent = "No se pudo comprobar: " + result.error;
     } else {
-      if (st) st.textContent = "Estás al día (" + (r.local || r.remote || "") + ")";
+      if (status) status.textContent = "Estás al día · " + (result.local || result.remote || "");
     }
-  } catch (e) {
-    if (st) st.textContent = "Error: " + (e?.message || e);
+  } catch (error) {
+    if (status) status.textContent = "Error: " + (error?.message || error);
   } finally {
-    if (btn) btn.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 window.manualCheckUpdate = manualCheckUpdate;
