@@ -32,6 +32,13 @@
 
   html[data-theme="obsidian"] { --bg: #000000; --bg-elev: #000000; --card: #030303; --card-hover: #080808; --border: #252525; --border-strong: #505050; --input-bg: #080808; --input-border: #252525; }
   html[data-theme="matte"] { --bg: #000000; --bg-elev: #000000; --card: #080808; --card-hover: #0C0C0C; --border: #252525; --border-strong: #505050; --input-bg: #080808; --input-border: #252525; }
+  
+  html[data-theme="rose"] { --bg: #000000; --card: #0a0506; --card-hover: #12080a; --border: #3a2025; --border-strong: #6a3040; --text: #F5F5F5; --text-dim: #c9a0a8; --accent: #ff6b8a; --accent-soft: rgba(255,107,138,0.12); --input-bg: #0a0506; --input-border: #3a2025; }
+  html[data-theme="red"] { --bg: #000000; --card: #0a0303; --card-hover: #120505; --border: #3a1515; --border-strong: #6a2020; --text: #F5F5F5; --text-dim: #c9a0a0; --accent: #ff4444; --accent-soft: rgba(255,68,68,0.12); --input-bg: #0a0303; --input-border: #3a1515; }
+  html[data-theme="blue"] { --bg: #000000; --card: #03060a; --card-hover: #050a12; --border: #152535; --border-strong: #204060; --text: #F5F5F5; --text-dim: #a0b0c9; --accent: #4a9eff; --accent-soft: rgba(74,158,255,0.12); --input-bg: #03060a; --input-border: #152535; }
+  html[data-theme="purple"] { --bg: #000000; --card: #06030a; --card-hover: #0a0512; --border: #251535; --border-strong: #402060; --text: #F5F5F5; --text-dim: #b0a0c9; --accent: #a855f7; --accent-soft: rgba(168,85,247,0.12); --input-bg: #06030a; --input-border: #251535; }
+  html[data-theme="green"] { --bg: #000000; --card: #030a05; --card-hover: #051208; --border: #153520; --border-strong: #206030; --text: #F5F5F5; --text-dim: #a0c9b0; --accent: #4ade80; --accent-soft: rgba(74,222,128,0.12); --input-bg: #030a05; --input-border: #153520; }
+  html[data-theme="amber"] { --bg: #000000; --card: #0a0803; --card-hover: #120e05; --border: #352815; --border-strong: #604820; --text: #F5F5F5; --text-dim: #c9c0a0; --accent: #fbbf24; --accent-soft: rgba(251,191,36,0.12); --input-bg: #0a0803; --input-border: #352815; }
   html[data-theme="graphite"] { --bg: #000000; --bg-elev: #000000; --card: #0C0C0C; --card-hover: #121212; --border: #252525; --border-strong: #505050; --input-bg: #080808; --input-border: #252525; }
   html[data-density="compact"] { --density: 0.88; }
   html[data-density="comfortable"] { --density: 1.08; }
