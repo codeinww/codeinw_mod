@@ -52,7 +52,8 @@ function syncThemeButtons(theme) {
 }
 function setTheme(name, persist = true) {
   const theme = CODEINW_THEMES.has(name) ? name : 'oled';
-  document.documentElement.setAttribute("data-theme", theme);
+  if (typeof window.applyThemePalette === "function") window.applyThemePalette(theme);
+  else document.documentElement.setAttribute("data-theme", theme);
   syncThemeButtons(theme);
   try {
     localStorage.setItem("codeinw_theme", theme);

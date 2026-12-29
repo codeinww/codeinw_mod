@@ -350,3 +350,43 @@ html[data-theme] input[type="range"] {
 html[data-theme] :focus-visible {
   outline-color: var(--accent) !important;
 }
+
+
+/* Theme accents — override the monochrome OLED hard-lock without changing its black base. */
+html[data-theme] .btn:not(.primary):hover,
+html[data-theme] .btn:not(.primary).active {
+  border-color: color-mix(in srgb, var(--accent) 62%, #252525) !important;
+  box-shadow: 0 0 14px var(--accent-soft) !important;
+}
+html[data-theme] .btn.primary:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 18px var(--accent-soft) !important;
+}
+html[data-theme] .card:hover,
+html[data-theme] .hero-card:hover,
+html[data-theme] .patcher-row:hover,
+html[data-theme] .cp-user-card:hover,
+html[data-theme] .hb-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, #252525) !important;
+  box-shadow: 0 0 18px var(--accent-soft), inset 0 1px 1px rgba(255,255,255,0.06) !important;
+}
+html[data-theme] .nav-item.active .nav-dot,
+html[data-theme] .spotify-dot {
+  background: var(--accent) !important;
+  box-shadow: 0 0 9px var(--accent-soft) !important;
+}
+html[data-theme] .brand:hover,
+html[data-theme] .page-title {
+  color: var(--text) !important;
+  text-shadow: 0 0 22px var(--accent-soft) !important;
+}
+html[data-theme] input:focus,
+html[data-theme] select:focus,
+html[data-theme] textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 18px var(--accent-soft) !important;
+}
+html[data-theme] .patch-badge.patched,
+html[data-theme] .hash-chip.ok {
+  border-color: color-mix(in srgb, var(--accent) 42%, #252525) !important;
+}

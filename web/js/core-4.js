@@ -202,7 +202,24 @@
       <button class="btn sm danger" onclick="deleteCpTemplate(${i})">✕</button>`).join('');
   }
 
-  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); savePrefs(); }
+  const CODEINW_THEME_NAMES = new Set(['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber']);
+  function applyThemePalette(name) {
+    const theme = CODEINW_THEME_NAMES.has(name) ? name : 'oled';
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    // These properties were once hard-set inline by the OLED migration.
+    // Inline values outrank theme CSS variables, so clear only palette-owned
+    // properties when changing themes. Layout and user-controlled settings remain.
+    [
+      '--bg', '--bg-elev', '--card', '--card-hover',
+      '--accent', '--accent-soft', '--text', '--text-dim',
+      '--border', '--border-strong', '--input-bg', '--input-border'
+    ].forEach(property => root.style.removeProperty(property));
+    window.__codeinwTheme = theme;
+    return theme;
+  }
+  window.applyThemePalette = applyThemePalette;
+  function applyTheme(t) { applyThemePalette(t); savePrefs(); }
   function applyFont(f) { document.documentElement.setAttribute('data-font', f); savePrefs(); }
   function applyBgColor(c) { document.documentElement.style.setProperty('--bg', c); savePrefs(); }
   function applyGlow(v) { document.documentElement.style.setProperty('--glow-opacity', v); savePrefs(); }
@@ -217,7 +234,7 @@
   function resetPrefs() {
     localStorage.removeItem('codeine_prefs'); localStorage.removeItem('codeinw_prefs');
     try { localStorage.setItem('codeinw_theme', 'oled'); } catch (_) {}
-    document.documentElement.setAttribute('data-theme', 'oled'); document.documentElement.setAttribute('data-font', 'inter'); document.documentElement.setAttribute('data-icons', 'svg'); document.documentElement.setAttribute('data-sidebar-mode', 'icons'); document.documentElement.setAttribute('data-card-style', 'bordered'); document.documentElement.setAttribute('data-shadows', 'soft'); document.documentElement.setAttribute('data-log-pos', 'bottom'); document.documentElement.classList.remove('micro-anim-off'); applyWallpaper(''); document.documentElement.removeAttribute('data-density');
+    applyThemePalette('oled'); document.documentElement.setAttribute('data-font', 'inter'); document.documentElement.setAttribute('data-icons', 'svg'); document.documentElement.setAttribute('data-sidebar-mode', 'icons'); document.documentElement.setAttribute('data-card-style', 'bordered'); document.documentElement.setAttribute('data-shadows', 'soft'); document.documentElement.setAttribute('data-log-pos', 'bottom'); document.documentElement.classList.remove('micro-anim-off'); applyWallpaper(''); document.documentElement.removeAttribute('data-density');
     document.documentElement.style.setProperty('--bg', '#000000'); document.documentElement.style.setProperty('--accent', '#F5F5F5'); document.documentElement.style.setProperty('--accent-soft', 'rgba(255,255,255,0.08)'); document.documentElement.style.setProperty('--glow-opacity', '0.18'); document.documentElement.style.setProperty('--radius', '18px'); document.documentElement.style.setProperty('--sidebar-w', '64px'); document.documentElement.style.setProperty('--log-h', '158px');
     bgMode = 'constellation';
     const ids = { setTheme: 'oled', setCardStyle: 'bordered', setFont: 'inter', setBgColor: '#000000', setAccent: '#F5F5F5', setGlow: '0.18', setBgMode: 'rain', setDensity: 'normal', setRadius: '18', setSidebarW: '64', setLogH: '158', setAvatarSize: '34', setWallpaperBlur: '0', setWallpaperOpacity: '0.35', setShadows: 'soft', setLogPos: 'bottom' };

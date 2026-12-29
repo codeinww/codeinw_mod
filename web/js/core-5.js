@@ -21,13 +21,11 @@
       try { explicitTheme = localStorage.getItem('codeinw_theme') || ''; } catch (_) {}
       if (validThemes.includes(explicitTheme)) {
         p.theme = explicitTheme;
-        try {
-          p.theme = explicitTheme;
-          localStorage.setItem('codeinw_prefs', JSON.stringify(p));
-        } catch (_) {}
+        try { localStorage.setItem('codeinw_prefs', JSON.stringify(p)); } catch (_) {}
       }
       if (p.theme && validThemes.includes(p.theme)) {
-        document.documentElement.setAttribute('data-theme', p.theme);
+        if (typeof window.applyThemePalette === 'function') window.applyThemePalette(p.theme);
+        else document.documentElement.setAttribute('data-theme', p.theme);
         const el = document.getElementById('setTheme');
         if (el) el.value = p.theme;
       }
