@@ -113,7 +113,11 @@ def get_running_discord_map() -> dict:
             "Get-Process | Where-Object { $_.Path -and $_.ProcessName -match '^Discord' } "
             "| Select-Object ProcessName,Path | ConvertTo-Json -Compress",
         ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=5, creationflags=flags, startupinfo=si)
         if proc.returncode == 0 and proc.stdout.strip():
             data = json.loads(proc.stdout)
             items = data if isinstance(data, list) else [data]
@@ -308,9 +312,12 @@ def close_client(client_name: str) -> dict:
                     "  catch { $false }"
                     "} | Stop-Process -Force -ErrorAction SilentlyContinue"
                 )
+                si2 = subprocess.STARTUPINFO()
+                si2.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                si2.wShowWindow = 0
                 subprocess.run(
                     ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-                    capture_output=True, text=True, timeout=10, creationflags=flags,
+                    capture_output=True, text=True, timeout=10, creationflags=flags, startupinfo=si2,
                 )
             except Exception:
                 pass
