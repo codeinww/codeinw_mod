@@ -386,7 +386,7 @@ if __name__ == "__main__":
 
         def _boot():
             try:
-                for name in ("updater.js", "social-nav.js", "tools-nav.js"):
+                for name in ("updater.js", "social-nav.js", "tools-nav.js", "visualizer.js"):
                     js_path = _ROOT / "web" / "js" / name
                     if not js_path.exists() and hasattr(sys, "_MEIPASS"):
                         js_path = Path(sys._MEIPASS) / "web" / "js" / name
