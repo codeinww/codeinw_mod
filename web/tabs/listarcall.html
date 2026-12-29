@@ -1,0 +1,13 @@
+<div class="page-title">Listar call</div>
+<div class="page-sub">Quién está en un canal de voz.</div>
+<div class="grid grid-2">
+  <div class="card">
+    <label>ID del canal</label>
+    <input id="lcCh" class="sensitive" placeholder="ID canal" onkeydown="if(event.key==='Enter') listCall()">
+    <div class="row"><button class="btn primary" onclick="listCall()">Listar</button></div>
+  </div>
+  <div class="card">
+    <h3>En canal <span id="lcCount" style="color:#999;font-weight:500;font-size:12px"></span></h3>
+    <div id="lcList" style="min-height:80px;max-height:320px;overflow:auto"><div style="color:#666;font-size:12.5px">—</div></div>
+  </div>
+</div>
