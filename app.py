@@ -215,6 +215,8 @@ _Api.list_guilds = tools_extra.list_guilds
 _Api.list_voice = tools_extra.list_voice
 _Api.rich_profile = tools_extra.rich_profile
 _Api.tray_toggle = tools_extra.tray_toggle
+_Api.backup_dm = tools_extra.backup_dm
+_Api.list_backups = tools_extra.list_backups
 
 def _listar_cuentas_guardadas(self):
     try:
@@ -283,6 +285,14 @@ if __name__ == "__main__":
                             refreshSavedAccounts('splashTokenList');
                             refreshSavedAccounts('popoverTokenList');
                         }
+                        // apply saved visualizer preference
+                        try {
+                            var on = localStorage.getItem('codeinw_music_on');
+                            if (typeof toggleMusicViz === 'function' && on !== null) {
+                                toggleMusicViz(on !== '0');
+                            }
+                            if (typeof syncMusicUi === 'function') syncMusicUi();
+                        } catch(e){}
                     }, 600);
                 """)
             except Exception:
