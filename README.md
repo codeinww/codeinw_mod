@@ -27,7 +27,6 @@ codeinw_mod/
 ## Cómo usar
 
 - **Correr ahora:** `python app.py` (usa el código completo original).
-- **Pegar en una IA:** manda solo el módulo que necesitas (ej. `workers/hardban.py` + `core/state.py`).
 - **Refactor gradual:** ve moviendo métodos de `Api` en `app.py` a workers y deja que importen de `core.state`.
 
 ## Notas
