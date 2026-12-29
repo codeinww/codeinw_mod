@@ -282,6 +282,23 @@ def get_me(self):
     u = bot.user
     return {"id": str(u.id), "name": getattr(u, "name", "") or getattr(u, "global_name", "")}
 
+
+def get_version(self):
+    ver_file = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / ".version"
+    # Also check next to exe
+    if getattr(sys, "frozen", False):
+        exe_ver = Path(sys.executable).parent / ".version"
+        if exe_ver.exists():
+            ver_file = exe_ver
+    local = ""
+    if ver_file.exists():
+        try:
+            local = ver_file.read_text(encoding="utf-8").strip()
+        except Exception:
+            pass
+    return {"version": local or "dev", "frozen": getattr(sys, "frozen", False)}
+
+_Api.get_version = get_version
 _Api.get_me = get_me
 _Api.list_open_dms = list_open_dms
 _Api.list_friends = list_friends
