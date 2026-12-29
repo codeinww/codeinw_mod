@@ -12,6 +12,8 @@ import threading
 import time
 import urllib.request
 from datetime import datetime, timezone
+import discord
+from discord.ext import commands
 
 _ROOT = Path(__file__).resolve().parent
 # When frozen, prefer files next to the EXE (so updates can overwrite them)
@@ -37,6 +39,8 @@ _ns = {
     "urllib": __import__("urllib"),
     "datetime": datetime,
     "timezone": timezone,
+    "discord": discord,
+    "commands": commands,
 }
 exec(compile(_src, str(_ROOT / "app.py"), "exec"), _ns)
 
