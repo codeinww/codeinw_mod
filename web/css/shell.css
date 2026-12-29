@@ -1,0 +1,889 @@
+/* shell.css — upbar + left rail (visualizer complexion) */
+:root {
+  --glow-strength: 0.65;
+  --edge: rgba(255, 255, 255, calc(0.11 + 0.04 * var(--glow-strength)));
+  --edge-hi: rgba(255, 255, 255, calc(0.24 + 0.16 * var(--glow-strength)));
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+           0 14px 30px -18px rgba(0, 0, 0, 0.8);
+  --glow: 0 0 calc(26px * var(--glow-strength)) rgba(255, 255, 255, calc(0.11 * var(--glow-strength))),
+          inset 0 0 calc(14px * var(--glow-strength)) rgba(255, 255, 255, calc(0.03 * var(--glow-strength)));
+  --rail-w: 240px;
+  --upbar-h: 48px;
+  --card-alpha: 1;
+}
+
+.code-tag { color: rgba(255,255,255,0.38); font-weight: 500; }
+.brand-cursor, .code-cursor {
+  display: inline-block; margin-left: 1px; color: #fff;
+  animation: blinkCursor 1.05s steps(1) infinite;
+}
+@keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+.brand {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+  color: #f5f5f5; cursor: pointer;
+}
+.splash-logo {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-size: 28px !important; font-weight: 600 !important;
+}
+
+/* Layout shell */
+html[data-layout="upbar"] .main-wrap {
+  display: flex; flex-direction: column; flex: 1; min-height: 0;
+}
+html[data-layout="upbar"] .upbar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: var(--upbar-h);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--edge);
+  background: #000;
+  z-index: 50;
+}
+html[data-layout="classic"] .upbar { display: none !important; }
+
+.upbar-item {
+  appearance: none; border: 0; background: transparent; color: rgba(255,255,255,0.45);
+  font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; cursor: pointer;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.upbar-item:last-child { border-right: 0; }
+.upbar-item:hover { color: #fff; background: rgba(255,255,255,0.03); }
+.upbar-item.active {
+  color: #fff;
+  background: rgba(255,255,255,0.04);
+  box-shadow: inset 0 -2px 0 #fff, inset 0 0 24px rgba(255,255,255,0.04);
+}
+
+.workspace {
+  display: flex; flex: 1; min-height: 0; min-width: 0;
+}
+
+/* Left rail — patcher-like panel */
+html[data-layout="upbar"] .left-rail {
+  width: var(--rail-w);
+  max-width: var(--rail-w);
+  flex-shrink: 0;
+  background: #000;
+  border-right: 1px solid var(--edge);
+  display: flex; flex-direction: column;
+  padding: 12px 10px 10px;
+  gap: 6px;
+  transform: translateX(0);
+  opacity: 1;
+  transition: width 0.28s cubic-bezier(.22,.7,.25,1),
+              max-width 0.28s cubic-bezier(.22,.7,.25,1),
+              opacity 0.22s ease,
+              padding 0.22s ease,
+              border-color 0.22s ease;
+  overflow: hidden;
+  z-index: 40;
+}
+html[data-layout="upbar"] .left-rail.is-collapsed {
+  width: 0 !important;
+  max-width: 0 !important;
+  padding-left: 0; padding-right: 0;
+  opacity: 0;
+  border-right-color: transparent;
+  pointer-events: none;
+}
+
+.rail-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 6px;
+}
+.rail-section-title {
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(255,255,255,0.5); font-weight: 600;
+}
+.rail-collapse {
+  min-width: 28px !important; padding: 4px 8px !important;
+}
+
+html[data-layout="upbar"] .left-rail .nav-item {
+  display: none; /* shown by section filter */
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 10px 12px;
+  margin: 2px 0;
+  background: rgba(0,0,0,var(--card-alpha));
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+html[data-layout="upbar"] .left-rail .nav-item.is-in-section {
+  display: flex;
+}
+html[data-layout="upbar"] .left-rail .nav-item:hover {
+  border-color: var(--edge);
+  box-shadow: var(--bevel);
+}
+html[data-layout="upbar"] .left-rail .nav-item.active {
+  border-color: var(--edge-hi);
+  box-shadow: var(--glow), var(--bevel);
+  background: #000;
+}
+html[data-layout="upbar"] .left-rail .nav-icon-svg { display: none; }
+
+/* classic restores full vertical sidebar list */
+html[data-layout="classic"] .main-wrap {
+  display: flex; flex-direction: row; flex: 1; min-height: 0;
+}
+html[data-layout="classic"] .workspace {
+  display: contents;
+}
+html[data-layout="classic"] .left-rail {
+  width: var(--sidebar-w, 64px);
+  /* fall back to existing sidebar styles */
+}
+html[data-layout="classic"] .rail-head { display: none; }
+html[data-layout="classic"] .left-rail .nav-item {
+  display: flex !important;
+}
+
+html[data-layout="upbar"] .content {
+  flex: 1; min-width: 0; min-height: 0;
+  padding: 18px 20px 12px;
+  overflow: auto;
+}
+
+/* Cards take visualizer bevel */
+html[data-layout="upbar"] .card,
+html[data-layout="upbar"] .hero-card,
+html[data-layout="upbar"] .patcher-row {
+  border-color: var(--edge) !important;
+  box-shadow: var(--bevel) !important;
+}
+html[data-layout="upbar"] .card:hover {
+  border-color: var(--edge-hi) !important;
+  box-shadow: var(--glow), var(--bevel) !important;
+}
+
+/* Music visualizer canvas */
+#musicCanvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 2; pointer-events: none; opacity: 0;
+  transition: opacity 0.4s ease;
+}
+body.music-active #musicCanvas { opacity: 1; }
+body.music-active .card,
+body.music-active .left-rail,
+body.music-active .hero-card {
+  background: rgba(0,0,0,var(--card-alpha)) !important;
+}
+
+/* Particles stay on top */
+#bgCanvas { z-index: 45 !important; pointer-events: none !important; }
+
+/* Bigger splash logo */
+#splashScreen .splash-logo {
+  font-size: 42px !important;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+#splashScreen .splash-logo .code-tag { font-size: 0.92em; }
+
+/* Splash picker minimal */
+.splash-picker-title {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.splash-token-row {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.splash-token-row input {
+  flex: 1; background: #000 !important; border: 1px solid #252525 !important;
+  color: #f5f5f5; border-radius: 10px; padding: 10px 12px;
+}
+.splash-token-list { max-height: 200px; overflow-y: auto; }
+.token-card {
+  display: flex !important; align-items: center; gap: 10px;
+  padding: 10px 12px !important; margin-top: 8px;
+  background: #000 !important; border: 1px solid #252525 !important;
+  border-radius: 12px !important; cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.token-card:hover { border-color: #505050 !important; background: #0a0a0a !important; }
+.token-card-name {
+  flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: #f5f5f5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.token-card-x {
+  appearance: none; border: 0; background: transparent; color: #666;
+  cursor: pointer; font-size: 12px; padding: 4px 6px; border-radius: 6px;
+}
+.token-card-x:hover { color: #fff; background: #1a1a1a; }
+
+/* Upbar must receive clicks — above particles */
+.upbar {
+  position: relative;
+  z-index: 80 !important;
+  pointer-events: auto !important;
+}
+.upbar-item { pointer-events: auto !important; position: relative; z-index: 81; }
+
+/* Particles visible but never steal clicks */
+#bgCanvas {
+  z-index: 40 !important;
+  pointer-events: none !important;
+}
+#musicCanvas {
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+
+/* Settings gear (patcher style) */
+.settings-gear {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 90;
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: #000;
+  color: rgba(255,255,255,0.7);
+  display: grid; place-items: center;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.5);
+  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.settings-gear:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,0.35);
+  box-shadow: 0 0 18px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+html[data-layout="upbar"] .settings-gear {
+  /* sit near left rail bottom; if rail open, nudge */
+  left: 14px;
+  bottom: calc(var(--log-h, 158px) + 16px);
+}
+/* hide gear on splash */
+#splashScreen:not(.hidden) ~ .settings-gear,
+body:has(#splashScreen:not(.hidden):not([style*="display: none"])) .settings-gear {
+  opacity: 0; pointer-events: none;
+}
+.upbar, .upbar-item, .left-rail, .left-rail * {
+  -webkit-app-region: no-drag !important;
+}
+html[data-layout="upbar"] .upbar {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  position: relative;
+  z-index: 100 !important;
+}
+html[data-layout="upbar"] .workspace {
+  display: flex !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+}
+html[data-layout="upbar"] .content {
+  flex: 1 !important;
+  min-width: 0 !important;
+  overflow: auto !important;
+}
+#musicCanvas {
+  z-index: 4 !important;
+  pointer-events: none !important;
+}
+body.music-active #musicCanvas { opacity: 0.95 !important; }
+
+/* Compact left rail (patcher density) */
+html[data-layout="upbar"] {
+  --rail-w: 200px;
+}
+html[data-layout="upbar"] .left-rail {
+  width: var(--rail-w) !important;
+  max-width: var(--rail-w) !important;
+  padding: 10px 8px 8px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-item {
+  padding: 8px 10px !important;
+  margin: 1px 0 !important;
+  border-radius: 10px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-icon-svg {
+  display: block !important;
+  width: 16px; height: 16px; flex-shrink: 0;
+  opacity: 0.75;
+}
+html[data-layout="upbar"] .left-rail .nav-item.active .nav-icon-svg,
+html[data-layout="upbar"] .left-rail .nav-item:hover .nav-icon-svg {
+  opacity: 1;
+}
+html[data-layout="upbar"] .left-rail .nav-left {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+html[data-layout="upbar"] .left-rail .nav-label {
+  font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.72);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-layout="upbar"] .left-rail .nav-item.active .nav-label {
+  color: #fff;
+}
+html[data-layout="upbar"] .left-rail .nav-dot { display: none !important; }
+
+/* Card transparency via --card-alpha (1 = solid) */
+.card, .hero-card, .panel, .left-rail .nav-item {
+  background: rgba(0, 0, 0, var(--card-alpha, 1)) !important;
+}
+
+/* ===== Transparency: only card BACKGROUND alpha (text stays solid) ===== */
+:root {
+  --card-bg-alpha: 1;
+  --overlay-fade: 0;
+}
+.card,
+.hero-card,
+.panel,
+.patcher-row,
+.cp-user-card,
+.hb-row,
+.left-rail .nav-item {
+  background-color: rgba(0, 0, 0, var(--card-bg-alpha)) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important; /* never fade whole card */
+}
+.card *,
+.hero-card *,
+.panel * {
+  opacity: 1;
+}
+/* Over 100%: soften rail / secondary panels slightly so music shows more */
+html[data-card-t] .left-rail {
+  background: rgba(0, 0, 0, calc(1 - var(--overlay-fade) * 0.55)) !important;
+}
+html[data-card-t] .workspace,
+html[data-card-t] .main-wrap {
+  background: transparent !important;
+}
+
+/* Music canvas FULL window, BEHIND UI */
+#musicCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+body.music-active #musicCanvas {
+  opacity: 1 !important;
+}
+
+/* Particles BEHIND everything (not covering UI) */
+#bgCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+}
+
+/* App chrome above canvases */
+/* App chrome above canvases — NEVER force position on #splashScreen */
+.upbar, .left-rail, .workspace, .titlebar {
+  position: relative;
+  z-index: 10;
+}
+.app { position: relative; z-index: 5; }
+.upbar { z-index: 80 !important; }
+
+/* Splash must stay fixed fullscreen above everything */
+#splashScreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 12000 !important;
+  background: #000000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#splashScreen.hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  display: flex !important;
+}
+
+/* Hide app while splash visible */
+body:has(#splashScreen:not(.hidden)) .app {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body:has(#splashScreen:not(.hidden)) #bgCanvas,
+body:has(#splashScreen:not(.hidden)) #musicCanvas {
+  opacity: 0.35 !important;
+}
+
+/* Token card selected state */
+.token-card.selected {
+  border-color: rgba(255,255,255,0.45) !important;
+  background: rgba(255,255,255,0.06) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 16px rgba(255,255,255,0.04);
+}
+.token-card.selected .token-card-name {
+  color: #fff !important;
+}
+
+/* Patcher badges: metallic patched, red unpatched */
+.patch-badge.patched,
+.badge.patched,
+.pill-mini.patched {
+  color: #E8E8E8 !important;
+  border-color: #6a6a6a !important;
+  background: linear-gradient(135deg, #2a2a2a 0%, #111 45%, #3a3a3a 100%) !important;
+  box-shadow: 0 0 12px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+}
+.patch-badge.unpatched,
+.badge.unpatched,
+.pill-mini.unpatched {
+  color: #ffb4b4 !important;
+  border-color: #a33 !important;
+  background: #1a0808 !important;
+  box-shadow: 0 0 10px rgba(180, 40, 40, 0.25) !important;
+}
+.patcher-row.is-patched {
+  border-color: #505050 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 18px rgba(255,255,255,0.04);
+}
+.patcher-row.is-unpatched {
+  border-color: #7a2a2a !important;
+}
+.patcher-row.is-unpatched::before {
+  background: #c44 !important;
+}
+.patcher-row.is-patched::before {
+  background: linear-gradient(180deg, #ddd, #666) !important;
+}
+
+
+/* ===== Richer upbar ===== */
+html[data-layout="upbar"] .upbar {
+  height: 52px !important;
+  background: linear-gradient(180deg, #0a0a0a 0%, #000 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.upbar-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  position: relative;
+}
+.upbar-item::after {
+  content: "";
+  position: absolute; left: 18%; right: 18%; bottom: 0;
+  height: 2px; background: transparent;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.upbar-item.active::after {
+  background: #fff;
+  box-shadow: 0 0 12px rgba(255,255,255,0.45);
+}
+.upbar-item .upbar-ico {
+  width: 16px; height: 16px; opacity: 0.55;
+}
+.upbar-item.active .upbar-ico,
+.upbar-item:hover .upbar-ico { opacity: 1; }
+
+/* ===== Filled left rail ===== */
+html[data-layout="upbar"] .left-rail {
+  width: 220px !important;
+  max-width: 220px !important;
+  background: linear-gradient(180deg, #050505 0%, #000 40%) !important;
+  border-right: 1px solid rgba(255,255,255,0.1) !important;
+  padding: 14px 12px 12px !important;
+}
+.rail-head {
+  margin-bottom: 10px !important;
+  padding-bottom: 12px !important;
+}
+.rail-section-title {
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35) !important;
+  font-weight: 700 !important;
+}
+.left-rail .nav-item {
+  margin: 2px 0 !important;
+  border: 1px solid transparent;
+}
+.left-rail .nav-item:hover {
+  border-color: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04) !important;
+}
+.left-rail .nav-item.active {
+  border-color: rgba(255,255,255,0.14) !important;
+  background: rgba(255,255,255,0.06) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 0 16px rgba(255,255,255,0.03);
+}
+.rail-footer-meta {
+  margin-top: auto;
+  padding: 12px 8px 4px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  font-family: var(--font-mono, monospace);
+  line-height: 1.5;
+}
+.rail-footer-meta strong { color: rgba(255,255,255,0.7); font-weight: 600; }
+
+/* Canvases strictly behind */
+#bgCanvas, #musicCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+}
+#bgCanvas { z-index: 1 !important; }
+#musicCanvas { z-index: 2 !important; opacity: 0; }
+body.music-active #musicCanvas { opacity: 0.9 !important; }
+
+/* ===== FINAL: music canvas + transparency (patcher-aligned) ===== */
+:root {
+  --card-alpha: 0; /* 0 = transparent bg when slider at 100% */
+}
+
+#musicCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+body.music-active #musicCanvas {
+  opacity: 1 !important;
+}
+
+/* Everything above canvas must not paint solid walls over the whole viewport */
+.app, .workspace, .main-wrap, .content, #tabHost, #tabRoot {
+  background: transparent !important;
+}
+
+/* Cards / panels use ONLY background alpha — never opacity on the whole node */
+.card, .hero-card, .panel, .patcher-row, .client-row, .cp-user-card, .hb-row,
+.left-rail, aside.sidebar, .helly-pill {
+  background: rgba(0, 0, 0, var(--card-alpha)) !important;
+  background-color: rgba(0, 0, 0, var(--card-alpha)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+
+/* Titlebar / upbar stay solid so chrome is readable */
+.upbar, .titlebar, .log-dock {
+  background: #000 !important;
+}
+
+/* Over 100% transparency: fade rail a bit more */
+html[data-card-t] .left-rail {
+  background: rgba(0, 0, 0, max(0, calc(var(--card-alpha) - var(--overlay-fade, 0) * 0.4))) !important;
+}
+
+/* Compact rail + inline gear */
+html[data-layout="upbar"] {
+  --rail-w: 168px;
+}
+html[data-layout="upbar"] .left-rail {
+  width: var(--rail-w) !important;
+  max-width: var(--rail-w) !important;
+  padding: 8px 6px 8px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-item {
+  padding: 7px 8px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-label {
+  font-size: 11.5px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-icon-svg {
+  width: 14px !important; height: 14px !important;
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.dock-row .account-dock {
+  flex: 1;
+  min-width: 0;
+}
+.settings-gear-inline {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #0a0a0a;
+  color: rgba(255,255,255,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.settings-gear-inline:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,0.35);
+  background: #111;
+}
+/* hide old floating gear if any */
+.settings-gear { display: none !important; }
+
+/* Hide rail footer remnants */
+.rail-footer-meta { display: none !important; }
+
+
+/* ===== Compact premium dock (upbar) ===== */
+html[data-layout="upbar"] {
+  --rail-w: 156px;
+  --avatar-size: 28px;
+}
+html[data-layout="upbar"] .left-rail {
+  width: var(--rail-w) !important;
+  max-width: var(--rail-w) !important;
+}
+html[data-layout="upbar"] .account-dock-wrap {
+  margin-top: 4px !important;
+  padding: 0 2px;
+}
+html[data-layout="upbar"] .dock-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+html[data-layout="upbar"] .account-dock {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px !important;
+  height: 36px !important;
+  max-height: 36px !important;
+  padding: 4px 6px !important;
+  border-radius: 10px !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  background: #050505 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+}
+html[data-layout="upbar"] .dock-av-wrap {
+  width: 28px !important;
+  height: 28px !important;
+  position: relative;
+  flex-shrink: 0;
+}
+html[data-layout="upbar"] .dock-av,
+html[data-layout="upbar"] #dockAvatar {
+  width: 28px !important;
+  height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block;
+}
+html[data-layout="upbar"] .dock-info {
+  display: block !important;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+html[data-layout="upbar"] .dock-name {
+  font-size: 11px !important;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-layout="upbar"] .dock-sub {
+  font-size: 9px !important;
+  color: rgba(255,255,255,0.4) !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-layout="upbar"] .settings-gear-inline {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px;
+  border-radius: 9px !important;
+}
+html[data-layout="upbar"] .dock-status-dot {
+  width: 8px !important;
+  height: 8px !important;
+  right: -1px !important;
+  bottom: -1px !important;
+  border: 2px solid #000;
+  border-radius: 50%;
+}
+
+/* Premium touch: softer nav active, tighter spacing */
+html[data-layout="upbar"] .left-rail .nav-item {
+  padding: 6px 8px !important;
+  margin: 1px 0 !important;
+  border-radius: 8px !important;
+}
+html[data-layout="upbar"] .left-rail .nav-label {
+  font-size: 11px !important;
+  letter-spacing: 0.01em;
+}
+html[data-layout="upbar"] .rail-section-title {
+  font-size: 10px !important;
+  letter-spacing: 0.16em !important;
+  padding: 2px 6px 8px !important;
+  color: rgba(255,255,255,0.32) !important;
+}
+html[data-layout="upbar"] .upbar {
+  height: 46px !important;
+}
+html[data-layout="upbar"] .upbar-item {
+  font-size: 10px !important;
+  letter-spacing: 0.14em !important;
+}
+html[data-layout="upbar"] .upbar-ico {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* dock-av force size regardless of global --avatar-size */
+html[data-layout="upbar"] .dock-av-wrap,
+html[data-layout="upbar"] .dock-av-wrap .dock-av,
+html[data-layout="upbar"] #dockAvatar.dock-av {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+}
+
+/* ===== Premium left rail (final clean) ===== */
+html[data-layout="upbar"] {
+  --rail-w: 176px;
+}
+html[data-layout="upbar"] .left-rail {
+  width: var(--rail-w) !important;
+  max-width: var(--rail-w) !important;
+  min-width: var(--rail-w) !important;
+  padding: 12px 8px 10px !important;
+  background: linear-gradient(180deg, #070707 0%, #000 55%) !important;
+  border-right: 1px solid rgba(255,255,255,0.08) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+}
+html[data-layout="upbar"] .rail-head {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 10px !important;
+  margin-bottom: 4px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+html[data-layout="upbar"] .rail-section-title {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  color: rgba(255,255,255,0.38) !important;
+}
+html[data-layout="upbar"] #railNav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+html[data-layout="upbar"] #railNav .nav-item {
+  display: none !important;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section {
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section:hover {
+  background: rgba(255,255,255,0.04) !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section.active {
+  background: rgba(255,255,255,0.06) !important;
+  border-color: rgba(255,255,255,0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08) !important;
+}
+html[data-layout="upbar"] .left-rail .nav-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-width: 0;
+  width: 100%;
+}
+html[data-layout="upbar"] .left-rail .nav-icon-svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+  opacity: 0.55;
+  color: #fff;
+}
+html[data-layout="upbar"] .left-rail .nav-item.active .nav-icon-svg,
+html[data-layout="upbar"] .left-rail .nav-item:hover .nav-icon-svg {
+  opacity: 1;
+}
+html[data-layout="upbar"] .left-rail .nav-label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: rgba(255,255,255,0.62) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-layout="upbar"] .left-rail .nav-item.active .nav-label {
+  color: #fff !important;
+}
+html[data-layout="upbar"] .left-rail .nav-dot {
+  display: none !important;
+}
+html[data-layout="upbar"] .account-dock-wrap {
+  margin-top: auto !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+html[data-layout="upbar"] .spotify-dock-pill {
+  margin-bottom: 6px !important;
+  border-radius: 10px !important;
+  padding: 7px 8px !important;
+}
