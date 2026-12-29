@@ -1,12 +1,24 @@
 @echo off
-echo Building codeinw.exe ...
+cd /d "%~dp0"
+
+echo Building codeinw.exe...
+
 pip install -r requirements.txt pyinstaller --quiet
-if exist icon\app.ico (
-    echo Icono encontrado: icon\app.ico
-) else (
-    echo AVISO: no hay icon\app.ico
+
+if not exist "icon\app.ico" (
+    echo ERROR: No se encontro icon\app.ico
+    pause
+    exit /b 1
 )
-pyinstaller --noconfirm codeinw.spec
+
+pyinstaller --clean --noconfirm codeinw.spec
+
+if errorlevel 1 (
+    echo ERROR: Fallo la compilacion.
+    pause
+    exit /b 1
+)
+
 echo.
 echo Listo: dist\codeinw.exe
 pause
