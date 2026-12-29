@@ -64,9 +64,13 @@ def apply_and_restart():
                 p = src / name
                 if p.exists():
                     shutil.copy2(p, data / name)
-            # Copy app_part_*.py
-            for p in src.glob("app_part_*.py"):
-                shutil.copy2(p, data / p.name)
+            # Copy parts/
+            parts_src = src / "parts"
+            parts_dst = data / "parts"
+            if parts_src.exists():
+                if parts_dst.exists():
+                    shutil.rmtree(parts_dst)
+                shutil.copytree(parts_src, parts_dst)
             # Copy web/
             web_src = src / "web"
             web_dst = data / "web"
