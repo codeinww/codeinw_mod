@@ -1,0 +1,383 @@
+    if (res) {
+      addLog(res);
+      const isErr = String(res).toLowerCase().includes('error');
+      showToast(op, String(res), isErr ? 'warn' : 'info');
+      trackAnalytics(op, isErr ? 'error' : 'ok', String(res).slice(0, 120));
+    }
+  }
+
+  /* ---- Nitro badge assets: place PNGs in web/assets/ ----
+     nitro_none.png | nitro_bronze.png | nitro_silver.png | nitro_gold.png | nitro_platinum.png
+     Mapping: 0=none, 3=basic→bronze, 1=classic→silver, 2=nitro→gold
+  */
+  function nitroAsset(premiumType, label) {
+    const t = Number(premiumType);
+    if (t === 2) return 'assets/nitro_gold.png';
+    if (t === 1) return 'assets/nitro_silver.png';
+    if (t === 3) return 'assets/nitro_bronze.png';
+    const s = String(label || '').toLowerCase();
+    if (s.includes('full') || s.includes('nitro') && !s.includes('classic') && !s.includes('basic') && s !== 'none') return 'assets/nitro_gold.png';
+    if (s.includes('classic')) return 'assets/nitro_silver.png';
+    if (s.includes('basic')) return 'assets/nitro_bronze.png';
+    return 'assets/nitro_none.png';
+  }
+  function nitroProgress(premiumType, days) {
+    const t = Number(premiumType) || 0;
+    if (!t) return 0;
+    const base = t === 3 ? 25 : t === 1 ? 55 : 85;
+    const bonus = Math.min(15, Math.floor((Number(days) || 0) / 30));
+    return Math.min(100, base + bonus);
+  }
+  function setNitroVisuals(data) {
+    const label = data.nitro || 'None';
+    const pt = data.premium_type ?? data.premiumType ?? 0;
+    const days = data.nitro_days ?? data.nitroDays ?? 0;
+    const src = nitroAsset(pt, label);
+    ['statNitroImg', 'heroNitroBadge'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = '';
+      el.src = src;
+      el.onerror = () => { el.style.display = 'none'; };
+    });
+    const sn = document.getElementById('statNitro'); if (sn) sn.textContent = label;
+    const sd = document.getElementById('statNitroDays'); if (sd) sd.textContent = (days > 0 ? days + ' días' : (label === 'None' ? 'Sin Nitro' : '—'));
+    const pct = nitroProgress(pt, days);
+    const bar = document.getElementById('heroNitroBar'); if (bar) bar.style.width = pct + '%';
+    const bar2 = document.getElementById('dashNitroBar'); if (bar2) bar2.style.width = pct + '%';
+    const hm = document.getElementById('heroNitroMeta'); if (hm) hm.textContent = label === 'None' ? 'Sin Nitro' : (label + (days > 0 ? ' · ' + days + ' días' : ''));
+    const tip = document.getElementById('nitroTip');
+    if (tip) {
+      if (label === 'None' || !pt) tip.textContent = 'Sin Nitro activo. Las insignias se cargan desde assets/nitro_*.png';
+      else if (days > 0) tip.textContent = `Nitro activo hace ${days} días · badge: ${nitroAsset(pt, label).split('/').pop()}`;
+      else tip.textContent = `Nitro ${label} detectado · coloca tus PNG en web/assets/`;
+    }
+    const boost = document.getElementById('boostBadge');
+    if (boost) {
+      const hasBoost = !!(data.boost || data.premium_guild_since || data.boost_count);
+      boost.style.display = hasBoost ? 'inline-block' : 'none';
+      if (hasBoost) boost.src = 'assets/boost.png';
+    }
+  }
+
+  /* ---- Analytics (localStorage) ---- */
+  const ANALYTICS_KEY = 'codeinw_analytics';
+  function loadAnalytics() {
+    try { return JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '{"events":[]}'); } catch (e) { return { events: [] }; }
+  }
+  function saveAnalytics(data) { localStorage.setItem(ANALYTICS_KEY, JSON.stringify(data)); }
+  function trackAnalytics(op, status, detail) {
+    const data = loadAnalytics();
+    data.events = data.events || [];
+    data.events.push({ t: Date.now(), op: String(op || 'event'), status: status || 'ok', detail: detail || '' });
+    if (data.events.length > 500) data.events = data.events.slice(-500);
+    saveAnalytics(data);
+    renderAnalytics();
+    renderRecentActivity();
+    drawDashMiniChart();
+  }
+  function clearAnalytics() {
+    localStorage.removeItem(ANALYTICS_KEY);
+    renderAnalytics();
+    renderRecentActivity();
+    drawDashMiniChart();
+    showToast('Analytics', 'Historial limpiado', 'success');
+  }
+  function renderRecentActivity() {
+    const box = document.getElementById('recentActivity');
+    if (!box) return;
+    const ev = (loadAnalytics().events || []).slice(-8).reverse();
+    if (!ev.length) { box.innerHTML = '<div style="color:var(--text-muted);font-size:12px">Sin actividad aún.</div>'; return; }
+    box.innerHTML = ev.map(e => `<div class="recent-item"><span>${escapeHtml(e.op)}${e.detail ? ' · ' + escapeHtml(String(e.detail).slice(0, 40)) : ''}</span><span class="ts">${new Date(e.t).toLocaleTimeString()}</span></div>`).join('');
+  }
+  function dayKey(ts) { const d = new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function renderAnalytics() {
+    const data = loadAnalytics();
+    const ev = data.events || [];
+    const today = dayKey(Date.now());
+    const done = ev.filter(e => e.status === 'ok').length;
+    const err = ev.filter(e => e.status === 'error').length;
+    const tod = ev.filter(e => dayKey(e.t) === today).length;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('anTotal', ev.length); set('anDone', done); set('anErr', err); set('anToday', tod);
+    const hist = document.getElementById('anHistory');
+    if (hist) {
+      const last = ev.slice(-40).reverse();
+      hist.innerHTML = last.length ? last.map(e => `<div class="recent-item"><span style="color:${e.status==='error'?'var(--warn)':'#e4e4e7'}">${escapeHtml(e.op)}</span><span class="ts">${new Date(e.t).toLocaleString()}</span></div>`).join('') : '<div style="color:var(--text-muted)">Sin eventos</div>';
+    }
+    drawAnalyticsCharts(ev);
+    renderHeatmapAndCal();
+  }
+  function drawLineChart(canvas, points, color) {
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 180;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!points.length) return;
+    const max = Math.max(1, ...points);
+    const pad = 12;
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 4; i++) { const y = pad + (h - pad * 2) * i / 3; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke(); }
+    ctx.beginPath();
+    points.forEach((v, i) => {
+      const x = pad + (w - pad * 2) * (points.length === 1 ? 0.5 : i / (points.length - 1));
+      const y = h - pad - (h - pad * 2) * (v / max);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    const grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+    grad.addColorStop(0, /^#[0-9a-f]{6}$/i.test(color) ? color + '40' : 'rgba(239,68,68,0.25)');
+    // simple fill under line
+    ctx.lineTo(w - pad, h - pad); ctx.lineTo(pad, h - pad); ctx.closePath();
+    ctx.fillStyle = color.length === 7 ? color + '22' : 'rgba(239,68,68,0.12)';
+    ctx.fill();
+  }
+  function drawBarChart(canvas, labels, values, colors) {
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 180;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!values.length) return;
+    const max = Math.max(1, ...values);
+    const gap = 8, barW = (w - 24 - gap * (values.length - 1)) / values.length;
+    values.forEach((v, i) => {
+      const bh = (h - 28) * (v / max);
+      const x = 12 + i * (barW + gap);
+      const y = h - 16 - bh;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, barW, bh, 6) : ctx.rect(x, y, barW, bh);
+      ctx.fill();
+    });
+  }
+  function drawAnalyticsCharts(ev) {
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      days.push(dayKey(d.getTime()));
+    }
+    const counts = days.map(k => ev.filter(e => dayKey(e.t) === k).length);
+    drawLineChart(document.getElementById('anLineChart'), counts, getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F5F5F5');
+    const byOp = {};
+    ev.forEach(e => { byOp[e.op] = (byOp[e.op] || 0) + 1; });
+    const entries = Object.entries(byOp).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const colors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+    drawBarChart(document.getElementById('anBarChart'), entries.map(e => e[0]), entries.map(e => e[1]), colors);
+    const leg = document.getElementById('anLegend');
+    if (leg) leg.innerHTML = entries.map((e, i) => `<span><i style="background:${colors[i]}"></i>${escapeHtml(e[0])} (${e[1]})</span>`).join('');
+  }
+  function drawDashMiniChart() {
+    const ev = loadAnalytics().events || [];
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d.getTime())); }
+    const counts = days.map(k => ev.filter(e => dayKey(e.t) === k).length);
+    drawLineChart(document.getElementById('dashMiniChart'), counts, getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F5F5F5');
+  }
+
+  function addLog(msg) {
+    if (typeof msg === "string") { msg = msg.replace(/[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}/g, "[TOKEN]").replace(/mfa\.[A-Za-z0-9_-]{80,}/g, "[TOKEN]"); }
+
+    const body = document.getElementById('logBody');
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-ts">[${new Date().toLocaleTimeString()}]</span>${escapeHtml(String(msg))}`;
+    body.appendChild(div); body.scrollTop = body.scrollHeight;
+  }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+
+  function switchTab(name) {
+    playTone(440, 0.03);
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + name)?.classList.add('active');
+    document.querySelector('.nav-item[data-tab="' + name + '"]')?.classList.add('active');
+    if (name === 'analytics' || name === 'dashboard') {
+      setTimeout(() => { renderAnalytics(); drawDashMiniChart(); }, 40);
+    }
+  }
+  window.switchTab = switchTab;
+
+  function playTone(freq = 500, dur = 0.05) {
+    if (!document.getElementById('setSounds')?.checked) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq; gain.gain.value = 0.03;
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function showToast(objOrTitle, message = '', level = 'info') {
+    if (!document.getElementById('setToasts')?.checked) return;
+    let title = objOrTitle;
+    if (typeof objOrTitle === 'object' && objOrTitle !== null) { title = objOrTitle.title || 'Info'; message = objOrTitle.message || ''; level = objOrTitle.level || 'info'; }
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = `toast ${level}`;
+    el.innerHTML = `<div class="toast-t">${escapeHtml(title)}</div><div class="toast-m">${escapeHtml(message)}</div>`;
+    stack.appendChild(el);
+    if (level === 'stalker') playTone(880, 0.11);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  let selectedSavedIdx = null;
+
+  function splashLoginAction() {
+    const input = document.getElementById('splashManualToken');
+    const tok = (input && input.value || '').trim();
+    const picker = document.getElementById('splashPicker');
+    if (tok) {
+      loginFromManual('splashManualToken');
+      return;
+    }
+    if (selectedSavedIdx != null && cachedSavedAccounts[selectedSavedIdx]) {
+      useSavedAccount(selectedSavedIdx);
+      return;
+    }
+    if (picker && !picker.classList.contains('show')) {
+      openSplashLogin();
+      return;
+    }
+    // picker open but nothing selected — if only one account, use it
+    if (cachedSavedAccounts && cachedSavedAccounts.length === 1) {
+      useSavedAccount(0);
+      return;
+    }
+    openSplashLogin();
+  }
+  window.splashLoginAction = splashLoginAction;
+
+  function openSplashLogin() {
+    document.getElementById('splashPicker').classList.add('show');
+    refreshSavedAccounts('splashTokenList');
+  }
+
+  function renderTokenCards(containerId, list) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    if (!list || !list.length) { box.innerHTML = ''; selectedSavedIdx = null; return; }
+    box.innerHTML = list.map((a, idx) => `
+      <div class="token-card${selectedSavedIdx === idx ? ' selected' : ''}" data-idx="${idx}"
+           onclick="selectSavedAccount(${idx})"
+           ondblclick="useSavedAccount(${idx})">
+        ${a.avatar_url ? `<img class="token-av" src="${escapeHtml(a.avatar_url)}" alt="">` : `<div class="token-av"></div>`}
+        <div class="token-card-name">${escapeHtml(a.global_name || a.username || 'account')}</div>
+        <button class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount(${idx})" title="Quitar">✕</button>
+      </div>`).join('');
+  }
+  function selectSavedAccount(idx) {
+    selectedSavedIdx = idx;
+    document.querySelectorAll('.token-card').forEach((el) => {
+      el.classList.toggle('selected', Number(el.dataset.idx) === idx);
+    });
+  }
+  window.selectSavedAccount = selectSavedAccount;
+
+  async function refreshSavedAccounts(containerId) {
+    const box = document.getElementById(containerId);
+    if (box) box.innerHTML = 'Cargando cuentas guardadas...';
+    cachedSavedAccounts = await pyApi('listar_cuentas_guardadas') || [];
+    renderTokenCards(containerId, cachedSavedAccounts);
+  }
+
+  async function deleteSavedAccount(idx) {
+    const acc = cachedSavedAccounts[idx];
+    if (!acc || !acc.token) return;
+    await pyApi('eliminar_cuenta_guardada', acc.token);
+    cachedSavedAccounts = await pyApi('listar_cuentas_guardadas') || [];
+    renderTokenCards('splashTokenList', cachedSavedAccounts);
+    renderTokenCards('popoverTokenList', cachedSavedAccounts);
+    addLog(`[KnownTokens] Cuenta eliminada: ${acc.username || acc.id}`);
+  }
+
+
+  let __accountSwitchSeq = 0;
+  let __accountSwitchTimer = null;
+
+  function setAccountSwitchingState(active, label = "Cambiando cuenta...") {
+    const banner = document.getElementById("switchBanner");
+    const txt = document.getElementById("switchBannerText");
+    const dockSub = document.getElementById("dockSub") || document.querySelector(".dock-sub");
+
+    if (__accountSwitchTimer) {
+      clearTimeout(__accountSwitchTimer);
+      __accountSwitchTimer = null;
+    }
+
+    if (banner) {
+      if (txt) txt.textContent = active ? label : "";
+      else banner.textContent = active ? label : "";
+      banner.classList.toggle("show", Boolean(active));
+      banner.classList.toggle("is-visible", Boolean(active));
+      banner.style.display = active ? "flex" : "none";
+    }
+
+    if (dockSub && active) {
+      dockSub.dataset.prevText = dockSub.dataset.prevText || dockSub.textContent;
+      dockSub.textContent = label;
+    } else if (dockSub && dockSub.dataset.prevText) {
+      dockSub.textContent = dockSub.dataset.prevText;
+      delete dockSub.dataset.prevText;
+    }
+
+    if (active) {
+      __accountSwitchTimer = setTimeout(() => setAccountSwitchingState(false), 12000);
+    }
+  }
+
+  async function switchAccountSafe(token) {
+    const seq = ++__accountSwitchSeq;
+    setAccountSwitchingState(true, "Cambiando cuenta...");
+    try {
+      const pop = document.getElementById("accountPopover");
+      if (pop) pop.classList.remove("show");
+      const res = await pyApi("iniciar_sesion", token, "");
+      if (typeof res === "string" && res && res !== "ok") {
+        addLog("Login: " + res);
+        if (typeof showToast === "function") showToast("Login", res, "warn");
+        if (seq === __accountSwitchSeq) setAccountSwitchingState(false);
+        return res;
+      }
+    } catch (err) {
+      addLog("Error cambiando cuenta: " + (err?.message || err));
+      if (seq === __accountSwitchSeq) setAccountSwitchingState(false);
+      if (typeof showToast === "function") showToast("Login", String(err?.message || err), "warn");
+      return;
+    }
+  }
+
+  async function useSavedAccount(idx) {
+    const acc = cachedSavedAccounts[idx];
+    if (!acc || !acc.token) return;
+    addLog(`Iniciando sesión con ${acc.username || acc.id}...`);
+    await switchAccountSafe(acc.token);
+  }
+
+  async function loginFromManual(inputId) {
+    const tk = val(inputId);
+    if (!tk) return showToast('Error', 'Pega un token manual', 'warn');
+    addLog('Conectando gateway con token manual...');
+    await switchAccountSafe(tk);
+  }
+
+  function toggleAccountPopover(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const pop = document.getElementById('accountPopover');
+    const dock = document.querySelector('.account-dock');
+    const spPop = document.getElementById('spotifyPopover');
+    if (spPop) spPop.classList.remove('show');
+    const willShow = !pop.classList.contains('show');
+    pop.classList.toggle('show', willShow);
+    if (willShow) {
+      refreshSavedAccounts('popoverTokenList');
+      requestAnimationFrame(() => positionFloating(pop, dock, true));
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const wrap = document.querySelector('.account-dock-wrap');
+    const pop = document.getElementById('accountPopover');
