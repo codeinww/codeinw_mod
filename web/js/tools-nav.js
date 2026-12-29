@@ -33,7 +33,7 @@
         node.setAttribute('data-section', it.section);
         node.setAttribute('data-tip', it.tip);
         node.onclick = function () { if (window.switchTab) window.switchTab(it.tab); };
-        node.innerHTML = '<div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' + it.icon + '</svg><span class="nav-label">' + it.label + '</span></div>';
+        node.innerHTML = '<div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">' + it.icon + '</svg><span class="nav-label">' + it.label + '</span></div>';
         rail.appendChild(node);
       }
       if (main && !document.getElementById('tab-' + it.tab)) {
