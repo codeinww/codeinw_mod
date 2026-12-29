@@ -35,7 +35,19 @@
           <div class="card"><h3>Tasks</h3><div id="statTasks" style="font-size:22px;font-weight:800;color:var(--accent)">0</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px">activas ahora</div></div>
           <div class="card"><h3>Uptime</h3><div id="statUptime" style="font-size:18px;font-weight:800;font-family:var(--font-mono)">00:00:00</div></div>
         </div>
-        <div class="grid grid-4" style="margin-bottom:16px">
+        
+        <div class="card" style="margin-bottom:16px">
+          <h3>Acciones rápidas</h3>
+          <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+            <button class="btn" onclick="loadTab('closedms')">Cerrar DMs</button>
+            <button class="btn" onclick="loadTab('amigos')">Eliminar amigos</button>
+            <button class="btn" onclick="loadTab('perfil')">Ver perfil</button>
+            <button class="btn" onclick="loadTab('backup')">Backup</button>
+            <button class="btn" onclick="loadTab('cagapalos')">Caga Palos</button>
+            <button class="btn" onclick="loadTab('hardban')">Hardban</button>
+          </div>
+        </div>
+<div class="grid grid-4" style="margin-bottom:16px">
           <div class="card"><h3>Borrados (sesión)</h3><div id="statDelSession" style="font-size:20px;font-weight:800">0</div></div>
           <div class="card"><h3>Borrados (hoy)</h3><div id="statDelToday" style="font-size:20px;font-weight:800">0</div></div>
           <div class="card"><h3>Borrados (total)</h3><div id="statDelTotal" style="font-size:20px;font-weight:800">0</div></div>
