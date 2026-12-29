@@ -169,41 +169,82 @@ def _ready(bot):
     except Exception:
         return False
 
-def list_open_dms(self):
-    bot = _bot()
-    if not _ready(bot):
-        return {"ok": False, "items": [], "message": "Sin sesión"}
-    items = []
-    for ch in list(getattr(bot, "private_channels", []) or []):
-        kind = type(ch).__name__
-        if kind == "DMChannel":
-            user = _person(getattr(ch, "recipient", None))
-            items.append({
-                "id": str(getattr(ch, "id", "")),
-                "name": _name(user) if user else "DM",
-                "avatar": _avatar(user) if user else "",
-            })
-        elif kind == "GroupChannel":
-            items.append({
-                "id": str(getattr(ch, "id", "")),
-                "name": getattr(ch, "name", None) or "Grupo",
-                "avatar": "",
-            })
-    return {"ok": True, "items": items, "count": len(items)}
+def _direct_list_avatar(user):
+    """Return the Discord CDN URL without spawning cache-download threads."""
+    try:
+        url = str(user.display_avatar.url)
+        return url if url.startswith("https://") else ""
+    except Exception:
+        return ""
 
-def list_friends(self):
+
+def _page_window(offset=0, limit=40):
+    try:
+        start = max(0, int(offset))
+    except (TypeError, ValueError):
+        start = 0
+    try:
+        size = min(60, max(1, int(limit)))
+    except (TypeError, ValueError):
+        size = 40
+    return start, size
+
+
+def list_open_dms(self, offset=0, limit=40):
     bot = _bot()
     if not _ready(bot):
-        return {"ok": False, "items": [], "message": "Sin sesión"}
+        return {"ok": False, "items": [], "message": "Sin sesión", "count": 0, "offset": 0, "limit": 40, "has_more": False}
+    offset, limit = _page_window(offset, limit)
+    channels = [
+        ch for ch in list(getattr(bot, "private_channels", []) or [])
+        if type(ch).__name__ in ("DMChannel", "GroupChannel")
+    ]
+    total = len(channels)
+    page = channels[offset:offset + limit]
     items = []
-    for rel in list(getattr(bot, "friends", []) or []):
-        user = _person(rel)
+    for channel in page:
+        if type(channel).__name__ == "DMChannel":
+            user = _person(getattr(channel, "recipient", None))
+            items.append({
+                "id": str(getattr(channel, "id", "")),
+                "name": _name(user) if user else "DM",
+                "avatar": _direct_list_avatar(user) if user else "",
+                "kind": "dm",
+            })
+        else:
+            items.append({
+                "id": str(getattr(channel, "id", "")),
+                "name": getattr(channel, "name", None) or "Grupo",
+                "avatar": "",
+                "kind": "group",
+            })
+    return {
+        "ok": True, "items": items, "count": total, "total": total,
+        "offset": offset, "limit": limit, "has_more": offset + len(items) < total,
+    }
+
+
+def list_friends(self, offset=0, limit=40):
+    bot = _bot()
+    if not _ready(bot):
+        return {"ok": False, "items": [], "message": "Sin sesión", "count": 0, "offset": 0, "limit": 40, "has_more": False}
+    offset, limit = _page_window(offset, limit)
+    friends = list(getattr(bot, "friends", []) or [])
+    total = len(friends)
+    items = []
+    for relation in friends[offset:offset + limit]:
+        user = _person(relation)
+        user_id = getattr(user, "id", None) or getattr(relation, "id", "")
         items.append({
-            "id": str(getattr(user, "id", "") or getattr(rel, "id", "")),
+            "id": str(user_id),
             "name": _name(user),
-            "avatar": _avatar(user),
+            "avatar": _direct_list_avatar(user),
         })
-    return {"ok": True, "items": items, "count": len(items)}
+    return {
+        "ok": True, "items": items, "count": total, "total": total,
+        "offset": offset, "limit": limit, "has_more": offset + len(items) < total,
+    }
+
 
 def _run_on_bot(coro_factory, timeout=25):
     bot = _bot()
