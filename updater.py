@@ -1,4 +1,5 @@
-"""In-app updater for codeinw. Release builds come from GitHub Actions."""
+"""In-app updater for codeinw. Downloads are verified before a detached helper replaces the EXE."""
+import base64
 import hashlib
 import hmac
 import json
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -30,10 +32,11 @@ def _hidden_run(args, **kwargs):
 
 
 def _data_dir():
-    return Path(sys.executable).parent if _is_frozen() else ROOT
+    return Path(sys.executable).resolve().parent if _is_frozen() else ROOT
 
 
 def _embedded_version():
+    """The version bundled inside this exact executable is authoritative."""
     if hasattr(sys, "_MEIPASS"):
         try:
             path = Path(sys._MEIPASS) / ".version"
@@ -49,50 +52,47 @@ def _get_latest_release():
     try:
         import urllib.request
 
-        req = urllib.request.Request(
+        request = urllib.request.Request(
             API_RELEASES,
-            headers={"User-Agent": "codeinw", "Accept": "application/vnd.github+json"},
+            headers={"User-Agent": "codeinw-updater/2", "Accept": "application/vnd.github+json"},
         )
-        with urllib.request.urlopen(req, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=20) as response:
             release = json.loads(response.read().decode("utf-8"))
 
         tag = str(release.get("tag_name") or "").strip()
         if not tag:
             return None
 
-        exe_asset = next(
-            (asset for asset in (release.get("assets") or [])
-             if str(asset.get("name") or "").lower() == "codeinw.exe"),
+        asset = next(
+            (item for item in (release.get("assets") or [])
+             if str(item.get("name") or "").lower() == "codeinw.exe"),
             None,
         )
-        if not exe_asset:
+        if not asset:
             return {"tag": tag, "exe_url": None, "sha256": ""}
 
-        digest = str(exe_asset.get("digest") or "")
-        sha256 = digest.split(":", 1)[1].lower() if digest.lower().startswith("sha256:") else ""
+        digest = str(asset.get("digest") or "").strip().lower()
+        sha256 = digest.split(":", 1)[1] if digest.startswith("sha256:") else ""
         return {
             "tag": tag,
-            "exe_url": exe_asset.get("browser_download_url"),
+            "exe_url": asset.get("browser_download_url"),
             "sha256": sha256,
+            "asset_size": int(asset.get("size") or 0),
         }
-    except Exception:
-        return None
+    except Exception as exc:
+        return {"error": str(exc)}
 
 
 def check():
     if _is_frozen():
-        # The embedded tag is part of the EXE itself and is authoritative.
-        # Older builds did not embed a tag; their previous updater could stamp
-        # the newest tag into a sidecar without actually replacing the EXE.
-        # Treat those unversioned binaries as update candidates even if that
-        # legacy sidecar falsely claims they are current.
         local = _embedded_version()
-        if not local:
-            local = ""
-
         release = _get_latest_release()
-        if not release:
-            return {"update": False, "error": "no-release", "local": local or "unknown"}
+        if not release or release.get("error"):
+            return {
+                "update": False,
+                "error": (release or {}).get("error") or "No se pudo consultar GitHub Releases",
+                "local": local or "unknown",
+            }
         remote = release["tag"]
         return {
             "update": not local or local != remote,
@@ -101,6 +101,7 @@ def check():
             "repo": REPO,
             "exe_url": release.get("exe_url"),
             "sha256": release.get("sha256") or "",
+            "asset_size": release.get("asset_size") or 0,
         }
 
     if not (ROOT / ".git").exists():
@@ -112,7 +113,7 @@ def check():
             capture_output=True, text=True, timeout=45, creationflags=flags,
         )
         if fetch.returncode:
-            return {"update": False, "error": "git fetch failed"}
+            return {"update": False, "error": (fetch.stderr or fetch.stdout or "git fetch failed").strip()}
         local_result = _hidden_run(
             ["git", "rev-parse", "HEAD"], cwd=str(ROOT),
             capture_output=True, text=True, timeout=15, creationflags=flags,
@@ -131,72 +132,213 @@ def check():
 
 
 def _download_release_exe(release, destination):
+    """Download to a unique temporary path and verify both size and digest."""
     import urllib.request
 
+    url = str(release.get("exe_url") or "").strip()
+    if not url.startswith("https://"):
+        raise RuntimeError("GitHub no proporcionó una URL HTTPS válida para codeinw.exe")
+
     request = urllib.request.Request(
-        release["exe_url"],
-        headers={"User-Agent": "codeinw-updater"},
+        url,
+        headers={"User-Agent": "codeinw-updater/2", "Accept": "application/octet-stream"},
     )
-    with urllib.request.urlopen(request, timeout=90) as response, open(destination, "wb") as output:
+    with urllib.request.urlopen(request, timeout=180) as response, open(destination, "wb") as output:
         shutil.copyfileobj(response, output)
 
-    if not destination.is_file() or destination.stat().st_size < 5_000_000:
-        raise RuntimeError("El archivo descargado está incompleto o no parece un EXE válido")
+    if not destination.is_file():
+        raise RuntimeError("La descarga no creó el archivo codeinw.exe")
 
-    expected = (release.get("sha256") or "").strip().lower()
-    if expected:
-        digest = hashlib.sha256(destination.read_bytes()).hexdigest().lower()
-        if not hmac.compare_digest(digest, expected):
-            raise RuntimeError("La verificación SHA-256 del EXE no coincide")
+    actual_size = destination.stat().st_size
+    expected_size = int(release.get("asset_size") or 0)
+    if actual_size < 5_000_000:
+        raise RuntimeError(f"El EXE descargado está incompleto ({actual_size:,} bytes)")
+    if expected_size and actual_size != expected_size:
+        raise RuntimeError(
+            f"El tamaño descargado no coincide: {actual_size:,} de {expected_size:,} bytes"
+        )
+
+    expected_hash = (release.get("sha256") or "").strip().lower()
+    if expected_hash:
+        digest = hashlib.sha256()
+        with open(destination, "rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
+        actual_hash = digest.hexdigest().lower()
+        if not hmac.compare_digest(actual_hash, expected_hash):
+            raise RuntimeError("La verificación SHA-256 del EXE descargado no coincide")
 
 
-def _schedule_windows_replace(current, new_exe, backup, version_file, version):
-    """Replace a running Windows EXE only after its process has exited."""
+def _update_log_path():
+    base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+    folder = base / "codeinw"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder / "update.log"
+    except Exception:
+        return Path(tempfile.gettempdir()) / "codeinw-update.log"
+
+
+def _ps_b64(value):
+    """Encode arbitrary Windows paths safely for inclusion in PowerShell."""
+    return base64.b64encode(str(value).encode("utf-16le")).decode("ascii")
+
+
+def _schedule_windows_replace(current, new_exe, backup, version_file, version, expected_sha256):
+    """Start a detached PowerShell helper; it waits until this process exits, then replaces the EXE."""
     if os.name != "nt":
-        raise RuntimeError("La sustitución automática del EXE solo está disponible en Windows")
+        raise RuntimeError("La sustitución automática del EXE requiere Windows")
+
+    powershell = shutil.which("powershell.exe") or shutil.which("powershell")
+    if not powershell:
+        raise RuntimeError("No se encontró Windows PowerShell; descarga el EXE manualmente")
+
     pid = os.getpid()
-    script_path = new_exe.parent / "apply_codeinw_update.cmd"
-    script = f"""@echo off
-setlocal DisableDelayedExpansion
-set "TARGET={current}"
-set "NEW={new_exe}"
-set "BACKUP={backup}"
-set "VERSION={version_file}"
-:wait_old
-tasklist /FI "PID eq {pid}" /FO CSV /NH | findstr /C:"{pid}" >nul
-if not errorlevel 1 (
-  timeout /t 1 /nobreak >nul
-  goto wait_old
-)
-if exist "%BACKUP%" del /f /q "%BACKUP%" >nul 2>&1
-move /y "%TARGET%" "%BACKUP%" >nul
-if errorlevel 1 goto failed
-move /y "%NEW%" "%TARGET%" >nul
-if errorlevel 1 (
-  move /y "%BACKUP%" "%TARGET%" >nul
-  goto failed
-)
-> "%VERSION%" echo {version}
-start "" "%TARGET%"
-del /f /q "%BACKUP%" >nul 2>&1
-del /f /q "%~f0" >nul 2>&1
-exit /b 0
-:failed
-echo No se pudo reemplazar codeinw.exe. Se conserva la copia de seguridad.
-exit /b 1
+    log_file = _update_log_path()
+    script_path = new_exe.parent / "apply_codeinw_update.ps1"
+
+    script = r"""
+$ErrorActionPreference = 'Stop'
+function Decode-Path([string]$encoded) {
+    [System.Text.Encoding]::Unicode.GetString([System.Convert]::FromBase64String($encoded))
+}
+$target = Decode-Path '__TARGET__'
+$newFile = Decode-Path '__NEW__'
+$backup = Decode-Path '__BACKUP__'
+$versionFile = Decode-Path '__VERSION_FILE__'
+$logFile = Decode-Path '__LOG_FILE__'
+$version = '__VERSION__'
+$expectedHash = '__SHA256__'
+$oldPid = __PID__
+
+function Write-UpdateLog([string]$message) {
+    $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+    Add-Content -LiteralPath $logFile -Value "[$stamp] $message" -Encoding UTF8
+}
+function Show-UpdateError([string]$message) {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        $details = $message + [Environment]::NewLine + [Environment]::NewLine + "Registro: $logFile"
+        [System.Windows.Forms.MessageBox]::Show(
+            $details,
+            'codeinw · Actualizador',
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Error
+        ) | Out-Null
+    } catch {}
+}
+
+try {
+    Write-UpdateLog "Helper iniciado. PID anterior=$oldPid"
+    $deadline = (Get-Date).AddSeconds(90)
+    while ((Get-Process -Id $oldPid -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Milliseconds 350
+    }
+    if (Get-Process -Id $oldPid -ErrorAction SilentlyContinue) {
+        throw "La aplicación anterior (PID $oldPid) no terminó en 90 segundos."
+    }
+    Write-UpdateLog "Proceso anterior cerrado. Preparando reemplazo."
+
+    if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "No existe el EXE original: $target" }
+    if (!(Test-Path -LiteralPath $newFile -PathType Leaf)) { throw "No existe el EXE descargado: $newFile" }
+
+    if (Test-Path -LiteralPath $backup) {
+        Remove-Item -LiteralPath $backup -Force
+    }
+    Move-Item -LiteralPath $target -Destination $backup -Force
+    try {
+        Move-Item -LiteralPath $newFile -Destination $target -Force
+        if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "El nuevo EXE no apareció en la carpeta de instalación." }
+
+        if ($expectedHash) {
+            $actualHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualHash -ne $expectedHash) { throw "El SHA-256 no coincide después del reemplazo." }
+        }
+
+        try { Set-Content -LiteralPath $versionFile -Value $version -Encoding ASCII -NoNewline } catch {
+            Write-UpdateLog "Aviso: no se pudo escribir el marcador externo de versión: $($_.Exception.Message)"
+        }
+
+        $workingDirectory = Split-Path -Parent $target
+        $newProcess = Start-Process -FilePath $target -WorkingDirectory $workingDirectory -PassThru
+        Write-UpdateLog "Reemplazo correcto. Nueva versión=$version; PID nuevo=$($newProcess.Id); backup=$backup"
+        try { Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue } catch {}
+        exit 0
+    } catch {
+        $replaceError = $_.Exception.Message
+        Write-UpdateLog "Falló el reemplazo o el inicio: $replaceError"
+        if (Test-Path -LiteralPath $target) {
+            Remove-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue
+        }
+        if (Test-Path -LiteralPath $backup) {
+            Move-Item -LiteralPath $backup -Destination $target -Force -ErrorAction SilentlyContinue
+            Write-UpdateLog "Se restauró la copia anterior."
+        }
+        throw $replaceError
+    }
+} catch {
+    $message = $_.Exception.Message
+    try { Write-UpdateLog "ERROR: $message" } catch {}
+    Show-UpdateError "No se pudo completar la actualización: $message"
+    exit 1
+}
 """
-    script_path.write_text(script, encoding="utf-8")
+    replacements = {
+        "__TARGET__": _ps_b64(current),
+        "__NEW__": _ps_b64(new_exe),
+        "__BACKUP__": _ps_b64(backup),
+        "__VERSION_FILE__": _ps_b64(version_file),
+        "__LOG_FILE__": _ps_b64(log_file),
+        "__VERSION__": version,
+        "__SHA256__": expected_sha256 or "",
+        "__PID__": str(pid),
+    }
+    for key, value in replacements.items():
+        script = script.replace(key, value)
+
+    # Windows PowerShell 5 reliably reads UTF-8 scripts when they carry a BOM.
+    script_path.write_text(script, encoding="utf-8-sig")
+    try:
+        with open(log_file, "a", encoding="utf-8") as log:
+            log.write(f"\nUpdater requested: {version}; pid={pid}; target={current}\n")
+    except Exception:
+        pass
+
     flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-    subprocess.Popen(["cmd.exe", "/c", str(script_path)], cwd=str(new_exe.parent), creationflags=flags, close_fds=True)
+    process = subprocess.Popen(
+        [
+            powershell, "-NoLogo", "-NoProfile", "-NonInteractive",
+            "-ExecutionPolicy", "Bypass", "-File", str(script_path),
+        ],
+        cwd=str(new_exe.parent),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=flags,
+        close_fds=True,
+    )
+    time.sleep(0.35)
+    if process.poll() is not None:
+        raise RuntimeError(
+            f"El proceso auxiliar de actualización terminó inmediatamente (código {process.returncode}). "
+            f"Revisa el registro: {log_file}"
+        )
+    return str(log_file)
 
 
 def apply_and_restart():
     if _is_frozen():
         release = _get_latest_release()
-        if not release or not release.get("exe_url"):
-            return {"ok": False, "message": "No hay codeinw.exe en el último Release."}
+        if not release or release.get("error"):
+            return {"ok": False, "message": "No se pudo consultar GitHub: " + str((release or {}).get("error") or "sin respuesta")}
+        if not release.get("exe_url"):
+            return {"ok": False, "message": "El último Release no contiene codeinw.exe."}
         if not release.get("tag"):
             return {"ok": False, "message": "El Release no tiene una versión válida."}
+
+        local = _embedded_version()
+        if local and local == release["tag"]:
+            return {"ok": False, "message": f"Ya tienes instalada la versión {local}."}
 
         temp_dir = Path(tempfile.mkdtemp(prefix="codeinw-update-"))
         new_exe = temp_dir / "codeinw_new.exe"
@@ -205,7 +347,10 @@ def apply_and_restart():
             current = Path(sys.executable).resolve()
             backup = current.with_suffix(current.suffix + ".bak")
             version_file = current.parent / ".version"
-            _schedule_windows_replace(current, new_exe, backup, version_file, release["tag"])
+            _schedule_windows_replace(
+                current, new_exe, backup, version_file,
+                release["tag"], release.get("sha256") or "",
+            )
             os._exit(0)
         except Exception as exc:
             shutil.rmtree(temp_dir, ignore_errors=True)
