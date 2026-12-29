@@ -117,11 +117,11 @@ def _avatar_cache_dir():
     return d
 
 def _avatar_to_data(url, uid):
-    """Download once, return data URL. Reuse cached file."""
+    """Return cached data URL if available, otherwise CDN url (non-blocking)."""
     if not url:
         return ""
     try:
-        import hashlib, base64, urllib.request
+        import hashlib, base64
         key = hashlib.md5(f"{uid}:{url}".encode()).hexdigest()[:16]
         ext = "png"
         low = url.lower()
@@ -129,19 +129,25 @@ def _avatar_to_data(url, uid):
         elif ".webp" in low: ext = "webp"
         elif ".jpg" in low or ".jpeg" in low: ext = "jpg"
         path = _avatar_cache_dir() / f"{key}.{ext}"
-        if not path.is_file() or path.stat().st_size < 80:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                data = r.read()
-            if len(data) > 80:
-                path.write_bytes(data)
         if path.is_file() and path.stat().st_size > 80:
             mime = {"png":"image/png","gif":"image/gif","webp":"image/webp","jpg":"image/jpeg"}.get(ext, "image/png")
             b64 = base64.b64encode(path.read_bytes()).decode()
             return f"data:{mime};base64,{b64}"
+        # Not cached: kick off background download, return CDN now
+        def _bg():
+            try:
+                import urllib.request
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=6) as r:
+                    data = r.read()
+                if len(data) > 80:
+                    path.write_bytes(data)
+            except Exception:
+                pass
+        threading.Thread(target=_bg, daemon=True).start()
     except Exception:
         pass
-    return url  # fallback to CDN
+    return url
 
 def _avatar(user):
     try:
@@ -315,7 +321,12 @@ if __name__ == "__main__":
     print("=== codeinw START ===")
     try:
         if hasattr(sys, "_MEIPASS"):
-            html_path = os.path.abspath(os.path.join(sys._MEIPASS, "web", "index.html"))
+            # Prefer updated web next to EXE
+            ext_html = os.path.join(os.path.dirname(sys.executable), "web", "index.html")
+            if os.path.exists(ext_html):
+                html_path = ext_html
+            else:
+                html_path = os.path.abspath(os.path.join(sys._MEIPASS, "web", "index.html"))
         else:
             candidates = [
                 os.path.abspath(os.path.join("web", "index.html")),
@@ -346,6 +357,11 @@ if __name__ == "__main__":
                     js_path = _ROOT / "web" / "js" / name
                     if not js_path.exists() and hasattr(sys, "_MEIPASS"):
                         js_path = Path(sys._MEIPASS) / "web" / "js" / name
+                    # Prefer updated files next to EXE
+                    if getattr(sys, "frozen", False):
+                        ext = Path(sys.executable).parent / "web" / "js" / name
+                        if ext.exists():
+                            js_path = ext
                     js = js_path.read_text(encoding="utf-8")
                     window.evaluate_js(js)
                 # force account list refresh after UI is ready
