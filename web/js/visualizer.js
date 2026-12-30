@@ -46,7 +46,7 @@
     react: Number(localStorage.getItem("codeinw_music_react") || 100) / 100,
     mode: localStorage.getItem("codeinw_music_mode") || "ink",
     color: localStorage.getItem("codeinw_music_color") || "#ffffff",
-    enabled: localStorage.getItem("codeinw_music_on") !== "0"
+    enabled: localStorage.getItem("codeinw_music_on") === "1"
   };
   window.__musicConfig = cfg;
 
