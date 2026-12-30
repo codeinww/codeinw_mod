@@ -322,13 +322,15 @@
     return /^(?:discord\s+)?nitro(?:\b|$)/.test(tooltip) && !tooltip.includes("supporter");
   }
 
-  function accountBadgeItems(profile) {
+  function accountBadgeItems(profile, options = {}) {
     if (!profile || !profile.ok) return [];
     const raw = Array.isArray(profile.badge_icons) ? profile.badge_icons : [];
     const ordinary = raw.filter(badge => !isNitroBadge(badge));
     const milestones = accountMilestoneBadges(profile);
     const evolvedNitro = milestones.find(badge => badge.kind === "nitro") || null;
-    const boostMilestones = milestones.filter(badge => badge.kind === "boost");
+    const boostMilestones = options && options.includeBoostMilestone === true
+      ? milestones.filter(badge => badge.kind === "boost")
+      : [];
     let nitroBadge = evolvedNitro;
     if (!nitroBadge && (Number(profile.nitro_type || 0) > 0 || profile.premium_since)) {
       nitroBadge = {
@@ -396,15 +398,21 @@
     }
     box.innerHTML = list.map((account, idx) => {
       const username = String(account.username || account.global_name || account.name || "account").trim();
+      const id = String(account.id || "");
+      const isCurrent = !!id && id === String(window.__currentUserId || "");
       const avatar = account.avatar_url
         ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">'
         : '<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
-      const id = String(account.id || "");
+      const avatarMarkup = '<span class="saved-account-avatar">' + avatar +
+        (isCurrent ? '<span class="saved-account-status-dot" role="img" aria-label="Cuenta activa" title="Cuenta activa"></span>' : '') +
+        '</span>';
       const cached = accountProfileCache[id];
       return '<div class="token-card saved-account-card' + (selectedSavedIdx === idx ? " selected" : "") +
+        (isCurrent ? " current-account" : "") +
         '" data-idx="' + idx + '" data-account-id="' + escapeHtml(id) +
-        '" onclick="selectSavedAccount(' + idx + ')" ondblclick="useSavedAccount(' + idx + ')">' +
-        avatar + '<span class="token-account-meta"><span class="token-account-name-row">' +
+        (isCurrent ? '" aria-current="true"' : '"') +
+        ' onclick="selectSavedAccount(' + idx + ')" ondblclick="useSavedAccount(' + idx + ')">' +
+        avatarMarkup + '<span class="token-account-meta"><span class="token-account-name-row">' +
         '<span class="token-card-name">' + escapeHtml(username) + '</span>' +
         '<span class="token-account-badges">' + accountBadgeHtml(cached) + '</span>' +
         '</span></span><button type="button" class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount(' +
