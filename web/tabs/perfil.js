@@ -119,7 +119,7 @@ function milestoneLevelsMarkup(levels,currentIndex,unlockedPredicate,kind) {
         ?level.name+" — "+level.days+" días"+(unlocked?" ✓":"")
         :level.name+" — "+(level.m===1?"1 mes":level.m+" meses")+(unlocked?" ✓":"");
       return '<div class="milestone-level-item'+(unlocked?" is-unlocked":" is-locked")+(current?" is-current":"")+'" title="'+pfEscape(label)+'" aria-label="'+pfEscape(label)+'">'+
-        '<img src="'+pfEscape(level.image)+'" alt="'+pfEscape(level.name)+'" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">'+
+        '<img src="'+pfEscape(level.image)+'" alt="'+pfEscape(level.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true">'+
         '<span class="milestone-level-indicator"></span></div>';
     }).join('')+
     '</div></div>';
@@ -181,7 +181,7 @@ function renderProfileBadges(badges) {
     if(!url)return "";
     const name=pfEscape(b.name||b.tooltip||"Insignia");
     const tip=pfEscape(b.tooltip||b.name||"Insignia");
-    return '<img class="pf-header-badge" src="'+pfEscape(url)+'" alt="'+name+'" title="'+tip+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';
+    return '<img class="pf-header-badge" src="'+pfEscape(url)+'" alt="'+name+'" title="'+tip+'" loading="lazy" decoding="async" onerror="this.hidden=true">';
   }).join("")+'</div>';
 }
 
