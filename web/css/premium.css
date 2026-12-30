@@ -1471,3 +1471,11 @@ body:not(.streamer-mode) .account-email-reveal:focus-visible,
 body:not(.streamer-mode) #dashEmail:hover,
 body:not(.streamer-mode) #dashEmail:focus-visible { filter: none !important; }
 body:not(.streamer-mode) #dashEmail { cursor: default; }
+
+html[data-sidebar-mode="full"] .account-dock .dock-sub {
+  display: block !important; color: #a0a0a0; font-size: 11px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html[data-sidebar-mode="icons"] .account-dock .dock-sub { display: none !important; }
+#heroMeta { line-height: 1.65; overflow-wrap: anywhere; }
+.account-email-reveal { cursor: default; }
