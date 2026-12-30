@@ -117,7 +117,7 @@ function milestoneLevelsMarkup(levels,currentIndex,unlockedPredicate,kind) {
       const current=index===currentIndex;
       const label=kind==="nitro"
         ?level.name+" — "+level.days+" días"+(unlocked?" ✓":"")
-        :level.name+" — "+(level.m===1?"1 mes":level.m+" meses")+(unlocked?" ✓":"");
+        :(level.m===1?"1 mes":level.m+" meses")+(unlocked?" ✓":"");
       return '<div class="milestone-level-item'+(unlocked?" is-unlocked":" is-locked")+(current?" is-current":"")+'" title="'+pfEscape(label)+'" aria-label="'+pfEscape(label)+'">'+
         '<img src="'+pfEscape(level.image)+'" alt="'+pfEscape(level.name)+'" loading="lazy" decoding="async" onerror="this.hidden=true">'+
         '<span class="milestone-level-indicator"></span></div>';
