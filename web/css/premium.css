@@ -1535,3 +1535,76 @@ html[data-layout="upbar"] .dock-sub { display:block !important; color:#777 !impo
 .milestone-remaining { color:#858585; font-size:10.5px; margin-top:8px; text-align:center; }
 .milestone-next { width:36px; height:36px; flex:0 0 36px; object-fit:contain; opacity:.34; filter:grayscale(.35); }
 .milestone-next-empty { width:36px; flex:0 0 36px; color:#555; font-size:9px; text-align:center; }
+
+
+/* Profile page — OLED summary, anchored badges and milestone rails */
+.profile-lookup-grid { display:grid; grid-template-columns:minmax(220px,.72fr) minmax(0,1.6fr); gap:14px; align-items:stretch; }
+.profile-lookup-card,.profile-summary-card,.milestone-card { background:#000 !important; border:1px solid rgba(255,255,255,.075) !important; box-shadow:none !important; }
+.profile-lookup-card { padding:18px !important; align-self:start; }
+.profile-lookup-actions { display:flex; margin-top:12px; }
+.profile-lookup-actions .btn { min-height:36px; }
+.profile-lookup-hint { color:#686868; font-size:10.5px; line-height:1.5; margin:12px 0 0; }
+.profile-summary-card { padding:0 !important; overflow:hidden; min-width:0; }
+.profile-load-state { color:#777; font-size:12px; padding:22px; }
+.pf-banner { height:108px; position:relative; background-color:#080808; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.pf-header-badges { position:absolute; right:12px; top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; max-width:calc(100% - 24px); padding:7px 9px; border:1px solid rgba(255,255,255,.12); border-radius:11px; background:rgba(0,0,0,.68); backdrop-filter:blur(12px); }
+.pf-header-badge { width:19px; height:19px; object-fit:contain; flex:0 0 19px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.pf-card-content { padding:0 18px 17px; }
+.pf-identity { display:flex; align-items:flex-end; gap:13px; margin-top:-34px; position:relative; min-width:0; }
+.pf-avatar { width:70px; height:70px; flex:0 0 70px; object-fit:cover; border:3px solid #000; border-radius:50%; background:#101010; box-shadow:0 0 0 1px rgba(255,255,255,.13); }
+.pf-avatar-fallback { display:grid; place-items:center; color:#aaa; font-size:24px; font-weight:700; }
+.pf-identity-copy { min-width:0; padding-bottom:4px; }
+.pf-display-name { color:#f4f4f4; font-size:17px; line-height:1.2; font-weight:750; overflow-wrap:anywhere; }
+.pf-username { color:#777; font-size:11px; margin-top:4px; }
+.pf-detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:17px; padding-top:13px; border-top:1px solid rgba(255,255,255,.07); }
+.pf-detail-grid > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.pf-detail-grid span { color:#656565; font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+.pf-detail-grid strong { color:#c9c9c9; font-size:10.5px; font-weight:550; overflow-wrap:anywhere; }
+.profile-progress-stack { display:flex; flex-direction:column; gap:14px; margin-top:15px; }
+.milestone-card { padding:17px 18px 16px !important; min-width:0; overflow:hidden; border-radius:13px !important; }
+.milestone-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin:0 0 15px; }
+.milestone-heading-copy { min-width:0; }
+.milestone-heading h3 { color:#f2f2f2; font-size:13px; line-height:1.25; font-weight:720; margin:0; }
+.milestone-heading-copy p { color:#777; font-size:10px; line-height:1.4; margin:5px 0 0; }
+.milestone-heading-total { color:#b8b8b8; font-size:10px; white-space:nowrap; text-align:right; padding-top:1px; }
+.milestone-track-row { display:flex; align-items:center; gap:14px; min-width:0; }
+.milestone-endpoint { width:66px; flex:0 0 66px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; text-align:center; }
+.milestone-current,.milestone-next { width:56px; height:56px; flex:0 0 56px; object-fit:contain; }
+.milestone-next { opacity:.5; filter:grayscale(.12); }
+.milestone-placeholder { border:1px solid #252525; border-radius:50%; background:#070707; }
+.milestone-next-max { display:grid; place-items:center; color:#666; font-size:10px; letter-spacing:.12em; }
+.milestone-endpoint-name { color:#dedede; font-size:10px; font-weight:650; line-height:1.2; max-width:100%; overflow-wrap:anywhere; }
+.milestone-endpoint-caption { color:#676767; font-size:9px; line-height:1.2; }
+.milestone-track-wrap { flex:1; min-width:0; padding:0 1px; }
+.milestone-track { width:100%; height:8px; overflow:hidden; border:1px solid #26202b; border-radius:99px; background:#17131b; }
+.milestone-track-fill { height:100%; min-width:0; border-radius:99px; background:linear-gradient(90deg,#f472d0 0%,#c084fc 52%,#818cf8 100%); box-shadow:0 0 12px rgba(192,132,252,.24); transition:width .55s cubic-bezier(.22,.8,.25,1); }
+.milestone-remaining { color:#b2a2b6; font-size:10px; line-height:1.35; margin-top:8px; text-align:center; }
+.milestone-next-date { color:#777; font-size:10px; line-height:1.45; margin-top:13px; padding-top:10px; border-top:1px solid rgba(255,255,255,.06); overflow-wrap:anywhere; }
+.milestone-levels-panel { margin-top:14px; padding:12px 12px 10px; background:#050505; border:1px solid rgba(255,255,255,.065); border-radius:10px; }
+.milestone-levels-title { color:#818181; font-size:9px; line-height:1.2; font-weight:700; letter-spacing:.11em; text-transform:uppercase; margin-bottom:10px; }
+.milestone-levels { display:grid; gap:4px; align-items:start; }
+.milestone-levels-nitro { grid-template-columns:repeat(8,minmax(0,1fr)); }
+.milestone-levels-boost { grid-template-columns:repeat(9,minmax(0,1fr)); }
+.milestone-level-item { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; min-width:0; min-height:39px; cursor:help; }
+.milestone-level-item img { width:32px; height:32px; object-fit:contain; transition:filter .2s ease,opacity .2s ease,transform .2s ease; }
+.milestone-level-item.is-unlocked img { opacity:1; filter:none; }
+.milestone-level-item.is-locked img { opacity:.25; filter:grayscale(1); }
+.milestone-level-item.is-current img { transform:translateY(-1px); }
+.milestone-level-indicator { display:block; width:15px; height:3px; margin-top:3px; border-radius:99px; background:transparent; }
+.milestone-level-item.is-current .milestone-level-indicator { background:#f472d0; box-shadow:0 0 8px rgba(244,114,208,.3); }
+.profile-empty-state { display:flex; flex-direction:column; gap:5px; padding:17px 18px !important; background:#000 !important; border:1px solid rgba(255,255,255,.075) !important; color:#777; font-size:11px; box-shadow:none !important; }
+.profile-empty-title { color:#e5e5e5; font-size:12px; font-weight:700; }
+
+@media (max-width:760px) {
+  .profile-lookup-grid { grid-template-columns:1fr; }
+  .profile-lookup-card { padding:15px !important; }
+  .pf-banner { height:92px; }
+  .milestone-card { padding:14px 12px !important; }
+  .milestone-track-row { gap:7px; }
+  .milestone-endpoint { width:56px; flex-basis:56px; }
+  .milestone-current,.milestone-next { width:48px; height:48px; flex-basis:48px; }
+  .milestone-heading-total { font-size:9px; }
+  .milestone-levels-panel { padding:10px 7px 8px; }
+  .milestone-levels { gap:1px; }
+  .milestone-level-item img { width:27px; height:27px; }
+}
