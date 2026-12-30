@@ -27,9 +27,16 @@ async function loadDashNitro() {
     if (!p.ok || !p.premium_since) { card.style.display = "none"; return; }
     const days = Math.floor((Date.now() - new Date(p.premium_since).getTime()) / 86400000);
     const levels = [0,30,90,180,365,730,1095,1825,2190];
-    const names = ["","Bronze","Plata","Oro","Platino","Diamante","Esmeralda","Rubí","Ópalo"];
+    const names = ["Normal","Bronce","Plata","Oro","Platino","Diamante","Esmeralda","Rubí","Ópalo"];
     let cur = 0;
     for (let i = 0; i < levels.length; i++) if (days >= levels[i]) cur = i;
+    const badge = document.getElementById("dashNitroBadge");
+    const files = ["normal","bronze","silver","gold","platinum","diamond","emerald","ruby","opal"];
+    if (badge) {
+      badge.style.display = "block";
+      badge.onerror = () => { badge.style.display = "none"; };
+      badge.src = "assets/nitro_" + files[cur] + ".png";
+    }
     const next = cur + 1 < levels.length ? levels[cur + 1] : null;
     const pct = next ? Math.min(100, ((days - levels[cur]) / (next - levels[cur])) * 100) : 100;
     const left = next ? next - days : 0;
