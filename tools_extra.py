@@ -181,10 +181,31 @@ def rich_profile(self, uid, token_override=""):
         "active_developer": "activedeveloper.svg",
     }
     seen_badges = set()
+    badge_id_aliases = {
+        "bug_hunter_level_1": "bug_hunter_1",
+        "bug_hunter_level_2": "bug_hunter_2",
+        "hypesquad_house_1": "bravery",
+        "hypesquad_house_2": "brilliance",
+        "hypesquad_house_3": "balance",
+        "verified_developer": "bot_dev",
+        "certified_moderator": "moderator",
+        "active_developer": "active_dev",
+    }
+    nitro_badge_ids = {"nitro", "premium", "premium_subscriber", "nitro_subscriber", "discord_nitro"}
     for profile_badge in data.get("badges") or []:
         if not isinstance(profile_badge, dict):
             continue
         badge_id = str(profile_badge.get("id") or "").strip()
+        badge_key = badge_id.lower()
+        badge_description = str(profile_badge.get("description") or "").strip().lower()
+        # Nitro is represented once below; older profile payloads may expose
+        # both a Nitro marker and a premium marker for the same subscription.
+        if badge_key in nitro_badge_ids or (
+            "nitro" in badge_description and "supporter" not in badge_description
+        ):
+            seen_badges.add("nitro")
+            continue
+        canonical_key = badge_id_aliases.get(badge_key, badge_key)
         icon_hash = str(profile_badge.get("icon") or "").strip()
         local_icon = icon_overrides.get(badge_id)
         badge_url = (
@@ -199,12 +220,18 @@ def rich_profile(self, uid, token_override=""):
             "url": badge_url,
             "tooltip": str(profile_badge.get("description") or badge_id or "Insignia de Discord"),
         })
-        if badge_id:
-            seen_badges.add(badge_id.lower())
+        if canonical_key:
+            seen_badges.add(canonical_key)
 
-    if premium_type > 0 and "nitro" not in seen_badges:
+    # Add exactly one canonical Nitro base badge when the plan is active.
+    if premium_type > 0:
+        badge_icons = [
+            item for item in badge_icons
+            if str(item.get("name") or "").lower() not in nitro_badge_ids
+        ]
         badge_icons.insert(0, {
             "name": "Nitro",
+            "kind": "nitro",
             "url": "https://ik.imagekit.io/xys3wb0qo/discordnitro.svg",
             "tooltip": "Discord Nitro",
         })
@@ -214,13 +241,14 @@ def rich_profile(self, uid, token_override=""):
     # alguna insignia pública. Evita duplicados por id.
     for bit, name, icon, tooltip in badge_defs:
         normalized_name = name.lower().replace(" ", "_")
-        if flags & bit and normalized_name not in seen_badges:
+        canonical_name = badge_id_aliases.get(normalized_name, normalized_name)
+        if flags & bit and canonical_name not in seen_badges:
             badge_icons.append({
                 "name": name,
                 "url": f"https://ik.imagekit.io/xys3wb0qo/{icon}",
                 "tooltip": tooltip,
             })
-            seen_badges.add(normalized_name)
+            seen_badges.add(canonical_name)
 
     nitro = {0: "None", 1: "Classic", 2: "Nitro", 3: "Basic"}.get(premium_type, "None")
     av = ""
