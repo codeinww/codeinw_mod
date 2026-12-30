@@ -1608,3 +1608,47 @@ html[data-layout="upbar"] .dock-sub { display:block !important; color:#777 !impo
   .milestone-levels { gap:1px; }
   .milestone-level-item img { width:27px; height:27px; }
 }
+
+
+/* Dashboard mirrors the logged-in Discord profile without leaving Home. */
+#tab-dashboard #heroBanner { position:relative; overflow:hidden; }
+#tab-dashboard #dashProfileBadges { z-index:2; max-width:calc(100% - 24px); }
+#tab-dashboard #dashProfileBadges[hidden] { display:none !important; }
+#tab-dashboard .dash-discord-facts {
+  padding:17px 18px !important;
+  background:#000 !important;
+  border:1px solid rgba(255,255,255,.075) !important;
+  box-shadow:none !important;
+}
+#tab-dashboard .dash-discord-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-bottom:2px;
+}
+#tab-dashboard .dash-discord-heading h3 {
+  margin:0; color:#f2f2f2; font-size:13px; font-weight:720;
+}
+#tab-dashboard .dash-discord-heading span {
+  color:#8b8b8b; font-size:10px; text-align:right;
+}
+#tab-dashboard .dash-discord-facts .pf-detail-grid { margin-top:12px; }
+#tab-dashboard .profile-progress-stack { margin-top:0; }
+#tab-dashboard .profile-progress-stack .milestone-card { margin:0; }
+#tab-dashboard .milestone-card { background:#000 !important; }
+
+/* Saved-account badges wrap cleanly and no longer reserve a text-status line. */
+.saved-account-card .token-account-meta { gap:0 !important; }
+.saved-account-card .token-account-name-row {
+  align-items:center; flex-wrap:wrap; gap:5px; row-gap:4px;
+}
+.saved-account-card .token-account-badges {
+  display:inline-flex; align-items:center; flex-wrap:wrap; gap:3px;
+  max-width:150px; min-width:0;
+}
+.saved-account-card .account-mini-badge { width:15px; height:15px; flex:0 0 15px; }
+.dock-name-row .dock-badges { max-width:126px; flex-wrap:wrap; overflow:hidden; }
+.dock-name-row .dock-mini-badge { width:14px; height:14px; flex:0 0 14px; }
+
+@media (max-width:760px) {
+  #tab-dashboard .dash-discord-facts .pf-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tab-dashboard .dash-discord-facts { padding:14px !important; }
+}
