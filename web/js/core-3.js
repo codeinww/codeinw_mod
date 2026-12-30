@@ -213,7 +213,7 @@
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const sp = document.getElementById('statusPill');
       if (sp) { sp.textContent = data.status || 'ONLINE'; sp.classList.add('ok'); }
-      setTxt('heroName', `${data.display_name || data.username || '—'} (@${data.username || '—'})`);
+      var _dn = (data.display_name || data.username || '—').replace(/#0$/, ''); var _un = (data.username || '—').replace(/#0$/, ''); setTxt('heroName', _dn + ' (@' + _un + ')');
       const av = document.getElementById('heroAvatar');
       if (av && data.avatar_url) { av.src = data.avatar_url; av.style.visibility = 'visible'; }
       const bn = document.getElementById('heroBanner');
@@ -222,7 +222,7 @@
         else if (data.avatar_url) bn.style.backgroundImage = `url("${data.avatar_url}")`;
       }
       // The bottom-left account dock is intentionally a single identity line.
-      setTxt('dockName', data.username || 'Sin cuenta');
+      setTxt('dockName', (data.username || 'Sin cuenta').replace(/#0$/, ''));
       setTxt('dockSub', '');
       const dav = document.getElementById('dockAvatar');
       if (dav && data.avatar_url) { dav.src = data.avatar_url; dav.style.display = 'block'; dav.style.opacity = '1'; }
