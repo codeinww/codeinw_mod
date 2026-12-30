@@ -127,6 +127,9 @@ def list_voice(self, channel_id):
 
 def rich_profile(self, uid):
     import urllib.request
+    uid = str(uid or "").strip()
+    if not uid.isdigit():
+        return {"ok": False, "message": "ID de usuario inválido"}
     token = (_ns.get("TOKEN_GLOBAL") or "").strip()
     if not token:
         return {"ok": False, "message": "Sin sesión"}
@@ -137,15 +140,44 @@ def rich_profile(self, uid):
         )
         with urllib.request.urlopen(req, timeout=8) as res:
             data = json.loads(res.read().decode("utf-8"))
-    except Exception as e:
-        return {"ok": False, "message": "No se pudo leer"}
+    except Exception:
+        return {"ok": False, "message": "No se pudo leer el perfil de Discord"}
+
     user = data.get("user") or {}
     flags = int(user.get("public_flags") or 0)
-    names = []
-    for bit, name in ((1, "Staff"), (2, "Partner"), (4, "HypeSquad"), (8, "Bug Hunter"), (64, "Bravery"), (128, "Brilliance"), (256, "Balance"), (512, "Early"), (16384, "Bug Hunter 2"), (131072, "Dev"), (262144, "Mod"), (4194304, "Active")):
+    premium_type = int(user.get("premium_type") or data.get("premium_type") or 0)
+
+    # Mantener insignias en una única estructura para el header del perfil.
+    badge_defs = (
+        (1, "Staff", "discordstaff.svg", "Discord Staff"),
+        (2, "Partner", "discordpartner.svg", "Discord Partner"),
+        (4, "HypeSquad", "hypesquadevents.svg", "HypeSquad Events"),
+        (8, "Bug Hunter 1", "discordbughunter1.svg", "Bug Hunter Level 1"),
+        (64, "Bravery", "hypesquadbravery.svg", "HypeSquad Bravery"),
+        (128, "Brilliance", "hypesquadbrilliance.svg", "HypeSquad Brilliance"),
+        (256, "Balance", "hypesquadbalance.svg", "HypeSquad Balance"),
+        (512, "Early Supporter", "discordearlysupporter.svg", "Early Supporter"),
+        (16384, "Bug Hunter 2", "discordbughunter2.svg", "Bug Hunter Level 2"),
+        (131072, "Bot Dev", "discordbotdev.svg", "Early Verified Bot Developer"),
+        (262144, "Moderator", "discordmod.svg", "Discord Certified Moderator"),
+        (4194304, "Active Dev", "activedeveloper.svg", "Active Developer"),
+    )
+    badge_icons = []
+    if premium_type > 0:
+        badge_icons.append({
+            "name": "Nitro",
+            "url": "https://ik.imagekit.io/xys3wb0qo/discordnitro.svg",
+            "tooltip": "Discord Nitro",
+        })
+    for bit, name, icon, tooltip in badge_defs:
         if flags & bit:
-            names.append(name)
-    nitro = {0: "None", 1: "Classic", 2: "Nitro", 3: "Basic"}.get(int(user.get("premium_type") or data.get("premium_type") or 0), "None")
+            badge_icons.append({
+                "name": name,
+                "url": f"https://ik.imagekit.io/xys3wb0qo/{icon}",
+                "tooltip": tooltip,
+            })
+
+    nitro = {0: "None", 1: "Classic", 2: "Nitro", 3: "Basic"}.get(premium_type, "None")
     av = ""
     if user.get("avatar"):
         ext = "gif" if str(user["avatar"]).startswith("a_") else "png"
@@ -157,6 +189,7 @@ def rich_profile(self, uid):
     elif data.get("banner"):
         bext = "gif" if str(data["banner"]).startswith("a_") else "png"
         banner = f"https://cdn.discordapp.com/banners/{user.get('id')}/{data['banner']}.{bext}?size=600"
+
     accent = user.get("accent_color") or data.get("accent_color") or 0
     accent_hex = f"#{int(accent):06x}" if accent else ""
     premium_since = data.get("premium_since") or user.get("premium_since") or ""
@@ -167,6 +200,7 @@ def rich_profile(self, uid):
         created_ts = str(int(((sid >> 22) + 1420070400000) / 1000))
     except Exception:
         pass
+
     return {
         "ok": True,
         "id": str(user.get("id") or uid),
@@ -176,10 +210,11 @@ def rich_profile(self, uid):
         "banner": banner,
         "accent": accent_hex,
         "nitro": nitro,
-        "nitro_type": int(user.get("premium_type") or data.get("premium_type") or 0),
+        "nitro_type": premium_type,
         "premium_since": premium_since,
         "boost_since": boost_since,
-        "badges": ", ".join(names) or "—",
+        "badges": ", ".join(item["name"] for item in badge_icons) or "—",
+        "badge_icons": badge_icons,
         "created": created_ts,
     }
 
