@@ -42,6 +42,18 @@ jobs:
       - name: Validate Python modules
         run: python -m compileall -q app.py core workers tools_extra.py updater.py validate_bundle.py
 
+      - name: Validate profile frontend scripts
+        shell: pwsh
+        run: |
+          node --check web/tabs/perfil.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/js/nav.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/js/tools-nav.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/js/loader.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build EXE
         run: pyinstaller --noconfirm --clean codeinw.spec
 
