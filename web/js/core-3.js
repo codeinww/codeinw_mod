@@ -235,7 +235,14 @@
       if (dockDot) {
         const st = (data.discord_status || data.presence_status || 'online').toLowerCase();
         const cls = st === 'idle' ? 'idle' : st === 'dnd' ? 'dnd' : (st === 'offline' || st === 'invisible') ? 'offline' : 'online';
+        const icons = {
+          online: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
+          idle: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 0 1 0 12 6 6 0 0 1 0-12z" transform="rotate(-20 12 12)"/></svg>',
+          dnd: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><rect x="7" y="11" width="10" height="2" fill="#000"/></svg>',
+          offline: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>'
+        };
         dockDot.className = 'dock-status-dot ' + cls;
+        dockDot.innerHTML = icons[cls] || icons.online;
         dockDot.title = st.charAt(0).toUpperCase() + st.slice(1);
       }
       const profileSequence = (window.__richProfileSequence || 0) + 1;
