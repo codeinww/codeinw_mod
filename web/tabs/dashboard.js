@@ -169,8 +169,11 @@
       levelsMarkup(levels, data.currentIndex, isUnlocked, kind) + '</section>';
   }
 
-  function renderBadges(badges) {
-    if (!Array.isArray(badges) || !badges.length) return "";
+  function renderBadges(profile) {
+    const badges = typeof window.getAccountBadgeItems === "function"
+      ? window.getAccountBadgeItems(profile)
+      : (Array.isArray(profile && profile.badge_icons) ? profile.badge_icons : []);
+    if (!badges.length) return "";
     return badges.map(function (badge) {
       const url = String(badge && badge.url || "");
       if (!/^https:\/\//i.test(url)) return "";
@@ -185,7 +188,7 @@
     if (!profile || !profile.ok) return;
     const badgeHost = document.getElementById("dashProfileBadges");
     if (badgeHost) {
-      badgeHost.innerHTML = renderBadges(profile.badge_icons);
+      badgeHost.innerHTML = renderBadges(profile);
       badgeHost.hidden = !badgeHost.children.length;
     }
 
