@@ -242,15 +242,11 @@
           if (!profile || !profile.ok) return;
           window.__currentRichProfile = profile;
           if (dockBadges && dockBadges.isConnected) {
-            const icons = Array.isArray(profile.badge_icons) ? profile.badge_icons : [];
-            dockBadges.innerHTML = icons.map(badge => {
-              const url = String(badge && badge.url || '');
-              if (!/^https:\/\//i.test(url)) return '';
-              const label = escapeHtml(badge.name || badge.tooltip || 'Insignia');
-              const tip = escapeHtml(badge.tooltip || badge.name || 'Insignia de Discord');
-              return '<img class="dock-mini-badge" src="' + escapeHtml(url) + '" alt="' + label +
-                '" title="' + tip + '" data-tip="' + tip + '" loading="lazy" decoding="async" onerror="this.hidden=true">';
-            }).join('');
+            if (typeof window.renderAccountBadgeHtml === 'function') {
+              dockBadges.innerHTML = window.renderAccountBadgeHtml(profile, 'dock-mini-badge');
+            } else {
+              dockBadges.innerHTML = '';
+            }
           }
           const profileMeta = [];
           if (profile.nitro && profile.nitro !== 'None') profileMeta.push(profile.nitro);
