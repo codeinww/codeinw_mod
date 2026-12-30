@@ -314,10 +314,12 @@
     const name = String(badge && badge.name || "").toLowerCase().trim();
     const url = String(badge && badge.url || "").toLowerCase();
     const kind = String(badge && badge.kind || "").toLowerCase();
-    if (kind === "nitro") return true;
-    if (url.includes("discordnitro.svg")) return true;
-    if (["nitro", "premium", "premium_subscriber", "nitro_subscriber", "discord_nitro"].includes(name)) return true;
-    return /^nitro(?:\s|[_-])/.test(name);
+    const tooltip = String(badge && badge.tooltip || "").toLowerCase().trim();
+    // Early Supporter is a separate legacy badge, not a second Nitro plan badge.
+    if (name.includes("early_supporter") || name.includes("early supporter")) return false;
+    if (kind === "nitro" || url.includes("discordnitro.svg")) return true;
+    if (/^(nitro|premium)(?:$|[\s_-])/.test(name)) return true;
+    return /^(?:discord\s+)?nitro(?:\b|$)/.test(tooltip) && !tooltip.includes("supporter");
   }
 
   function accountBadgeItems(profile) {
