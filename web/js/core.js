@@ -19,3 +19,17 @@
     console.error("core eval failed", e);
   }
 })();
+
+window.actualizar_estado_ui = function(data) {
+  if (!data) return;
+  var name = (data.display_name || data.username || "").replace(/#0$/, "");
+  var el = document.getElementById("dockName");
+  if (el) el.textContent = name || "Cuenta";
+  var sub = document.getElementById("dockSub");
+  if (sub) sub.textContent = data.status || "ONLINE";
+  var av = document.getElementById("dockAvatar");
+  if (av && data.avatar_url) {
+    av.src = data.avatar_url;
+    av.style.display = "block";
+  }
+};
