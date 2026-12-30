@@ -24,15 +24,18 @@ import discord
 from discord.ext import commands
 
 _ROOT = Path(__file__).resolve().parent
-# When frozen, prefer files next to the EXE (so updates can overwrite them)
+# PyInstaller one-file extracts the exact release payload into _MEIPASS.
+# Keep that bundled payload authoritative: the updater replaces only the EXE,
+# so a leftover external "web" or "parts" folder may belong to an older build.
+_BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", _ROOT))
 if getattr(sys, "frozen", False):
     _exe_dir = Path(sys.executable).parent
     if (_exe_dir / "web" / "index.html").exists() or (_exe_dir / "app_part_1.py").exists():
         _ROOT = _exe_dir
 os.chdir(_ROOT)
-_parts_dir = _ROOT / "parts"
-if not _parts_dir.exists() and hasattr(sys, "_MEIPASS"):
-    _parts_dir = Path(sys._MEIPASS) / "parts"
+_parts_dir = _BUNDLE_ROOT / "parts"
+if not _parts_dir.exists():
+    _parts_dir = _ROOT / "parts"
 _parts = sorted(_parts_dir.glob("app_part_*.py"))
 _src = "\n".join(p.read_text(encoding="utf-8") for p in _parts)
 _ns = {
@@ -400,12 +403,16 @@ if __name__ == "__main__":
     print("=== codeinw START ===")
     try:
         if hasattr(sys, "_MEIPASS"):
-            # Prefer updated web next to EXE
-            ext_html = os.path.join(os.path.dirname(sys.executable), "web", "index.html")
-            if os.path.exists(ext_html):
-                html_path = ext_html
+            # Prefer the web assets bundled in the current EXE. External sidecar
+            # folders are used only as a fallback when the bundle lacks the file.
+            bundled_html = _BUNDLE_ROOT / "web" / "index.html"
+            ext_html = Path(sys.executable).parent / "web" / "index.html"
+            if bundled_html.is_file():
+                html_path = str(bundled_html)
+            elif ext_html.is_file():
+                html_path = str(ext_html)
             else:
-                html_path = os.path.abspath(os.path.join(sys._MEIPASS, "web", "index.html"))
+                raise FileNotFoundError("No se encontró web/index.html dentro del EXE ni junto a él")
         else:
             candidates = [
                 os.path.abspath(os.path.join("web", "index.html")),
@@ -440,14 +447,11 @@ if __name__ == "__main__":
         def _boot():
             try:
                 for name in ("updater.js", "social-nav.js", "tools-nav.js", "visualizer.js"):
-                    js_path = _ROOT / "web" / "js" / name
-                    if not js_path.exists() and hasattr(sys, "_MEIPASS"):
-                        js_path = Path(sys._MEIPASS) / "web" / "js" / name
-                    # Prefer updated files next to EXE
-                    if getattr(sys, "frozen", False):
-                        ext = Path(sys.executable).parent / "web" / "js" / name
-                        if ext.exists():
-                            js_path = ext
+                    # Load helper scripts from this EXE's bundled web folder first.
+                    # An old external folder must never mask the release payload.
+                    js_path = _BUNDLE_ROOT / "web" / "js" / name
+                    if not js_path.is_file():
+                        js_path = _ROOT / "web" / "js" / name
                     js = js_path.read_text(encoding="utf-8")
                     window.evaluate_js(js)
                 # force account list refresh after UI is ready
