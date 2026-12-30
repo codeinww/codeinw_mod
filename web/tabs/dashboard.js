@@ -242,7 +242,8 @@
     if (!api || typeof api.rich_profile !== "function") return;
     const sequence = ++requestSequence;
     try {
-      const profile = await api.rich_profile(uid);
+      const pending = window.__currentProfilePromise;
+      const profile = pending ? await pending : await api.rich_profile(uid);
       if (sequence !== requestSequence || String(window.__currentUserId || uid) !== uid) return;
       if (profile && profile.ok) {
         window.__currentRichProfile = profile;
