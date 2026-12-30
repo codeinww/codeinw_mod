@@ -303,6 +303,7 @@
 
 
   let __accountSwitchSeq = 0;
+  let __lastAccountSwitchAt = 0;
   let __accountSwitchTimer = null;
 
   function setAccountSwitchingState(active, label = "Cambiando cuenta...") {
@@ -337,6 +338,13 @@
   }
 
   async function switchAccountSafe(token) {
+    const now = Date.now();
+    const remaining = Math.ceil((10000 - (now - __lastAccountSwitchAt)) / 1000);
+    if (__lastAccountSwitchAt && remaining > 0) {
+      if (typeof showToast === "function") showToast("Cuenta", "Podrás volver a cambiar en " + remaining + " s", "warn");
+      return;
+    }
+    __lastAccountSwitchAt = now;
     const seq = ++__accountSwitchSeq;
     setAccountSwitchingState(true, "Cambiando cuenta...");
     try {
