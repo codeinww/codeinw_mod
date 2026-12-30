@@ -96,15 +96,19 @@
   }
   .dock-status-dot {
     position: absolute;
-    right: -1px;
+    right: -4px;
     bottom: -1px;
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    background: var(--text-muted, #666);
+    background: #888;
     border: 2px solid #000;
   }
-  .dock-status-dot.online { background: var(--good, #22c55e); }
+  .dock-status-dot.online { background: #fff; }
+  .dock-status-dot.idle { background: #888; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+  .dock-status-dot.dnd { background: #888; }
+  .dock-status-dot.dnd::after { content: ""; position: absolute; top: 50%; left: 2px; right: 2px; height: 2px; background: #000; transform: translateY(-50%); }
+  .dock-status-dot.offline { background: transparent; border: 2px solid #555; }
   .account-popover {
     display: none;
     position: fixed;
