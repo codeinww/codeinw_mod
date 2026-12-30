@@ -38,6 +38,29 @@
                 except Exception:
                     pass
                 pm = {0: 'None', 1: 'Nitro Classic', 2: 'Nitro Boost', 3: 'Nitro Basic'}
+                
+                BADGE_URLS = {
+                    1: ("Staff", "https://ik.imagekit.io/xys3wb0qo/discordstaff.svg"),
+                    2: ("Partner", "https://ik.imagekit.io/xys3wb0qo/discordpartner.svg"),
+                    4: ("HypeSquad", "https://ik.imagekit.io/xys3wb0qo/hypesquadevents.svg"),
+                    8: ("Bug Hunter", "https://ik.imagekit.io/xys3wb0qo/discordbughunter1.svg"),
+                    64: ("Bravery", "https://ik.imagekit.io/xys3wb0qo/hypesquadbravery.svg"),
+                    128: ("Brilliance", "https://ik.imagekit.io/xys3wb0qo/hypesquadbrilliance.svg"),
+                    256: ("Balance", "https://ik.imagekit.io/xys3wb0qo/hypesquadbalance.svg"),
+                    512: ("Early", "https://ik.imagekit.io/xys3wb0qo/discordearlysupporter.svg"),
+                    16384: ("Bug Hunter 2", "https://ik.imagekit.io/xys3wb0qo/discordbughunter2.svg"),
+                    131072: ("Dev", "https://ik.imagekit.io/xys3wb0qo/discordbotdev.svg"),
+                    262144: ("Mod", "https://ik.imagekit.io/xys3wb0qo/discordmod.svg"),
+                    4194304: ("Active", "https://ik.imagekit.io/xys3wb0qo/activedeveloper.svg"),
+                }
+                flags = int(am.get("public_flags") or 0)
+                badges_list = []
+                if pt and pt > 0:
+                    badges_list.append({"name": "Nitro", "url": "https://ik.imagekit.io/xys3wb0qo/discordnitro.svg", "tooltip": "Nitro"})
+                for flag, (name, url) in BADGE_URLS.items():
+                    if flags & flag:
+                        badges_list.append({"name": name, "url": url, "tooltip": name})
+
                 payload = json.dumps({
                     'username': str(local_bot.user).replace('#0', ''),
                     'display_name': (getattr(local_bot.user, 'display_name', None) or str(local_bot.user)).replace('#0', ''),
@@ -46,8 +69,7 @@
                     'email': am.get('email', 'Hidden'),
                     'phone': am.get('phone', '') or '',
                     'verified': bool(am.get('verified', False)),
-                    'mfa_enabled': am.get('mfa_enabled'),
-                    'premium_type': pt,
+                    'mfa_enabled': am.get('mfa_enabled', False),
                     'nitro': pm.get(pt, 'None'),
                     'nitro_days': nd,
                     'friends_count': len(getattr(local_bot, 'friends', [])),
@@ -57,6 +79,7 @@
                     'status': 'ONLINE',
                     'guilds': gd,
                     'selected_guild': str(SERVER_ID_GLOBAL),
+                    'badges_list': badges_list,
                 })
                 try:
                     if window_reference:
