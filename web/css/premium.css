@@ -1611,8 +1611,10 @@ html[data-layout="upbar"] .dock-sub { display:block !important; color:#777 !impo
 
 
 /* Dashboard mirrors the logged-in Discord profile without leaving Home. */
-#tab-dashboard #heroBanner { position:relative; overflow:hidden; }
-#tab-dashboard #dashProfileBadges { z-index:2; max-width:calc(100% - 24px); }
+#tab-dashboard #dashProfileBadges {
+  position:absolute; top:12px; right:12px; z-index:2;
+  max-width:calc(100% - 24px);
+}
 #tab-dashboard #dashProfileBadges[hidden] { display:none !important; }
 #tab-dashboard .dash-discord-facts {
   padding:17px 18px !important;
