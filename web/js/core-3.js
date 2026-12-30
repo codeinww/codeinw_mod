@@ -225,25 +225,43 @@
       const dockUsername = (data.username || 'Sin cuenta').replace(/#0$/, '');
       setTxt('dockName', dockUsername);
       setTxt('dockSub', 'ONLINE · @' + dockUsername);
+      const profileUid = String(data.user_id || data.id || '');
+      window.__currentUserId = profileUid;
+      const profileSequence = (window.__richProfileSequence || 0) + 1;
+      window.__richProfileSequence = profileSequence;
+      window.__currentRichProfile = null;
       const dockBadges = document.getElementById('dockBadges');
-      if (dockBadges) {
-        dockBadges.innerHTML = '';
-        if (data.id) pyApi('inspeccionar_usuario', String(data.id)).then(info => {
-          if (!dockBadges.isConnected) return;
-          const raw = Array.isArray(info && info.badges) ? info.badges : [];
-          const flags = raw.map(x => String(x).toLowerCase().replace(/[_-]+/g, ' '));
-          const has = (...terms) => flags.some(x => terms.some(t => x.includes(t)));
-          const defs = [
-            ['Nitro','discordnitro.svg',Number(data.premium_type || 0) > 0],['Staff','discordstaff.svg',has('staff')],
-            ['Partner','discordpartner.svg',has('partner')],['HypeSquad','hypesquadevents.svg',has('hypesquad events','hypesquad')],
-            ['Bravery','hypesquadbravery.svg',has('bravery')],['Brilliance','hypesquadbrilliance.svg',has('brilliance')],
-            ['Balance','hypesquadbalance.svg',has('balance')],['Bug Hunter 1','discordbughunter1.svg',has('bug hunter level 1','bug hunter 1')],
-            ['Bug Hunter 2','discordbughunter2.svg',has('bug hunter level 2','bug hunter 2')],['Early Supporter','discordearlysupporter.svg',has('early supporter')],
-            ['Bot Dev','discordbotdev.svg',has('verified bot developer','bot developer')],['Moderator','discordmod.svg',has('moderator','moderation')],
-            ['Active Dev','activedeveloper.svg',has('active developer')]
-          ];
-          dockBadges.innerHTML = defs.filter(x => x[2]).map(x => '<img class="dock-mini-badge" src="https://ik.imagekit.io/xys3wb0qo/'+x[1]+'" alt="" title="'+x[0]+'" data-tip="'+x[0]+'">').join('');
-        }).catch(() => {});
+      if (dockBadges) dockBadges.innerHTML = '';
+      const profileApi = window.pywebview && window.pywebview.api;
+      if (profileUid && profileApi && typeof profileApi.rich_profile === 'function') {
+        const profilePromise = Promise.resolve(profileApi.rich_profile(profileUid));
+        window.__currentProfilePromise = profilePromise;
+        profilePromise.then(profile => {
+          if (profileSequence !== window.__richProfileSequence ||
+              String(window.__currentUserId || '') !== profileUid) return;
+          if (!profile || !profile.ok) return;
+          window.__currentRichProfile = profile;
+          if (dockBadges && dockBadges.isConnected) {
+            const icons = Array.isArray(profile.badge_icons) ? profile.badge_icons : [];
+            dockBadges.innerHTML = icons.map(badge => {
+              const url = String(badge && badge.url || '');
+              if (!/^https:\/\//i.test(url)) return '';
+              const label = escapeHtml(badge.name || badge.tooltip || 'Insignia');
+              const tip = escapeHtml(badge.tooltip || badge.name || 'Insignia de Discord');
+              return '<img class="dock-mini-badge" src="' + escapeHtml(url) + '" alt="' + label +
+                '" title="' + tip + '" data-tip="' + tip + '" loading="lazy" decoding="async" onerror="this.hidden=true">';
+            }).join('');
+          }
+          const profileMeta = [];
+          if (profile.nitro && profile.nitro !== 'None') profileMeta.push(profile.nitro);
+          if (profile.boost_since) profileMeta.push('Server Boost');
+          setTxt('dockSub', 'ONLINE · @' + dockUsername + (profileMeta.length ? ' · ' + profileMeta.join(' · ') : ''));
+          window.dispatchEvent(new CustomEvent('codeinw:rich-profile', { detail: profile }));
+        }).catch(error => {
+          console.warn('[profile] No se pudo cargar el perfil de la cuenta activa:', error);
+        }).finally(() => {
+          if (window.__currentProfilePromise === profilePromise) window.__currentProfilePromise = null;
+        });
       }
       const dav = document.getElementById('dockAvatar');
       if (dav && data.avatar_url) { dav.src = data.avatar_url; dav.style.display = 'block'; dav.style.opacity = '1'; }
@@ -342,6 +360,11 @@
     document.getElementById('accountPopover').classList.remove('show');
     const sp = document.getElementById('statusPill'); sp.textContent = 'OFFLINE'; sp.className = 'pill-mini';
     document.getElementById('dockDot').classList.remove('online'); document.getElementById('dockSub').textContent = 'OFFLINE';
+    window.__richProfileSequence = (window.__richProfileSequence || 0) + 1;
+    window.__currentRichProfile = null;
+    window.__currentProfilePromise = null;
+    const dockBadges = document.getElementById('dockBadges'); if (dockBadges) dockBadges.innerHTML = '';
+    window.dispatchEvent(new CustomEvent('codeinw:account-offline'));
     if (showSplash) document.getElementById('splashScreen').classList.remove('hidden');
     addLog('Sesión desconectada');
   }
