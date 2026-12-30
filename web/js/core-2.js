@@ -314,7 +314,7 @@
       .concat(accountMilestoneBadges(profile));
     return icons.map(badge => {
       const url = String(badge && badge.url || "");
-      if (!/^https:\\/\\//i.test(url)) return "";
+      if (!/^https:\/\//i.test(url)) return "";
       const name = escapeHtml(badge.name || badge.tooltip || "Insignia");
       const tip = escapeHtml(badge.tooltip || badge.name || "Insignia de Discord");
       return '<img class="account-mini-badge" src="' + escapeHtml(url) + '" alt="' + name +
@@ -353,7 +353,7 @@
     box.innerHTML = list.map((account, idx) => {
       const username = String(account.username || account.global_name || account.name || "account").trim();
       const avatar = account.avatar_url
-        ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\\'hidden\\'">'
+        ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">'
         : '<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
       const id = String(account.id || "");
       const cached = accountProfileCache[id];
