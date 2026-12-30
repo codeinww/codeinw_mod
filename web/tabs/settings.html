@@ -47,7 +47,7 @@
   <label>Transparencia de tarjetas</label>
   <input id="vpAlpha" type="range" min="0.2" max="1" step="0.05" value="0.55">
   <label class="switch-row"><span>Partículas</span><input id="setParticles" class="switch-input" type="checkbox" checked onchange="toggleParticles&&toggleParticles(this.checked)"></label>
-  <label class="switch-row"><span>Visualizer automático</span><input id="setMusicOn" class="switch-input" type="checkbox" checked onchange="toggleMusicViz(this.checked)"></label>
+  <label class="switch-row"><span>Visualizer automático</span><input id="setMusicOn" class="switch-input" type="checkbox" onchange="toggleMusicViz(this.checked)"></label>
   <div id="musicVizStatus" role="status" aria-live="polite" style="font-size:11px;color:#888;margin-top:5px">Esperando Spotify…</div>
 </div>
 
