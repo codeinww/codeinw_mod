@@ -1511,11 +1511,11 @@ html[data-layout="upbar"] .spotify-dock-artist { font-size: 12px !important; }
 
 /* OLED account badges and milestone progress cards */
 html[data-layout="upbar"] .dock-info { flex-direction:column !important; align-items:flex-start !important; justify-content:center !important; gap:3px !important; }
-.dock-name-row,.token-account-name-row { display:flex; align-items:center; gap:4px; min-width:0; max-width:100%; }
+.dock-name-row,.token-account-name-row { display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; }
 .dock-name-row { width:100%; }
-html[data-layout="upbar"] .dock-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.dock-badges,.token-account-badges { display:flex; align-items:center; gap:2px; flex:0 0 auto; }
-.dock-mini-badge { width:12px; height:12px; object-fit:contain; flex:0 0 12px; opacity:.9; }
+html[data-layout="upbar"] .dock-name { flex:0 1 auto; min-width:0; }
+.dock-badges,.token-account-badges { display:inline-flex; align-items:center; gap:3px; flex:0 0 auto; min-width:0; }
+.dock-mini-badge { width:14px; height:14px; object-fit:contain; flex:0 0 14px; opacity:.94; }
 html[data-layout="upbar"] .dock-sub { display:block !important; color:#777 !important; font-size:10px !important; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 .token-account-meta { display:flex; flex-direction:column; justify-content:center; gap:4px; flex:1; min-width:0; }
 .token-account-name-row { width:100%; }
