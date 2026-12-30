@@ -222,7 +222,7 @@
         else if (data.avatar_url) bn.style.backgroundImage = `url("${data.avatar_url}")`;
       }
       // The bottom-left account dock is intentionally a single identity line.
-      setTxt('dockName', (data.display_name || data.username || 'Sin cuenta').replace(/#0$/, ''));
+      setTxt('dockName', (data.username || 'Sin cuenta').replace(/#0$/, ''));
       setTxt('dockSub', '@' + (data.username || '').replace(/#0$/, ''));
       const dav = document.getElementById('dockAvatar');
       if (dav && data.avatar_url) { dav.src = data.avatar_url; dav.style.display = 'block'; dav.style.opacity = '1'; }
