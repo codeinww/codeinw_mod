@@ -1980,3 +1980,52 @@ html[data-layout="upbar"] .account-dock .dock-mini-badge {
   object-fit: contain !important;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
 }
+
+
+/* Bottom-left account selector: compact dynamic presence badge at avatar bottom-right.
+   The black shell never changes color; only the semantic glyph does. */
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot {
+  position: absolute !important;
+  top: auto !important;
+  left: auto !important;
+  right: -4px !important;
+  bottom: -4px !important;
+  transform: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  padding: 3px !important;
+  box-sizing: border-box !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  background: #050505 !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.09) !important;
+  z-index: 8 !important;
+  pointer-events: none !important;
+}
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot.online,
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot.idle,
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot.dnd,
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot.invisible {
+  display: inline-flex !important;
+}
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg {
+  display: block !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  min-height: 10px !important;
+  flex: 0 0 10px !important;
+  overflow: visible !important;
+}
+html[data-layout="upbar"] .account-dock #dockDot.online { color: #43d17a !important; }
+html[data-layout="upbar"] .account-dock #dockDot.idle { color: #e7b750 !important; }
+html[data-layout="upbar"] .account-dock #dockDot.dnd { color: #ef626e !important; }
+html[data-layout="upbar"] .account-dock #dockDot.invisible { color: #9aa0aa !important; }
