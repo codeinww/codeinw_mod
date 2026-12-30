@@ -185,6 +185,28 @@ function renderProfileBadges(badges) {
   }).join("")+'</div>';
 }
 
+async function pfCallApi(method, ...args) {
+  let api = window.pywebview && window.pywebview.api;
+  if (!api) {
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        error ? reject(error) : resolve();
+      };
+      const timer = setTimeout(() => finish(new Error("La conexión con la aplicación aún no está disponible.")), 10000);
+      window.addEventListener("pywebviewready", () => finish(), { once: true });
+    });
+    api = window.pywebview && window.pywebview.api;
+  }
+  if (!api || typeof api[method] !== "function") {
+    throw new Error("La función de perfil no está disponible en esta versión de codeinw.");
+  }
+  return await api[method](...args);
+}
+
 async function loadRichProfile() {
   const card=document.getElementById("pfCard");
   const extra=document.getElementById("pfExtra");
@@ -199,7 +221,7 @@ async function loadRichProfile() {
   card.innerHTML='<div class="profile-load-state">Cargando perfil…</div>';
   if(extra)extra.innerHTML="";
   let p={};
-  try{p=await pyApi("rich_profile",uid)||{};}
+  try{p=await pfCallApi("rich_profile",uid)||{};}
   catch(e){p={ok:false,message:String(e)};}
   if(!p.ok){
     card.innerHTML='<div class="profile-load-state">'+pfEscape(p.message||"No se pudo cargar el perfil.")+'</div>';
