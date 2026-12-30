@@ -256,42 +256,128 @@
     refreshSavedAccounts('splashTokenList');
   }
 
-  const ACCOUNT_BADGE_DEFS = [["Nitro","discordnitro.svg"],["Staff","discordstaff.svg"],["Partner","discordpartner.svg"],["HypeSquad","hypesquadevents.svg"],["Bravery","hypesquadbravery.svg"],["Brilliance","hypesquadbrilliance.svg"],["Balance","hypesquadbalance.svg"],["Bug Hunter 1","discordbughunter1.svg"],["Bug Hunter 2","discordbughunter2.svg"],["Early Supporter","discordearlysupporter.svg"],["Bot Dev","discordbotdev.svg"],["Moderator","discordmod.svg"],["Active Dev","activedeveloper.svg"]];
-  const accountBadgeCache = window.__accountBadgeCache || (window.__accountBadgeCache = {});
-  function accountBadgeHtml(names) {
-    return names.map(name => { const d=ACCOUNT_BADGE_DEFS.find(x=>x[0]===name); return d?'<img class="account-mini-badge" src="https://ik.imagekit.io/xys3wb0qo/'+d[1]+'" alt="" title="'+d[0]+'" data-tip="'+d[0]+'">':''; }).join('');
+  const accountProfileCache = window.__accountProfileCache || (window.__accountProfileCache = {});
+  const accountProfilePending = window.__accountProfilePending || (window.__accountProfilePending = {});
+  let accountProfileQueue = Promise.resolve();
+
+  function accountMonthDate(start, months) {
+    const monthIndex = start.getUTCMonth() + months;
+    const year = start.getUTCFullYear() + Math.floor(monthIndex / 12);
+    const month = ((monthIndex % 12) + 12) % 12;
+    const day = start.getUTCDate();
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(year, month, Math.min(day, lastDay),
+      start.getUTCHours(), start.getUTCMinutes(), start.getUTCSeconds(), start.getUTCMilliseconds()));
   }
-  function resolveAccountBadges(account) {
-    const id=String(account.id||''); if(!id)return Promise.resolve([]);
-    if(accountBadgeCache[id])return Promise.resolve(accountBadgeCache[id]);
-    return pyApi('inspeccionar_usuario',id).then(info=>{
-      const raw=Array.isArray(info&&info.badges)?info.badges:[];
-      const norm=raw.map(x=>String(x).toLowerCase().replace(/[_-]+/g,' ').trim()), found=[];
-      const has=(...terms)=>norm.some(x=>terms.some(t=>x.includes(t)));
-      if(Number(account.premium_type||0)>0)found.push("Nitro");
-      if(has("staff"))found.push("Staff"); if(has("partner"))found.push("Partner");
-      if(has("hypesquad events","hypesquad"))found.push("HypeSquad");
-      if(has("bravery"))found.push("Bravery"); if(has("brilliance"))found.push("Brilliance"); if(has("balance"))found.push("Balance");
-      if(has("bug hunter level 1","bug hunter 1"))found.push("Bug Hunter 1"); if(has("bug hunter level 2","bug hunter 2"))found.push("Bug Hunter 2");
-      if(has("early supporter"))found.push("Early Supporter"); if(has("verified bot developer","bot developer"))found.push("Bot Dev");
-      if(has("moderator","moderation"))found.push("Moderator"); if(has("active developer"))found.push("Active Dev");
-      accountBadgeCache[id]=found; return found;
-    }).catch(()=>[]);
+
+  function accountMilestoneBadges(profile) {
+    const out = [];
+    const nitro = profile && profile.premium_since ? new Date(profile.premium_since) : null;
+    if (nitro && Number.isFinite(nitro.getTime())) {
+      const days = Math.max(0, Math.floor((Date.now() - nitro.getTime()) / 86400000));
+      const levels = [
+        [30, "Bronce", "bronze"], [90, "Plata", "silver"], [180, "Oro", "gold"],
+        [365, "Platino", "platinum"], [730, "Diamante", "diamond"],
+        [1095, "Esmeralda", "emerald"], [1825, "Rubí", "ruby"], [2190, "Ópalo", "opal"]
+      ];
+      let current = null;
+      levels.forEach(level => { if (days >= level[0]) current = level; });
+      if (current) out.push({
+        name: "Nitro " + current[1],
+        url: "https://ik.imagekit.io/xys3wb0qo/badges/" + current[2] + ".png",
+        tooltip: "Nivel Nitro: " + current[1] + " · " + days + " días"
+      });
+    }
+
+    const boost = profile && profile.boost_since ? new Date(profile.boost_since) : null;
+    if (boost && Number.isFinite(boost.getTime())) {
+      const milestones = [
+        [1, 1], [2, 2], [3, 3], [6, 4], [9, 5],
+        [12, 6], [15, 7], [18, 8], [24, 9]
+      ];
+      let current = null;
+      milestones.forEach(level => {
+        if (accountMonthDate(boost, level[0]).getTime() <= Date.now()) current = level;
+      });
+      if (current) out.push({
+        name: "Server Boost " + current[0] + (current[0] === 1 ? " mes" : " meses"),
+        url: "https://ik.imagekit.io/xys3wb0qo/boosts/discordboost" + current[1] + ".svg",
+        tooltip: "Nivel Server Boost: " + current[0] + (current[0] === 1 ? " mes" : " meses")
+      });
+    }
+    return out;
   }
+
+  function accountBadgeHtml(profile) {
+    if (!profile || !profile.ok) return "";
+    const icons = (Array.isArray(profile.badge_icons) ? profile.badge_icons : [])
+      .concat(accountMilestoneBadges(profile));
+    return icons.map(badge => {
+      const url = String(badge && badge.url || "");
+      if (!/^https:\\/\\//i.test(url)) return "";
+      const name = escapeHtml(badge.name || badge.tooltip || "Insignia");
+      const tip = escapeHtml(badge.tooltip || badge.name || "Insignia de Discord");
+      return '<img class="account-mini-badge" src="' + escapeHtml(url) + '" alt="' + name +
+        '" title="' + tip + '" data-tip="' + tip + '" loading="lazy" decoding="async" onerror="this.hidden=true">';
+    }).join("");
+  }
+
+  function resolveAccountProfile(account) {
+    const id = String(account && account.id || "");
+    const token = String(account && account.token || "");
+    if (!id || !token) return Promise.resolve(null);
+    if (accountProfileCache[id]) return Promise.resolve(accountProfileCache[id]);
+    if (accountProfilePending[id]) return accountProfilePending[id];
+
+    const request = accountProfileQueue.then(() => pyApi("rich_profile", id, token));
+    accountProfileQueue = request.then(() => undefined, () => undefined);
+    const tracked = request.then(profile => {
+      if (profile && profile.ok) accountProfileCache[id] = profile;
+      return profile || null;
+    }).catch(() => null);
+    accountProfilePending[id] = tracked;
+    tracked.then(() => {
+      if (accountProfilePending[id] === tracked) delete accountProfilePending[id];
+    });
+    return tracked;
+  }
+
   function renderTokenCards(containerId, list) {
-    const box=document.getElementById(containerId); if(!box)return;
-    if(!list||!list.length){box.innerHTML='<div class="saved-accounts-empty">No hay cuentas guardadas</div>';selectedSavedIdx=null;return;}
-    box.innerHTML=list.map((account,idx)=>{
-      const username=String(account.username||account.global_name||account.name||'account').trim();
-      const avatar=account.avatar_url?'<img class="token-av" src="'+escapeHtml(account.avatar_url)+'" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">':'<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
-      const id=String(account.id||''), cached=accountBadgeCache[id]||(Number(account.premium_type||0)>0?["Nitro"]:[]);
-      return '<div class="token-card saved-account-card'+(selectedSavedIdx===idx?' selected':'')+'" data-idx="'+idx+'" data-account-id="'+escapeHtml(id)+'" onclick="selectSavedAccount('+idx+')" ondblclick="useSavedAccount('+idx+')">'+avatar+'<span class="token-account-meta"><span class="token-account-name-row"><span class="token-card-name">'+escapeHtml(username)+'</span><span class="token-account-badges">'+accountBadgeHtml(cached)+'</span></span><span class="token-account-status">Cuenta guardada</span></span><button type="button" class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount('+idx+')" title="Quitar cuenta" aria-label="Quitar cuenta">×</button></div>';
-    }).join('');
-    list.forEach((account,idx)=>{
-      const id=String(account.id||''); if(!id||accountBadgeCache[id])return;
-      resolveAccountBadges(account).then(names=>{const row=box.querySelector('.saved-account-card[data-idx="'+idx+'"] .token-account-badges');if(row&&names.length)row.innerHTML=accountBadgeHtml(names);});
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    if (!list || !list.length) {
+      box.innerHTML = '<div class="saved-accounts-empty">No hay cuentas guardadas</div>';
+      selectedSavedIdx = null;
+      return;
+    }
+    box.innerHTML = list.map((account, idx) => {
+      const username = String(account.username || account.global_name || account.name || "account").trim();
+      const avatar = account.avatar_url
+        ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\\'hidden\\'">'
+        : '<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
+      const id = String(account.id || "");
+      const cached = accountProfileCache[id];
+      return '<div class="token-card saved-account-card' + (selectedSavedIdx === idx ? " selected" : "") +
+        '" data-idx="' + idx + '" data-account-id="' + escapeHtml(id) +
+        '" onclick="selectSavedAccount(' + idx + ')" ondblclick="useSavedAccount(' + idx + ')">' +
+        avatar + '<span class="token-account-meta"><span class="token-account-name-row">' +
+        '<span class="token-card-name">' + escapeHtml(username) + '</span>' +
+        '<span class="token-account-badges">' + accountBadgeHtml(cached) + '</span>' +
+        '</span></span><button type="button" class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount(' +
+        idx + ')" title="Quitar cuenta" aria-label="Quitar cuenta">×</button></div>';
+    }).join("");
+
+    list.forEach(account => {
+      const id = String(account && account.id || "");
+      if (!id || accountProfileCache[id]) return;
+      resolveAccountProfile(account).then(profile => {
+        if (!profile || !profile.ok) return;
+        document.querySelectorAll('.saved-account-card[data-account-id="' + id + '"] .token-account-badges')
+          .forEach(row => { row.innerHTML = accountBadgeHtml(profile); });
+      });
     });
   }
+
   function selectSavedAccount(idx) {
     selectedSavedIdx = idx;
     document.querySelectorAll('.token-card').forEach((el) => {
