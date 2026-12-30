@@ -365,17 +365,6 @@ class Api:
 
         def _connect_worker():
             global bot, start_time
-            if had_prev_session:
-                ui_toast("Switch", "10s…", "warn")
-                for remaining in range(10, 0, -1):
-                    if SESSION_GEN != current_gen:
-                        return
-                    ui_push_event("switchCountdown", {"seconds": remaining})
-                    time.sleep(1)
-                if SESSION_GEN != current_gen:
-                    return
-                ui_push_event("switchCountdown", {"seconds": 0})
-
             try:
                 asyncio.get_running_loop()
             except RuntimeError:
