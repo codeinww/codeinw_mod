@@ -238,6 +238,9 @@
       setTxt('dockSub', presence[1]);
       const profileUid = String(data.user_id || data.id || '');
       window.__currentUserId = profileUid;
+      if (typeof window.updateAccountPresence === 'function') {
+        window.updateAccountPresence(data.discord_status || data.presence_status || 'unknown');
+      }
       const profileSequence = (window.__richProfileSequence || 0) + 1;
       window.__richProfileSequence = profileSequence;
       window.__currentRichProfile = null;
@@ -259,10 +262,6 @@
               dockBadges.innerHTML = '';
             }
           }
-          const profileMeta = [];
-          if (profile.nitro && profile.nitro !== 'None') profileMeta.push(profile.nitro);
-          if (profile.boost_since) profileMeta.push('Server Boost');
-          setTxt('dockSub', 'ONLINE · @' + dockUsername + (profileMeta.length ? ' · ' + profileMeta.join(' · ') : ''));
           window.dispatchEvent(new CustomEvent('codeinw:rich-profile', { detail: profile }));
         }).catch(error => {
           console.warn('[profile] No se pudo cargar el perfil de la cuenta activa:', error);
@@ -376,8 +375,9 @@
       dockDot.title = 'Sin sesión';
       dockDot.setAttribute('aria-label', 'Sin sesión');
     }
-    document.getElementById('dockSub').textContent = 'OFFLINE';
+    document.getElementById('dockSub').textContent = '';
     window.__currentUserId = null;
+    if (typeof window.updateAccountPresence === 'function') window.updateAccountPresence('unknown');
     window.__richProfileSequence = (window.__richProfileSequence || 0) + 1;
     window.__currentRichProfile = null;
     window.__currentProfilePromise = null;
