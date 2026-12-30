@@ -10,16 +10,15 @@
      nitro_none.png | nitro_bronze.png | nitro_silver.png | nitro_gold.png | nitro_platinum.png
      Mapping: 0=none, 3=basic→bronze, 1=classic→silver, 2=nitro→gold
   */
-  function nitroAsset(premiumType, label) {
+  // Custom tenure artwork; subscription type is separate from tenure.
+  function nitroAsset(premiumType, label, days = 0) {
     const t = Number(premiumType);
-    if (t === 2) return 'assets/nitro_gold.png';
-    if (t === 1) return 'assets/nitro_silver.png';
-    if (t === 3) return 'assets/nitro_bronze.png';
-    const s = String(label || '').toLowerCase();
-    if (s.includes('full') || s.includes('nitro') && !s.includes('classic') && !s.includes('basic') && s !== 'none') return 'assets/nitro_gold.png';
-    if (s.includes('classic')) return 'assets/nitro_silver.png';
-    if (s.includes('basic')) return 'assets/nitro_bronze.png';
-    return 'assets/nitro_none.png';
+    if (![1, 2, 3].includes(t)) return 'assets/nitro_none.png';
+    const thresholds = [0, 30, 90, 180, 365, 730, 1095, 1825, 2190];
+    const files = ['normal', 'bronze', 'silver', 'gold', 'platinum', 'diamond', 'emerald', 'ruby', 'opal'];
+    let level = 0;
+    thresholds.forEach((n, i) => { if (Number(days) >= n) level = i; });
+    return 'assets/nitro_' + files[level] + '.png';
   }
   function nitroProgress(premiumType, days) {
     const t = Number(premiumType) || 0;
@@ -32,7 +31,7 @@
     const label = data.nitro || 'None';
     const pt = data.premium_type ?? data.premiumType ?? 0;
     const days = data.nitro_days ?? data.nitroDays ?? 0;
-    const src = nitroAsset(pt, label);
+    const src = nitroAsset(pt, label, days);
     ['statNitroImg', 'heroNitroBadge'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -49,7 +48,7 @@
     const tip = document.getElementById('nitroTip');
     if (tip) {
       if (label === 'None' || !pt) tip.textContent = 'Sin Nitro activo. Las insignias se cargan desde assets/nitro_*.png';
-      else if (days > 0) tip.textContent = `Nitro activo hace ${days} días · badge: ${nitroAsset(pt, label).split('/').pop()}`;
+      else if (days > 0) tip.textContent = `Nitro activo hace ${days} días · badge: ${nitroAsset(pt, label, days).split('/').pop()}`;
       else tip.textContent = `Nitro ${label} detectado · coloca tus PNG en web/assets/`;
     }
     const boost = document.getElementById('boostBadge');
