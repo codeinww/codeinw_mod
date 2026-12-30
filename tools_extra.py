@@ -200,9 +200,15 @@ def rich_profile(self, uid, token_override=""):
         badge_description = str(profile_badge.get("description") or "").strip().lower()
         # Nitro is represented once below; older profile payloads may expose
         # both a Nitro marker and a premium marker for the same subscription.
-        if badge_key in nitro_badge_ids or (
-            "nitro" in badge_description and "supporter" not in badge_description
-        ):
+        is_nitro_marker = (
+            badge_key in nitro_badge_ids
+            or (
+                badge_key.startswith(("nitro_", "nitro-", "premium_", "premium-"))
+                and "early_supporter" not in badge_key
+            )
+            or ("nitro" in badge_description and "supporter" not in badge_description)
+        )
+        if is_nitro_marker:
             seen_badges.add("nitro")
             continue
         canonical_key = badge_id_aliases.get(badge_key, badge_key)
@@ -227,7 +233,13 @@ def rich_profile(self, uid, token_override=""):
     if premium_type > 0:
         badge_icons = [
             item for item in badge_icons
-            if str(item.get("name") or "").lower() not in nitro_badge_ids
+            if (
+                str(item.get("name") or "").lower() not in nitro_badge_ids
+                and not (
+                    str(item.get("name") or "").lower().startswith(("nitro_", "nitro-", "premium_", "premium-"))
+                    and "early_supporter" not in str(item.get("name") or "").lower()
+                )
+            )
         ]
         badge_icons.insert(0, {
             "name": "Nitro",
