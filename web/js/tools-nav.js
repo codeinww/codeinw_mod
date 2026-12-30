@@ -44,6 +44,12 @@
         main.appendChild(s);
       }
     });
+
+    // nav.js may have applied Home before this script extended SECTION_MAP.
+    // Recalculate item visibility now so Scanner and Settings never need a tab switch.
+    if (typeof window.selectSection === 'function') {
+      window.selectSection(window.__currentSection || 'home', true);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
   else install();
