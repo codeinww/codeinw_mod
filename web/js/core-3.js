@@ -225,6 +225,7 @@
       // Otherwise the dot means the app session is connected, never a guessed DND state.
       const dockUsername = (data.username || 'Sin cuenta').replace(/#0$/, '');
       setTxt('dockName', dockUsername);
+      setTxt('dockSub', '');
       const profileUid = String(data.user_id || data.id || '');
       window.__currentUserId = profileUid;
       if (typeof window.updateAccountPresence === 'function') {
