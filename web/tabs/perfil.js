@@ -1,66 +1,234 @@
 const NITRO_LEVELS = [
-  {days:30,name:"Bronce",image:"https://ik.imagekit.io/xys3wb0qo/badges/bronze.png"},{days:90,name:"Plata",image:"https://ik.imagekit.io/xys3wb0qo/badges/silver.png"},
-  {days:180,name:"Oro",image:"https://ik.imagekit.io/xys3wb0qo/badges/gold.png"},{days:365,name:"Platino",image:"https://ik.imagekit.io/xys3wb0qo/badges/platinum.png"},
-  {days:730,name:"Diamante",image:"https://ik.imagekit.io/xys3wb0qo/badges/diamond.png"},{days:1095,name:"Esmeralda",image:"https://ik.imagekit.io/xys3wb0qo/badges/emerald.png"},
-  {days:1825,name:"Rubí",image:"https://ik.imagekit.io/xys3wb0qo/badges/ruby.png"},{days:2190,name:"Ópalo",image:"https://ik.imagekit.io/xys3wb0qo/badges/opal.png"}
+  {days:30,name:"Bronce",image:"https://ik.imagekit.io/xys3wb0qo/badges/bronze.png"},
+  {days:90,name:"Plata",image:"https://ik.imagekit.io/xys3wb0qo/badges/silver.png"},
+  {days:180,name:"Oro",image:"https://ik.imagekit.io/xys3wb0qo/badges/gold.png"},
+  {days:365,name:"Platino",image:"https://ik.imagekit.io/xys3wb0qo/badges/platinum.png"},
+  {days:730,name:"Diamante",image:"https://ik.imagekit.io/xys3wb0qo/badges/diamond.png"},
+  {days:1095,name:"Esmeralda",image:"https://ik.imagekit.io/xys3wb0qo/badges/emerald.png"},
+  {days:1825,name:"Rubí",image:"https://ik.imagekit.io/xys3wb0qo/badges/ruby.png"},
+  {days:2190,name:"Ópalo",image:"https://ik.imagekit.io/xys3wb0qo/badges/opal.png"}
 ];
+
 const BOOST_LEVELS = [
-  {m:1,name:"1 mes",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost1.svg"},{m:2,name:"2 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost2.svg"},
-  {m:3,name:"3 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost3.svg"},{m:6,name:"6 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost4.svg"},
-  {m:9,name:"9 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost5.svg"},{m:12,name:"12 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost6.svg"},
-  {m:15,name:"15 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost7.svg"},{m:18,name:"18 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost8.svg"},
+  {m:1,name:"1 mes",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost1.svg"},
+  {m:2,name:"2 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost2.svg"},
+  {m:3,name:"3 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost3.svg"},
+  {m:6,name:"6 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost4.svg"},
+  {m:9,name:"9 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost5.svg"},
+  {m:12,name:"12 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost6.svg"},
+  {m:15,name:"15 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost7.svg"},
+  {m:18,name:"18 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost8.svg"},
   {m:24,name:"24 meses",image:"https://ik.imagekit.io/xys3wb0qo/boosts/discordboost9.svg"}
 ];
-function daysSince(iso){if(!iso)return 0;const t=new Date(iso).getTime();return !t||isNaN(t)?0:Math.max(0,Math.floor((Date.now()-t)/86400000));}
-function monthsSince(iso){return daysSince(iso)/30.44;}
-function fmtDate(iso){if(!iso)return "—";const d=new Date(iso);return isNaN(d)?"—":d.toLocaleDateString();}
-function progressCardMarkup(kind,current,next,pct,meta,remaining){
- const currentImg=current?'<img class="milestone-current" src="'+current.image+'" alt="'+current.name+'" title="'+current.name+'" onerror="this.style.visibility=\'hidden\'">':'<div class="milestone-empty" aria-hidden="true"></div>';
- const nextImg=next?'<img class="milestone-next" src="'+next.image+'" alt="'+next.name+'" title="Siguiente: '+next.name+'" onerror="this.style.visibility=\'hidden\'">':'<div class="milestone-next-empty">MAX</div>';
- return '<section class="card milestone-card"><div class="milestone-heading"><h3>'+kind+' · '+(current?current.name:'En progreso')+'</h3><span>'+meta+'</span></div><div class="milestone-track-row">'+currentImg+'<div class="milestone-track-wrap"><div class="milestone-track"><div class="milestone-track-fill" style="width:'+pct.toFixed(1)+'%"></div></div><div class="milestone-remaining">'+(next?remaining:'Nivel máximo alcanzado')+'</div></div>'+nextImg+'</div></section>';
+
+function pfEscape(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
 }
-function renderNitro(since){
- const total=daysSince(since);let cur=-1;for(let i=0;i<NITRO_LEVELS.length;i++)if(total>=NITRO_LEVELS[i].days)cur=i;
- const current=cur>=0?NITRO_LEVELS[cur]:null,next=NITRO_LEVELS[cur+1]||null,prev=current?current.days:0;
- const pct=next?Math.max(0,Math.min(100,((total-prev)/(next.days-prev))*100)):100;
- return progressCardMarkup("Nitro",current,next,pct,"Desde "+fmtDate(since)+" · "+total+" días",next?Math.max(0,next.days-total)+" días para "+next.name:"");
+function pfSafeImage(value) {
+  const url=String(value||"");
+  return /^https:\/\//i.test(url) ? url : "";
 }
-function renderBoost(since){
- const months=monthsSince(since),days=daysSince(since);let cur=-1;for(let i=0;i<BOOST_LEVELS.length;i++)if(months>=BOOST_LEVELS[i].m)cur=i;
- const current=cur>=0?BOOST_LEVELS[cur]:null,next=BOOST_LEVELS[cur+1]||null,prev=current?current.m:0;
- const pct=next?Math.max(0,Math.min(100,((months-prev)/(next.m-prev))*100)):100,left=next?Math.max(0,Math.ceil((next.m-months)*30.44)):0;
- return progressCardMarkup("Boost",current,next,pct,"Desde "+fmtDate(since)+" · "+Math.floor(months)+" meses ("+days+" días)",next?left+" días para "+next.name:"");
+function pfDate(value) {
+  const d=new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+function pfFormatDateTime(value) {
+  const d=value instanceof Date?value:pfDate(value);
+  if(!d)return "—";
+  return d.toLocaleString("es-MX",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+}
+function pfFormatDate(value) {
+  const d=value instanceof Date?value:pfDate(value);
+  return d ? d.toLocaleDateString("es-MX") : "—";
+}
+function pfAddCalendarMonths(start, months) {
+  const y=start.getUTCFullYear();
+  const m=start.getUTCMonth()+months;
+  const targetYear=y+Math.floor(m/12);
+  const targetMonth=((m%12)+12)%12;
+  const day=start.getUTCDate();
+  const lastDay=new Date(Date.UTC(targetYear,targetMonth+1,0)).getUTCDate();
+  return new Date(Date.UTC(targetYear,targetMonth,Math.min(day,lastDay),
+    start.getUTCHours(),start.getUTCMinutes(),start.getUTCSeconds(),start.getUTCMilliseconds()));
+}
+function pfClampPercent(value) {
+  return Math.max(0,Math.min(100,Number.isFinite(value)?value:0));
+}
+
+function getNitroProgress(since) {
+  const start=pfDate(since);
+  if(!start)return null;
+  const now=new Date();
+  const totalDays=Math.max(0,Math.floor((now.getTime()-start.getTime())/86400000));
+  let currentIndex=-1;
+  for(let i=0;i<NITRO_LEVELS.length;i++){
+    if(totalDays>=NITRO_LEVELS[i].days)currentIndex=i;
+    else break;
+  }
+  const current=currentIndex>=0?NITRO_LEVELS[currentIndex]:null;
+  const next=NITRO_LEVELS[currentIndex+1]||null;
+  const previousDays=current?current.days:0;
+  const previousAt=new Date(start.getTime()+previousDays*86400000);
+  const nextAt=next?new Date(start.getTime()+next.days*86400000):null;
+  const progress=next&&nextAt.getTime()>previousAt.getTime()
+    ?pfClampPercent((now.getTime()-previousAt.getTime())/(nextAt.getTime()-previousAt.getTime())*100):100;
+  return {
+    total:totalDays,current,next,currentIndex,progress,
+    daysRemaining:next?Math.max(0,Math.ceil((nextAt.getTime()-now.getTime())/86400000)):0,
+    nextAt
+  };
+}
+
+function getBoostProgress(since) {
+  const start=pfDate(since);
+  if(!start)return null;
+  const now=new Date();
+  let completedMonths=0;
+  for(let month=1;month<=24;month++){
+    if(pfAddCalendarMonths(start,month).getTime()<=now.getTime())completedMonths=month;
+    else break;
+  }
+  let currentIndex=-1;
+  for(let i=0;i<BOOST_LEVELS.length;i++){
+    if(completedMonths>=BOOST_LEVELS[i].m)currentIndex=i;
+    else break;
+  }
+  const current=currentIndex>=0?BOOST_LEVELS[currentIndex]:null;
+  const next=BOOST_LEVELS[currentIndex+1]||null;
+  const previousAt=current?pfAddCalendarMonths(start,current.m):start;
+  const nextAt=next?pfAddCalendarMonths(start,next.m):null;
+  const progress=next&&nextAt.getTime()>previousAt.getTime()
+    ?pfClampPercent((now.getTime()-previousAt.getTime())/(nextAt.getTime()-previousAt.getTime())*100):100;
+  return {
+    completedMonths,current,next,currentIndex,progress,
+    daysRemaining:next?Math.max(0,Math.ceil((nextAt.getTime()-now.getTime())/86400000)):0,
+    nextAt
+  };
+}
+
+function milestoneLevelsMarkup(levels,currentIndex,unlockedPredicate,kind) {
+  return '<div class="milestone-levels-panel">'+
+    '<div class="milestone-levels-title">Todos los niveles</div>'+
+    '<div class="milestone-levels '+(kind==="nitro"?"milestone-levels-nitro":"milestone-levels-boost")+'">'+
+    levels.map((level,index)=>{
+      const unlocked=!!unlockedPredicate(level,index);
+      const current=index===currentIndex;
+      const label=kind==="nitro"
+        ?level.name+" — "+level.days+" días"+(unlocked?" ✓":"")
+        :level.name+" — "+(level.m===1?"1 mes":level.m+" meses")+(unlocked?" ✓":"");
+      return '<div class="milestone-level-item'+(unlocked?" is-unlocked":" is-locked")+(current?" is-current":"")+'" title="'+pfEscape(label)+'" aria-label="'+pfEscape(label)+'">'+
+        '<img src="'+pfEscape(level.image)+'" alt="'+pfEscape(level.name)+'" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">'+
+        '<span class="milestone-level-indicator"></span></div>';
+    }).join('')+
+    '</div></div>';
+}
+
+function progressCardMarkup(config) {
+  const {kind,current,next,progress,meta,remaining,nextDate,levels,currentIndex,unlockedPredicate}=config;
+  const currentMarkup=current
+    ?'<div class="milestone-endpoint milestone-endpoint-current"><img class="milestone-current" src="'+pfEscape(current.image)+'" alt="'+pfEscape(current.name)+'"><span class="milestone-endpoint-name">'+pfEscape(current.name)+'</span><span class="milestone-endpoint-caption">Atual</span></div>'
+    :'<div class="milestone-endpoint milestone-endpoint-current"><div class="milestone-current milestone-placeholder"></div><span class="milestone-endpoint-name">Em progresso</span><span class="milestone-endpoint-caption">Atual</span></div>';
+  const nextMarkup=next
+    ?'<div class="milestone-endpoint milestone-endpoint-next"><img class="milestone-next" src="'+pfEscape(next.image)+'" alt="'+pfEscape(next.name)+'"><span class="milestone-endpoint-name">'+pfEscape(next.name)+'</span><span class="milestone-endpoint-caption">Próximo</span></div>'
+    :'<div class="milestone-endpoint milestone-endpoint-next"><div class="milestone-next milestone-next-max">MAX</div><span class="milestone-endpoint-name">Completo</span><span class="milestone-endpoint-caption">Máximo</span></div>';
+  const remainingMarkup=next?pfEscape(remaining):"Nivel máximo alcanzado";
+  const nextDateMarkup=next&&nextDate
+    ?'<div class="milestone-next-date">Próximo nível em '+pfEscape(pfFormatDateTime(nextDate))+' ('+pfEscape(config.nextMilestoneLabel)+')</div>'
+    :'';
+  const levelsMarkup=milestoneLevelsMarkup(levels,currentIndex,unlockedPredicate,kind);
+  return '<section class="card milestone-card milestone-card-'+kind+'">'+
+    '<div class="milestone-heading"><div class="milestone-heading-copy"><h3>Progreso '+(kind==="nitro"?"Nitro":"Server Boost")+'</h3><p>'+pfEscape(meta)+'</p></div><span class="milestone-heading-total">'+pfEscape(config.totalLabel)+'</span></div>'+
+    '<div class="milestone-track-row">'+currentMarkup+
+      '<div class="milestone-track-wrap"><div class="milestone-track"><div class="milestone-track-fill" style="width:'+pfClampPercent(progress).toFixed(2)+'%"></div></div><div class="milestone-remaining">'+remainingMarkup+'</div></div>'+
+      nextMarkup+
+    '</div>'+nextDateMarkup+levelsMarkup+'</section>';
+}
+
+function renderNitro(since) {
+  const data=getNitroProgress(since);
+  if(!data)return '<div class="card profile-empty-state">No se pudo calcular el progreso de Nitro.</div>';
+  const totalLabel=data.total+" días de Nitro";
+  return progressCardMarkup({
+    kind:"nitro",current:data.current,next:data.next,progress:data.progress,
+    meta:"Desde "+pfFormatDate(since),totalLabel,
+    remaining:data.daysRemaining+" días restantes",nextDate:data.nextAt,
+    nextMilestoneLabel:data.next?data.next.days+" días de Nitro":"",
+    levels:NITRO_LEVELS,currentIndex:data.currentIndex,
+    unlockedPredicate:level=>data.total>=level.days
+  });
+}
+
+function renderBoost(since) {
+  const data=getBoostProgress(since);
+  if(!data)return '<div class="card profile-empty-state">No se pudo calcular el progreso de Boost.</div>';
+  const totalLabel=data.completedMonths+" meses de Boost";
+  return progressCardMarkup({
+    kind:"boost",current:data.current,next:data.next,progress:data.progress,
+    meta:"Desde "+pfFormatDate(since),totalLabel,
+    remaining:data.daysRemaining+" días restantes",nextDate:data.nextAt,
+    nextMilestoneLabel:data.next?(data.next.m===1?"1 mes de Boost":data.next.m+" meses de Boost"):"",
+    levels:BOOST_LEVELS,currentIndex:data.currentIndex,
+    unlockedPredicate:level=>data.completedMonths>=level.m
+  });
+}
+
+function renderProfileBadges(badges) {
+  if(!Array.isArray(badges)||!badges.length)return "";
+  return '<div class="pf-header-badges" aria-label="Insignias del perfil">'+badges.map(b=>{
+    const url=pfSafeImage(b&&b.url);
+    if(!url)return "";
+    const name=pfEscape(b.name||b.tooltip||"Insignia");
+    const tip=pfEscape(b.tooltip||b.name||"Insignia");
+    return '<img class="pf-header-badge" src="'+pfEscape(url)+'" alt="'+name+'" title="'+tip+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';
+  }).join("")+'</div>';
 }
 
 async function loadRichProfile() {
-  const card = document.getElementById('pfCard');
-  const extra = document.getElementById('pfExtra');
-  const uid = ((document.getElementById('pfUid') || {}).value || '').trim();
-  if (!uid || !card) return;
-  card.innerHTML = '<div style="color:#666;font-size:12.5px;padding:16px">Cargando…</div>';
-  if (extra) extra.innerHTML = '';
-  let p = {};
-  try { p = await pyApi('rich_profile', uid) || {}; } catch (e) { p = { ok: false, message: String(e) }; }
-  if (!p.ok) { card.innerHTML = '<div style="color:#666;font-size:12.5px;padding:16px">' + (p.message || 'No encontrado') + '</div>'; return; }
-  const banner = p.banner
-    ? '<div style="height:88px;background:url(' + p.banner + ') center/cover no-repeat"></div>'
-    : '<div style="height:56px;background:' + (p.accent || '#0c0c0c') + '"></div>';
-  const av = p.avatar
-    ? '<img src="' + p.avatar + '" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #000;margin-top:-36px">'
-    : '';
-  const created = p.created ? new Date(Number(p.created) * 1000).toLocaleDateString() : '—';
-  card.innerHTML = banner +
-    '<div style="padding:0 16px 16px">' + av +
-    '<div style="margin-top:8px"><div style="font-weight:700;font-size:15px">' + (p.name || '') + '</div>' +
-    '<div style="color:#999;font-size:12px">@' + (p.username || '') + '</div></div>' +
-    '<div style="margin-top:12px;font-size:12.5px;color:#ccc;line-height:1.7">' +
-    'ID ' + (p.id || '') + '<br>Nitro ' + (p.nitro || 'None') + '<br>Badges ' + (p.badges || '—') +
-    '<br>Creada ' + created + '</div></div>';
-  let html = '';
-  if (p.premium_since) html += renderNitro(p.premium_since, p.nitro_type);
-  else html += '<div class="card" style="color:#666;font-size:12.5px">Sin Nitro</div>';
-  if (p.boost_since) html += renderBoost(p.boost_since);
-  else html += '<div class="card" style="color:#666;font-size:12.5px">Sin Boost</div>';
-  if (extra) extra.innerHTML = html;
+  const card=document.getElementById("pfCard");
+  const extra=document.getElementById("pfExtra");
+  const input=document.getElementById("pfUid");
+  const uid=String(input&&input.value||"").trim();
+  if(!uid||!card)return;
+  if(!/^\d{15,22}$/.test(uid)){
+    card.innerHTML='<div class="profile-load-state">Introduce un ID de Discord válido.</div>';
+    if(extra)extra.innerHTML="";
+    return;
+  }
+  card.innerHTML='<div class="profile-load-state">Cargando perfil…</div>';
+  if(extra)extra.innerHTML="";
+  let p={};
+  try{p=await pyApi("rich_profile",uid)||{};}
+  catch(e){p={ok:false,message:String(e)};}
+  if(!p.ok){
+    card.innerHTML='<div class="profile-load-state">'+pfEscape(p.message||"No se pudo cargar el perfil.")+'</div>';
+    return;
+  }
+
+  const avatar=pfSafeImage(p.avatar);
+  const banner=pfSafeImage(p.banner);
+  const accent=/^#[0-9a-f]{6}$/i.test(String(p.accent||""))?p.accent:"#090909";
+  const badgeMarkup=renderProfileBadges(p.badge_icons);
+  const created=p.created?pfFormatDate(new Date(Number(p.created)*1000)):"—";
+  const avatarMarkup=avatar
+    ?'<img class="pf-avatar" src="'+pfEscape(avatar)+'" alt="" loading="lazy" decoding="async">'
+    :'<div class="pf-avatar pf-avatar-fallback">'+pfEscape(String(p.name||"?").charAt(0).toUpperCase())+'</div>';
+  const bannerStyle=banner
+    ?'background-image:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.28)),url(&quot;'+pfEscape(banner)+'&quot;);'
+    :'background:'+accent+';';
+  card.innerHTML=
+    '<div class="pf-banner" style="'+bannerStyle+'">'+badgeMarkup+'</div>'+
+    '<div class="pf-card-content"><div class="pf-identity">'+avatarMarkup+
+      '<div class="pf-identity-copy"><div class="pf-display-name">'+pfEscape(p.name||p.username||"Usuario")+'</div>'+
+      '<div class="pf-username">@'+pfEscape(p.username||"unknown")+'</div></div></div>'+
+      '<div class="pf-detail-grid"><div><span>ID</span><strong>'+pfEscape(p.id||uid)+'</strong></div>'+
+      '<div><span>Nitro</span><strong>'+pfEscape(p.nitro||"None")+'</strong></div>'+
+      '<div><span>Creada</span><strong>'+pfEscape(created)+'</strong></div></div></div>';
+
+  let html="";
+  html+=p.premium_since?renderNitro(p.premium_since):'<section class="card profile-empty-state"><span class="profile-empty-title">Nitro</span><span>Esta cuenta no tiene una fecha de inicio de Nitro disponible.</span></section>';
+  html+=p.boost_since?renderBoost(p.boost_since):'<section class="card profile-empty-state"><span class="profile-empty-title">Server Boost</span><span>Esta cuenta no tiene una fecha de inicio de Boost disponible.</span></section>';
+  if(extra)extra.innerHTML=html;
 }
-window.loadRichProfile = loadRichProfile;
+window.loadRichProfile=loadRichProfile;
