@@ -174,8 +174,11 @@ function renderBoost(since) {
   });
 }
 
-function renderProfileBadges(badges) {
-  if(!Array.isArray(badges)||!badges.length)return "";
+function renderProfileBadges(profile) {
+  const badges = typeof window.getAccountBadgeItems === "function"
+    ? window.getAccountBadgeItems(profile)
+    : (Array.isArray(profile && profile.badge_icons) ? profile.badge_icons : []);
+  if(!badges.length)return "";
   return '<div class="pf-header-badges" aria-label="Insignias del perfil">'+badges.map(b=>{
     const url=pfSafeImage(b&&b.url);
     if(!url)return "";
@@ -231,7 +234,7 @@ async function loadRichProfile() {
   const avatar=pfSafeImage(p.avatar);
   const banner=pfSafeImage(p.banner);
   const accent=/^#[0-9a-f]{6}$/i.test(String(p.accent||""))?p.accent:"#090909";
-  const badgeMarkup=renderProfileBadges(p.badge_icons);
+  const badgeMarkup=renderProfileBadges(p);
   const created=p.created?pfFormatDate(new Date(Number(p.created)*1000)):"—";
   const avatarMarkup=avatar
     ?'<img class="pf-avatar" src="'+pfEscape(avatar)+'" alt="" loading="lazy" decoding="async">'
