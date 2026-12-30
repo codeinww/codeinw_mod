@@ -1383,3 +1383,23 @@ html[data-layout="upbar"] .dock-sub { display: none !important; }
 .clean-dm-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .clean-dm-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
 .clean-dm-option small { color:#888; font-size:11px; }
+
+/* Navigation labels: sentence case, with an optional icon-only rail. */
+html[data-layout="upbar"] .upbar-item,
+html[data-layout="upbar"] .upbar-item span,
+html[data-layout="upbar"] #railNav .nav-label {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+html[data-sidebar-mode="full"] .left-rail {
+  width: max(196px, var(--sidebar-w, 196px)) !important;
+  min-width: max(196px, var(--sidebar-w, 196px)) !important;
+  align-items: stretch;
+}
+html[data-sidebar-mode="full"] #railNav .nav-label { display: inline !important; }
+html[data-sidebar-mode="icons"] .left-rail {
+  width: 64px !important; min-width: 64px !important; align-items: center;
+}
+html[data-sidebar-mode="icons"] #railNav .nav-label { display: none !important; }
+html[data-sidebar-mode="icons"] #railNav .nav-left { justify-content: center; }
+html[data-sidebar-mode="icons"] #railNav .nav-item { justify-content: center; }
