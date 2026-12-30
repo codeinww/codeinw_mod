@@ -67,6 +67,7 @@
       <button type="button" class="upbar-item" data-section="voice" onclick="window.selectSection('voice')"><svg class="upbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span>Voice</span></button>
       <button type="button" class="upbar-item" data-section="tools" onclick="window.selectSection('tools')"><svg class="upbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.9-2.9 2.1-2.1z"/></svg><span>Tools</span></button>
       <button type="button" class="upbar-item" data-section="social" onclick="window.selectSection('social')"><svg class="upbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Social</span></button>
+      <button type="button" id="activityLogToggle" class="activity-log-toggle" aria-label="Activity log" title="Activity log" aria-expanded="false" aria-controls="activityLogDock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
     </nav>
 
     <div class="workspace">
@@ -188,7 +189,7 @@
   </div><!-- /main-wrap -->
 
   <div id="logResizer" class="log-resizer" data-tip="Arrastra hacia arriba para agrandar"></div>
-  <div class="log-dock">
+  <div class="log-dock" id="activityLogDock" aria-label="Activity log">
     <div class="log-header">
       <span>Activity Log</span>
       <div class="log-header-right">
@@ -321,6 +322,30 @@
   };
 </script>
 <script src="js/nav.js"></script>
+<script>
+(function () {
+  const toggle = document.getElementById('activityLogToggle');
+  const dock = document.getElementById('activityLogDock');
+  if (!toggle || !dock) return;
+  function setOpen(open) {
+    document.documentElement.classList.toggle('activity-log-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    dock.setAttribute('aria-hidden', String(!open));
+  }
+  setOpen(false);
+  toggle.addEventListener('click', function () {
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false); toggle.focus();
+    }
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (toggle.getAttribute('aria-expanded') === 'true' && !dock.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+  });
+})();
+</script>
 </body>
 
 </html>
