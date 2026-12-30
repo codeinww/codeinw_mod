@@ -163,19 +163,63 @@ def rich_profile(self, uid):
         (4194304, "Active Dev", "activedeveloper.svg", "Active Developer"),
     )
     badge_icons = []
-    if premium_type > 0:
+    # Priorizar las insignias oficiales del endpoint /profile: incluyen
+    # identificador, texto descriptivo e icono de Discord.
+    icon_overrides = {
+        "staff": "discordstaff.svg",
+        "partner": "discordpartner.svg",
+        "hypesquad": "hypesquadevents.svg",
+        "bug_hunter_level_1": "discordbughunter1.svg",
+        "bug_hunter_level_2": "discordbughunter2.svg",
+        "hypesquad_house_1": "hypesquadbravery.svg",
+        "hypesquad_house_2": "hypesquadbrilliance.svg",
+        "hypesquad_house_3": "hypesquadbalance.svg",
+        "early_supporter": "discordearlysupporter.svg",
+        "verified_developer": "discordbotdev.svg",
+        "certified_moderator": "discordmod.svg",
+        "active_developer": "activedeveloper.svg",
+    }
+    seen_badges = set()
+    for profile_badge in data.get("badges") or []:
+        if not isinstance(profile_badge, dict):
+            continue
+        badge_id = str(profile_badge.get("id") or "").strip()
+        icon_hash = str(profile_badge.get("icon") or "").strip()
+        local_icon = icon_overrides.get(badge_id)
+        badge_url = (
+            f"https://ik.imagekit.io/xys3wb0qo/{local_icon}"
+            if local_icon else
+            f"https://cdn.discordapp.com/badge-icons/{icon_hash}.png" if icon_hash else ""
+        )
+        if not badge_url:
+            continue
         badge_icons.append({
+            "name": badge_id or "Discord badge",
+            "url": badge_url,
+            "tooltip": str(profile_badge.get("description") or badge_id or "Insignia de Discord"),
+        })
+        if badge_id:
+            seen_badges.add(badge_id.lower())
+
+    if premium_type > 0 and "nitro" not in seen_badges:
+        badge_icons.insert(0, {
             "name": "Nitro",
             "url": "https://ik.imagekit.io/xys3wb0qo/discordnitro.svg",
             "tooltip": "Discord Nitro",
         })
+        seen_badges.add("nitro")
+
+    # Completar con public_flags cuando el endpoint /profile no incluyó
+    # alguna insignia pública. Evita duplicados por id.
     for bit, name, icon, tooltip in badge_defs:
-        if flags & bit:
+        normalized_name = name.lower().replace(" ", "_")
+        if flags & bit and normalized_name not in seen_badges:
             badge_icons.append({
                 "name": name,
                 "url": f"https://ik.imagekit.io/xys3wb0qo/{icon}",
                 "tooltip": tooltip,
             })
+            seen_badges.add(normalized_name)
 
     nitro = {0: "None", 1: "Classic", 2: "Nitro", 3: "Basic"}.get(premium_type, "None")
     av = ""
