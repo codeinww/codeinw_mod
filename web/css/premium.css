@@ -1894,3 +1894,23 @@ html[data-layout="upbar"] .account-dock .dock-name-row {
 .saved-account-status-dot.unknown {
   display: none !important;
 }
+
+
+/* Expanded account and Spotify popovers are intentionally opaque for legibility.
+   Passive dock surfaces retain the user's normal transparency setting. */
+html[data-layout="upbar"] .account-popover.show,
+html[data-layout="upbar"] #spotifyPopover.show {
+  background: #050505 !important;
+  background-color: #050505 !important;
+  background-image: linear-gradient(145deg, #090909 0%, #030303 100%) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: rgba(255,255,255,.14) !important;
+  box-shadow: 0 22px 64px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+html[data-layout="upbar"] .account-dock .dock-sub { display: none !important; }
+html[data-layout="upbar"] .dock-status-dot.unknown,
+html[data-layout="upbar"] .dock-status-dot.offline,
+html[data-layout="upbar"] .saved-account-status-dot.unknown,
+html[data-layout="upbar"] .saved-account-status-dot.offline { display: none !important; }
