@@ -1403,3 +1403,49 @@ html[data-sidebar-mode="icons"] .left-rail {
 html[data-sidebar-mode="icons"] #railNav .nav-label { display: none !important; }
 html[data-sidebar-mode="icons"] #railNav .nav-left { justify-content: center; }
 html[data-sidebar-mode="icons"] #railNav .nav-item { justify-content: center; }
+
+/* Balanced navigation and collapsible activity console */
+html[data-layout="upbar"] .upbar {
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  position: relative;
+  padding-right: 56px !important;
+  box-sizing: border-box;
+}
+html[data-layout="upbar"] .upbar .upbar-item {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 100% !important;
+  border-right: 0 !important;
+  letter-spacing: normal !important;
+}
+html[data-layout="upbar"] .upbar .upbar-item::after {
+  left: 28% !important; right: 28% !important;
+}
+.activity-log-toggle {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 34px; display: grid; place-items: center;
+  border: 1px solid #252525; border-radius: 10px; background: #080808;
+  color: #aaa; cursor: pointer; z-index: 85;
+}
+.activity-log-toggle svg { width: 18px; height: 18px; }
+.activity-log-toggle:hover, .activity-log-toggle[aria-expanded="true"] {
+  color: #fff; background: #171717; border-color: #555;
+}
+.activity-log-toggle:focus-visible { outline: 2px solid #aaa; outline-offset: 2px; }
+html:not(.activity-log-open) .log-dock,
+html .log-resizer { display: none !important; }
+html.activity-log-open .log-dock {
+  display: flex !important; position: fixed !important;
+  top: 96px !important; right: 12px !important; bottom: auto !important; left: auto !important;
+  width: min(480px, calc(100vw - 24px)) !important;
+  height: min(320px, calc(100vh - 120px)) !important;
+  z-index: 95 !important; border: 1px solid #333 !important;
+  border-radius: 14px !important; background: #050505 !important;
+  box-shadow: 0 18px 50px #000a; overflow: hidden;
+}
+html.activity-log-open .log-header { flex-shrink: 0; }
+html.activity-log-open .log-body { min-height: 0; }
