@@ -221,9 +221,30 @@
         if (data.banner_url) bn.style.backgroundImage = `url("${data.banner_url}")`;
         else if (data.avatar_url) bn.style.backgroundImage = `url("${data.avatar_url}")`;
       }
-      // The bottom-left account dock is intentionally a single identity line.
-      setTxt('dockName', (data.username || 'Sin cuenta').replace(/#0$/, ''));
-      setTxt('dockSub', '@' + (data.username || '').replace(/#0$/, ''));
+      // Bottom-left account dock: username + live public profile badges, with status below.
+      const dockUsername = (data.username || 'Sin cuenta').replace(/#0$/, '');
+      setTxt('dockName', dockUsername);
+      setTxt('dockSub', 'ONLINE · @' + dockUsername);
+      const dockBadges = document.getElementById('dockBadges');
+      if (dockBadges) {
+        dockBadges.innerHTML = '';
+        if (data.id) pyApi('inspeccionar_usuario', String(data.id)).then(info => {
+          if (!dockBadges.isConnected) return;
+          const raw = Array.isArray(info && info.badges) ? info.badges : [];
+          const flags = raw.map(x => String(x).toLowerCase().replace(/[_-]+/g, ' '));
+          const has = (...terms) => flags.some(x => terms.some(t => x.includes(t)));
+          const defs = [
+            ['Nitro','discordnitro.svg',Number(data.premium_type || 0) > 0],['Staff','discordstaff.svg',has('staff')],
+            ['Partner','discordpartner.svg',has('partner')],['HypeSquad','hypesquadevents.svg',has('hypesquad events','hypesquad')],
+            ['Bravery','hypesquadbravery.svg',has('bravery')],['Brilliance','hypesquadbrilliance.svg',has('brilliance')],
+            ['Balance','hypesquadbalance.svg',has('balance')],['Bug Hunter 1','discordbughunter1.svg',has('bug hunter level 1','bug hunter 1')],
+            ['Bug Hunter 2','discordbughunter2.svg',has('bug hunter level 2','bug hunter 2')],['Early Supporter','discordearlysupporter.svg',has('early supporter')],
+            ['Bot Dev','discordbotdev.svg',has('verified bot developer','bot developer')],['Moderator','discordmod.svg',has('moderator','moderation')],
+            ['Active Dev','activedeveloper.svg',has('active developer')]
+          ];
+          dockBadges.innerHTML = defs.filter(x => x[2]).map(x => '<img class="dock-mini-badge" src="https://ik.imagekit.io/xys3wb0qo/'+x[1]+'" alt="" title="'+x[0]+'" data-tip="'+x[0]+'">').join('');
+        }).catch(() => {});
+      }
       const dav = document.getElementById('dockAvatar');
       if (dav && data.avatar_url) { dav.src = data.avatar_url; dav.style.display = 'block'; dav.style.opacity = '1'; }
       const dockDot = document.getElementById('dockDot');
