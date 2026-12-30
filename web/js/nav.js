@@ -10,16 +10,25 @@
   window.SECTION_MAP = SECTION_MAP;
   let current = 'home';
 
-  function doSwitchTab(name) {
-    try {
-      if (typeof loadTab === 'function') loadTab(name);
-    } catch (_) {}
+  let tabSwitchSequence = 0;
+  async function doSwitchTab(name) {
+    const sequence = ++tabSwitchSequence;
+    const host = document.getElementById('tab-' + name);
     document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
-    const tab = document.getElementById('tab-' + name);
-    if (tab) tab.classList.add('active');
     const nav = document.querySelector('.nav-item[data-tab="' + name + '"]');
     if (nav) nav.classList.add('active');
+    if (host) host.classList.add('active');
+    try {
+      if (typeof loadTab === 'function') await loadTab(name);
+    } catch (error) {
+      console.warn('[navigation] tab load failed:', name, error);
+    }
+    // A slower previous request must never steal focus from the tab chosen later.
+    if (sequence !== tabSwitchSequence) return false;
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+    document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.getAttribute('data-tab') === name));
+    return true;
   }
   window.switchTab = doSwitchTab;
 
