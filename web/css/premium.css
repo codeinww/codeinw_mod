@@ -1809,3 +1809,88 @@ html[data-layout="upbar"] .account-dock .dock-sub {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* Expanded account / Spotify popovers: fully opaque for readable foreground content.
+   Passive dock pills retain their existing translucency. */
+#accountPopover.show,
+#spotifyPopover.show {
+  background: #000 !important;
+  background-color: #000 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: rgba(255,255,255,.14) !important;
+  box-shadow: 0 24px 62px rgba(0,0,0,.96), 0 0 0 1px rgba(255,255,255,.025) !important;
+}
+#accountPopover.show .saved-account-card {
+  background: #080808 !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,.10) !important;
+}
+#accountPopover.show .saved-account-card:hover,
+#accountPopover.show .saved-account-card.selected {
+  background: #111 !important;
+  border-color: rgba(255,255,255,.2) !important;
+}
+
+/* Account dock content is intentionally just avatar, username and Discord badges. */
+.account-dock #dockSub,
+.account-dock .dock-sub {
+  display: none !important;
+}
+html[data-layout="upbar"] .account-dock {
+  min-height: 46px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 6px 9px !important;
+}
+html[data-layout="upbar"] .account-dock .dock-info {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  min-width: 0 !important;
+  gap: 0 !important;
+}
+html[data-layout="upbar"] .account-dock .dock-name-row {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Presence markers reflect the account's actual Discord status, never a guessed green state. */
+.dock-status-dot,
+.saved-account-status-dot {
+  display: none !important;
+}
+.dock-status-dot.online,
+.saved-account-status-dot.online {
+  display: block !important;
+  background: #35c878 !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 9px rgba(53,200,120,.26) !important;
+}
+.dock-status-dot.idle,
+.saved-account-status-dot.idle {
+  display: block !important;
+  background: #f2b84b !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 8px rgba(242,184,75,.22) !important;
+}
+.dock-status-dot.dnd,
+.saved-account-status-dot.dnd {
+  display: block !important;
+  background: #ed5965 !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 8px rgba(237,89,101,.2) !important;
+}
+.dock-status-dot.invisible,
+.saved-account-status-dot.invisible {
+  display: block !important;
+  background: #85858d !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08) !important;
+}
+.dock-status-dot.offline,
+.saved-account-status-dot.offline,
+.dock-status-dot.unknown,
+.saved-account-status-dot.unknown {
+  display: none !important;
+}
