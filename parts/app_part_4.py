@@ -55,6 +55,7 @@
                     'avatar_url': au,
                     'banner_url': bu,
                     'status': 'ONLINE',
+                    'discord_status': str(getattr(local_bot, 'status', 'unknown')).lower(),
                     'guilds': gd,
                     'selected_guild': str(SERVER_ID_GLOBAL),
                 })
@@ -166,6 +167,14 @@
             @local_bot.event
             async def on_presence_update(before, after):
                 if SESSION_GEN != current_gen: return
+                # discord.py-self exposes the aggregate account presence as Client.status.
+                # Use that value for our own account instead of assuming ONLINE.
+                try:
+                    if local_bot.user and after.id == local_bot.user.id:
+                        own_status = str(getattr(local_bot, 'status', None) or after.status).lower()
+                        ui_push_event('updateAccountPresence', {'status': own_status})
+                except Exception:
+                    pass
                 if after.id in STALKER_TARGETS and str(before.status) != str(after.status):
                     STALKER_CACHE[after.id] = {'status': str(after.status), 'name': str(after)}
                     msg = f'{after} cambió estado: {before.status} -> {after.status}'
