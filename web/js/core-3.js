@@ -231,6 +231,13 @@
       if (typeof window.updateAccountPresence === 'function') {
         window.updateAccountPresence(data.discord_status || data.presence_status || 'unknown');
       }
+      const dockDot = document.getElementById('dockDot');
+      if (dockDot) {
+        const st = (data.discord_status || data.presence_status || 'online').toLowerCase();
+        const cls = st === 'idle' ? 'idle' : st === 'dnd' ? 'dnd' : (st === 'offline' || st === 'invisible') ? 'offline' : 'online';
+        dockDot.className = 'dock-status-dot ' + cls;
+        dockDot.title = st.charAt(0).toUpperCase() + st.slice(1);
+      }
       const profileSequence = (window.__richProfileSequence || 0) + 1;
       window.__richProfileSequence = profileSequence;
       window.__currentRichProfile = null;
