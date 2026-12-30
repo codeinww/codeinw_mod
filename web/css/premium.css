@@ -1507,3 +1507,31 @@ html[data-layout="upbar"] .spotify-dock-copy .spotify-text {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 html[data-layout="upbar"] .spotify-dock-artist { font-size: 12px !important; }
+
+
+/* OLED account badges and milestone progress cards */
+html[data-layout="upbar"] .dock-info { flex-direction:column !important; align-items:flex-start !important; justify-content:center !important; gap:3px !important; }
+.dock-name-row,.token-account-name-row { display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; }
+.dock-name-row { width:100%; }
+html[data-layout="upbar"] .dock-name { flex:0 1 auto; min-width:0; }
+.dock-badges,.token-account-badges { display:inline-flex; align-items:center; gap:3px; flex:0 0 auto; min-width:0; }
+.dock-mini-badge { width:14px; height:14px; object-fit:contain; flex:0 0 14px; opacity:.94; }
+html[data-layout="upbar"] .dock-sub { display:block !important; color:#777 !important; font-size:10px !important; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.token-account-meta { display:flex; flex-direction:column; justify-content:center; gap:4px; flex:1; min-width:0; }
+.token-account-name-row { width:100%; }
+.token-account-name-row .token-card-name { flex:0 1 auto !important; }
+.account-mini-badge { width:14px; height:14px; flex:0 0 14px; object-fit:contain; opacity:.95; }
+.token-account-status { color:#707070; font-size:10px; line-height:1.1; }
+.milestone-card { background:#000 !important; border:1px solid rgba(255,255,255,.075) !important; box-shadow:none !important; padding:16px !important; }
+.milestone-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:15px; }
+.milestone-heading h3 { margin:0; color:#f1f1f1; font-size:13px; font-weight:700; }
+.milestone-heading span { color:#777; font-size:10.5px; text-align:right; }
+.milestone-track-row { display:flex; align-items:center; gap:13px; min-width:0; }
+.milestone-current { width:48px; height:48px; flex:0 0 48px; object-fit:contain; }
+.milestone-empty { width:48px; height:48px; flex:0 0 48px; border:1px solid #222; border-radius:50%; background:#050505; }
+.milestone-track-wrap { flex:1; min-width:0; }
+.milestone-track { height:7px; width:100%; border-radius:99px; overflow:hidden; background:#171717; border:1px solid #262626; }
+.milestone-track-fill { height:100%; border-radius:99px; background:#ededed; box-shadow:0 0 9px rgba(255,255,255,.13); transition:width .45s ease; }
+.milestone-remaining { color:#858585; font-size:10.5px; margin-top:8px; text-align:center; }
+.milestone-next { width:36px; height:36px; flex:0 0 36px; object-fit:contain; opacity:.34; filter:grayscale(.35); }
+.milestone-next-empty { width:36px; flex:0 0 36px; color:#555; font-size:9px; text-align:center; }
