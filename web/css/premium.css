@@ -1479,3 +1479,31 @@ html[data-sidebar-mode="full"] .account-dock .dock-sub {
 html[data-sidebar-mode="icons"] .account-dock .dock-sub { display: none !important; }
 #heroMeta { line-height: 1.65; overflow-wrap: anywhere; }
 .account-email-reveal { cursor: default; }
+
+/* Wider, compact sidebar cards: increase usable width, not height. */
+html[data-sidebar-mode="full"] .left-rail {
+  width: 240px !important; min-width: 240px !important;
+  flex: 0 0 240px !important;
+}
+html[data-layout="upbar"] .account-dock,
+html[data-layout="upbar"] .spotify-dock-pill {
+  min-height: 52px !important; padding: 6px 8px !important;
+  gap: 8px !important; box-sizing: border-box;
+}
+html[data-layout="upbar"] .dock-av-wrap,
+html[data-layout="upbar"] #dockAvatar,
+html[data-layout="upbar"] .dock-av,
+html[data-layout="upbar"] .spotify-dock-art,
+html[data-layout="upbar"] .spotify-dock-art img {
+  width: 36px !important; height: 36px !important;
+  min-width: 36px !important; min-height: 36px !important;
+  max-width: 36px !important; max-height: 36px !important;
+}
+html[data-layout="upbar"] .spotify-dock-art { flex: 0 0 36px !important; }
+html[data-layout="upbar"] .account-dock .dock-sub { display: none !important; }
+html[data-layout="upbar"] .dock-name,
+html[data-layout="upbar"] .spotify-dock-copy .spotify-text {
+  font-size: 14px !important; line-height: 1.25 !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html[data-layout="upbar"] .spotify-dock-artist { font-size: 12px !important; }
