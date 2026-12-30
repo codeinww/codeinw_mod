@@ -289,7 +289,21 @@
       dockDot.setAttribute("aria-label", label);
     }
 
-    document.querySelectorAll(".saved-account-card.current-account .saved-account-status-dot").forEach(dot => {
+    document.querySelectorAll(".saved-account-card.current-account").forEach(card => {
+      const avatar = card.querySelector(".saved-account-avatar");
+      if (!avatar) return;
+      let dot = avatar.querySelector(".saved-account-status-dot");
+      const visible = ["online", "idle", "dnd", "invisible"].includes(state);
+      if (!visible) {
+        if (dot) dot.remove();
+        return;
+      }
+      if (!dot) {
+        dot = document.createElement("span");
+        dot.className = "saved-account-status-dot";
+        dot.setAttribute("role", "img");
+        avatar.appendChild(dot);
+      }
       dot.className = "saved-account-status-dot " + state;
       dot.title = label;
       dot.setAttribute("aria-label", label);
