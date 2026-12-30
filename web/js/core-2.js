@@ -283,6 +283,7 @@
       let current = null;
       levels.forEach(level => { if (days >= level[0]) current = level; });
       if (current) out.push({
+        kind: "nitro",
         name: "Nitro " + current[1],
         url: "https://ik.imagekit.io/xys3wb0qo/badges/" + current[2] + ".png",
         tooltip: "Nivel Nitro: " + current[1] + " · " + days + " días"
@@ -300,6 +301,7 @@
         if (accountMonthDate(boost, level[0]).getTime() <= Date.now()) current = level;
       });
       if (current) out.push({
+        kind: "boost",
         name: "Server Boost " + current[0] + (current[0] === 1 ? " mes" : " meses"),
         url: "https://ik.imagekit.io/xys3wb0qo/boosts/discordboost" + current[1] + ".svg",
         tooltip: "Nivel Server Boost: " + current[0] + (current[0] === 1 ? " mes" : " meses")
@@ -308,19 +310,59 @@
     return out;
   }
 
-  function accountBadgeHtml(profile) {
-    if (!profile || !profile.ok) return "";
-    const icons = (Array.isArray(profile.badge_icons) ? profile.badge_icons : [])
-      .concat(accountMilestoneBadges(profile));
-    return icons.map(badge => {
+  function isNitroBadge(badge) {
+    const name = String(badge && badge.name || "").toLowerCase().trim();
+    const url = String(badge && badge.url || "").toLowerCase();
+    const kind = String(badge && badge.kind || "").toLowerCase();
+    if (kind === "nitro") return true;
+    if (url.includes("discordnitro.svg")) return true;
+    if (["nitro", "premium", "premium_subscriber", "nitro_subscriber", "discord_nitro"].includes(name)) return true;
+    return /^nitro(?:\s|[_-])/.test(name);
+  }
+
+  function accountBadgeItems(profile) {
+    if (!profile || !profile.ok) return [];
+    const raw = Array.isArray(profile.badge_icons) ? profile.badge_icons : [];
+    const ordinary = raw.filter(badge => !isNitroBadge(badge));
+    const milestones = accountMilestoneBadges(profile);
+    const evolvedNitro = milestones.find(badge => badge.kind === "nitro") || null;
+    const boostMilestones = milestones.filter(badge => badge.kind === "boost");
+    let nitroBadge = evolvedNitro;
+    if (!nitroBadge && (Number(profile.nitro_type || 0) > 0 || profile.premium_since)) {
+      nitroBadge = {
+        kind: "nitro",
+        name: "Nitro",
+        url: "https://ik.imagekit.io/xys3wb0qo/discordnitro.svg",
+        tooltip: "Discord Nitro"
+      };
+    }
+
+    const unique = [];
+    const seen = new Set();
+    ordinary.forEach(badge => {
+      const key = String(badge && (badge.name || badge.url) || "").toLowerCase();
+      if (!key || seen.has(key) || isNitroBadge(badge)) return;
+      seen.add(key);
+      unique.push(badge);
+    });
+    if (nitroBadge) unique.push(nitroBadge);
+    boostMilestones.forEach(badge => unique.push(badge));
+    return unique;
+  }
+
+  function accountBadgeHtml(profile, className) {
+    const badgeClass = className === "dock-mini-badge" ? "dock-mini-badge" : "account-mini-badge";
+    return accountBadgeItems(profile).map(badge => {
       const url = String(badge && badge.url || "");
       if (!/^https:\/\//i.test(url)) return "";
       const name = escapeHtml(badge.name || badge.tooltip || "Insignia");
       const tip = escapeHtml(badge.tooltip || badge.name || "Insignia de Discord");
-      return '<img class="account-mini-badge" src="' + escapeHtml(url) + '" alt="' + name +
+      return '<img class="' + badgeClass + '" src="' + escapeHtml(url) + '" alt="' + name +
         '" title="' + tip + '" data-tip="' + tip + '" loading="lazy" decoding="async" onerror="this.hidden=true">';
     }).join("");
   }
+  window.getAccountBadgeItems = accountBadgeItems;
+  window.renderAccountBadgeHtml = accountBadgeHtml;
 
   function resolveAccountProfile(account) {
     const id = String(account && account.id || "");
