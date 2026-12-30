@@ -221,10 +221,21 @@
         if (data.banner_url) bn.style.backgroundImage = `url("${data.banner_url}")`;
         else if (data.avatar_url) bn.style.backgroundImage = `url("${data.avatar_url}")`;
       }
-      // Bottom-left account dock: username + live public profile badges, with status below.
+      // Bottom-left account dock: use real presence only when the backend provides it.
+      // Otherwise the dot means the app session is connected, never a guessed DND state.
       const dockUsername = (data.username || 'Sin cuenta').replace(/#0$/, '');
       setTxt('dockName', dockUsername);
-      setTxt('dockSub', 'ONLINE · @' + dockUsername);
+      const rawPresence = String(data.discord_status || data.presence_status || (data.presence && data.presence.status) || '').toLowerCase();
+      const presenceMap = {
+        online: ['online', 'En línea'],
+        idle: ['idle', 'Ausente'],
+        dnd: ['dnd', 'No molestar'],
+        do_not_disturb: ['dnd', 'No molestar'],
+        invisible: ['invisible', 'Invisible'],
+        offline: ['invisible', 'Invisible']
+      };
+      const presence = presenceMap[rawPresence] || ['online', 'Conectada'];
+      setTxt('dockSub', presence[1]);
       const profileUid = String(data.user_id || data.id || '');
       window.__currentUserId = profileUid;
       const profileSequence = (window.__richProfileSequence || 0) + 1;
@@ -262,7 +273,11 @@
       const dav = document.getElementById('dockAvatar');
       if (dav && data.avatar_url) { dav.src = data.avatar_url; dav.style.display = 'block'; dav.style.opacity = '1'; }
       const dockDot = document.getElementById('dockDot');
-      if (dockDot) dockDot.classList.add('online');
+      if (dockDot) {
+        dockDot.className = 'dock-status-dot ' + presence[0];
+        dockDot.title = presence[1];
+        dockDot.setAttribute('aria-label', presence[1]);
+      }
       if (typeof setNitroVisuals === 'function') setNitroVisuals(data);
       setTxt('statFriends', data.friends_count ?? 0);
       setTxt('statDms', data.dms_count ?? 0);
@@ -355,7 +370,14 @@
     resetSessionUiState();
     document.getElementById('accountPopover').classList.remove('show');
     const sp = document.getElementById('statusPill'); sp.textContent = 'OFFLINE'; sp.className = 'pill-mini';
-    document.getElementById('dockDot').classList.remove('online'); document.getElementById('dockSub').textContent = 'OFFLINE';
+    const dockDot = document.getElementById('dockDot');
+    if (dockDot) {
+      dockDot.className = 'dock-status-dot offline';
+      dockDot.title = 'Sin sesión';
+      dockDot.setAttribute('aria-label', 'Sin sesión');
+    }
+    document.getElementById('dockSub').textContent = 'OFFLINE';
+    window.__currentUserId = null;
     window.__richProfileSequence = (window.__richProfileSequence || 0) + 1;
     window.__currentRichProfile = null;
     window.__currentProfilePromise = null;
