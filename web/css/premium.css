@@ -1736,3 +1736,76 @@ html[data-layout="upbar"] .dock-sub { display:block !important; color:#777 !impo
   .saved-account-card .token-account-badges:not(:empty) { max-width:124px; }
   .saved-account-card .account-mini-badge { width:15px; height:15px; flex-basis:15px; }
 }
+
+
+/* Account switcher status — refined avatar marker inspired by BrunnoClear.
+   Hidden unless a real active session exists; no stray gray dot while logged out. */
+.dock-status-dot {
+  display: none !important;
+  right: -2px !important;
+  bottom: -2px !important;
+  width: 11px !important;
+  height: 11px !important;
+  border: 2px solid #050505 !important;
+  z-index: 3;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08);
+}
+.dock-status-dot.online,
+.dock-status-dot.idle,
+.dock-status-dot.dnd,
+.dock-status-dot.invisible {
+  display: block !important;
+}
+.dock-status-dot.online { background: #35c878 !important; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 9px rgba(53,200,120,.28) !important; }
+.dock-status-dot.idle { background: #f2b84b !important; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 8px rgba(242,184,75,.22) !important; }
+.dock-status-dot.dnd { background: #ed5965 !important; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 8px rgba(237,89,101,.2) !important; }
+.dock-status-dot.invisible { background: #85858d !important; box-shadow: 0 0 0 1px rgba(255,255,255,.08) !important; }
+.dock-status-dot.offline { display: none !important; }
+
+.saved-account-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+}
+.saved-account-avatar .token-av {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px;
+}
+.saved-account-status-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #050505;
+  border-radius: 50%;
+  background: #35c878;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 8px rgba(53,200,120,.25);
+  pointer-events: none;
+}
+.saved-account-card.current-account {
+  border-color: rgba(53,200,120,.2) !important;
+}
+.saved-account-card.current-account .token-card-name {
+  color: #f3f3f3 !important;
+}
+
+/* Keep the dock status on a quiet second line, like the reference account panel. */
+html[data-layout="upbar"] .account-dock .dock-sub {
+  display: block !important;
+  margin-top: 2px;
+  color: #777 !important;
+  font-size: 9px !important;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
