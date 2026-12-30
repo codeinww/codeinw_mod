@@ -77,7 +77,7 @@
       mode = localStorage.getItem('codeinw_layout') || 'upbar';
     } catch (_) {}
     document.documentElement.setAttribute('data-layout', mode);
-    ensureSocialTabs();
+    if (typeof ensureSocialTabs === 'function') ensureSocialTabs();
     bindUpbar();
     if (mode === 'upbar') window.selectSection('home', true);
     else window.applyLayoutMode('classic');
