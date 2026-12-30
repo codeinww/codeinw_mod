@@ -171,7 +171,7 @@
                 # Use that value for our own account instead of assuming ONLINE.
                 try:
                     if local_bot.user and after.id == local_bot.user.id:
-                        own_status = str(getattr(local_bot, 'status', None) or after.status).lower()
+                        own_status = str(getattr(after, 'status', None) or getattr(local_bot, 'status', 'unknown')).lower()
                         ui_push_event('updateAccountPresence', {'status': own_status})
                 except Exception:
                     pass
