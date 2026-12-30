@@ -47,6 +47,21 @@ jobs:
         run: |
           node --check web/tabs/perfil.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/tabs/dashboard.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $coreFiles = @(
+            "web/js/core-1.js",
+            "web/js/core-2.js",
+            "web/js/core-3.js",
+            "web/js/core-4.js",
+            "web/js/core-5.js",
+            "web/js/core-6.js"
+          )
+          $coreSource = ($coreFiles | ForEach-Object { Get-Content -Raw $_ }) -join [Environment]::NewLine
+          $coreCheckPath = Join-Path $env:RUNNER_TEMP "codeinw-core-check.js"
+          [System.IO.File]::WriteAllText($coreCheckPath, $coreSource, [System.Text.UTF8Encoding]::new($false))
+          node --check $coreCheckPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check web/js/nav.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check web/js/tools-nav.js
