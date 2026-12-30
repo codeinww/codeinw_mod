@@ -1449,3 +1449,25 @@ html.activity-log-open .log-dock {
 }
 html.activity-log-open .log-header { flex-shrink: 0; }
 html.activity-log-open .log-body { min-height: 0; }
+
+/* Account and Spotify dock readability */
+html[data-layout="upbar"] .account-dock { min-height: 62px !important; padding: 9px 10px !important; }
+html[data-layout="upbar"] .dock-av-wrap,
+html[data-layout="upbar"] #dockAvatar,
+html[data-layout="upbar"] .dock-av { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; max-width: 40px !important; max-height: 40px !important; }
+html[data-layout="upbar"] .dock-name { font-size: 14px !important; font-weight: 650 !important; }
+html[data-layout="upbar"] .dock-info { min-width: 0 !important; }
+html[data-layout="upbar"] .spotify-dock-pill { min-height: 62px !important; padding: 9px 10px !important; gap: 10px !important; }
+html[data-layout="upbar"] .spotify-dock-art,
+html[data-layout="upbar"] .spotify-dock-art img { width: 42px !important; height: 42px !important; flex-shrink: 0 !important; }
+html[data-layout="upbar"] .spotify-dock-copy .spotify-text { font-size: 13px !important; }
+html[data-layout="upbar"] .spotify-dock-kicker { font-size: 10px !important; }
+html[data-layout="upbar"] .spotify-dock-artist { font-size: 11px !important; }
+html[data-layout="upbar"] .spotify-dock-copy { min-width: 0 !important; }
+.nitro-summary { display: flex; align-items: center; gap: 12px; }
+.nitro-summary img { flex: 0 0 56px; }
+body:not(.streamer-mode) .account-email-reveal:hover,
+body:not(.streamer-mode) .account-email-reveal:focus-visible,
+body:not(.streamer-mode) #dashEmail:hover,
+body:not(.streamer-mode) #dashEmail:focus-visible { filter: none !important; }
+body:not(.streamer-mode) #dashEmail { cursor: default; }
