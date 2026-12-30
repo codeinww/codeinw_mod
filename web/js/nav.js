@@ -4,7 +4,7 @@
     home: { title: 'Home', tabs: ['dashboard', 'analytics', 'tasks'] },
     voice: { title: 'Voice', tabs: ['patcher', 'voice', 'coleira', 'presence'] },
     tools: { title: 'Tools', tabs: ['cagapalos', 'hardban', 'servers'] },
-    social: { title: 'Social', tabs: ['dms', 'closedms', 'amigos', 'stalker', 'inspector'] },
+    social: { title: 'Social', tabs: ['dms', 'perfil', 'closedms', 'amigos', 'stalker', 'inspector'] },
     system: { title: 'System', tabs: ['settings'] },
   };
   window.SECTION_MAP = SECTION_MAP;
