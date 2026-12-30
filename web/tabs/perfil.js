@@ -128,14 +128,14 @@ function milestoneLevelsMarkup(levels,currentIndex,unlockedPredicate,kind) {
 function progressCardMarkup(config) {
   const {kind,current,next,progress,meta,remaining,nextDate,levels,currentIndex,unlockedPredicate}=config;
   const currentMarkup=current
-    ?'<div class="milestone-endpoint milestone-endpoint-current"><img class="milestone-current" src="'+pfEscape(current.image)+'" alt="'+pfEscape(current.name)+'"><span class="milestone-endpoint-name">'+pfEscape(current.name)+'</span><span class="milestone-endpoint-caption">Atual</span></div>'
-    :'<div class="milestone-endpoint milestone-endpoint-current"><div class="milestone-current milestone-placeholder"></div><span class="milestone-endpoint-name">Em progresso</span><span class="milestone-endpoint-caption">Atual</span></div>';
+    ?'<div class="milestone-endpoint milestone-endpoint-current"><img class="milestone-current" src="'+pfEscape(current.image)+'" alt="'+pfEscape(current.name)+'"><span class="milestone-endpoint-name">'+pfEscape(current.name)+'</span><span class="milestone-endpoint-caption">Actual</span></div>'
+    :'<div class="milestone-endpoint milestone-endpoint-current"><div class="milestone-current milestone-placeholder"></div><span class="milestone-endpoint-name">Em progresso</span><span class="milestone-endpoint-caption">Actual</span></div>';
   const nextMarkup=next
     ?'<div class="milestone-endpoint milestone-endpoint-next"><img class="milestone-next" src="'+pfEscape(next.image)+'" alt="'+pfEscape(next.name)+'"><span class="milestone-endpoint-name">'+pfEscape(next.name)+'</span><span class="milestone-endpoint-caption">Próximo</span></div>'
     :'<div class="milestone-endpoint milestone-endpoint-next"><div class="milestone-next milestone-next-max">MAX</div><span class="milestone-endpoint-name">Completo</span><span class="milestone-endpoint-caption">Máximo</span></div>';
   const remainingMarkup=next?pfEscape(remaining):"Nivel máximo alcanzado";
   const nextDateMarkup=next&&nextDate
-    ?'<div class="milestone-next-date">Próximo nível em '+pfEscape(pfFormatDateTime(nextDate))+' ('+pfEscape(config.nextMilestoneLabel)+')</div>'
+    ?'<div class="milestone-next-date">Próximo nivel el '+pfEscape(pfFormatDateTime(nextDate))+' ('+pfEscape(config.nextMilestoneLabel)+')</div>'
     :'';
   const levelsMarkup=milestoneLevelsMarkup(levels,currentIndex,unlockedPredicate,kind);
   return '<section class="card milestone-card milestone-card-'+kind+'">'+
