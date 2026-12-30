@@ -213,7 +213,7 @@
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const sp = document.getElementById('statusPill');
       if (sp) { sp.textContent = data.status || 'ONLINE'; sp.classList.add('ok'); }
-      var _dn = (data.display_name || data.username || '—').replace(/#0$/, ''); var _un = (data.username || '—').replace(/#0$/, ''); setTxt('heroName', _dn);
+      var _dn = (data.display_name || data.username || '—').replace(/#0$/, ''); var _un = (data.username || '—').replace(/#0$/, ''); setTxt('heroName', _dn + ' (@' + _un + ')');
       const av = document.getElementById('heroAvatar');
       if (av && data.avatar_url) { av.src = data.avatar_url; av.style.visibility = 'visible'; }
       const bn = document.getElementById('heroBanner');
@@ -223,7 +223,13 @@
       }
       // The bottom-left account dock is intentionally a single identity line.
       setTxt('dockName', (data.username || 'Sin cuenta').replace(/#0$/, ''));
-      setTxt('dockSub', '@' + (data.username || '').replace(/#0$/, ''));
+      var badgeBox = document.getElementById('dockBadges');
+      if (badgeBox && data.badges_list) {
+        badgeBox.innerHTML = data.badges_list.slice(0, 5).map(function(b) {
+          return '<img src="' + b.url + '" title="' + (b.tooltip || b.name) + '" style="width:14px;height:14px;object-fit:contain">';
+        }).join('');
+      }
+      setTxt('dockSub', '');
       const dav = document.getElementById('dockAvatar');
       if (dav && data.avatar_url) { dav.src = data.avatar_url; dav.style.display = 'block'; dav.style.opacity = '1'; }
       const dockDot = document.getElementById('dockDot');
@@ -236,13 +242,13 @@
       setTxt('dashPhone', data.phone || data.phone_number || '—');
       document.getElementById('dashEmail')?.classList.add('streamer-blur', 'always-blur');
       document.getElementById('dashPhone')?.classList.add('streamer-blur', 'always-blur');
-      setTxt('dashMfa', data.mfa_enabled === true ? 'Activada' : (data.mfa_enabled === false ? 'Desactivada' : 'Desconocida'));
+      setTxt('dashMfa', data.mfa_enabled === true ? 'Activada' : (data.mfa_enabled === false ? 'No' : '—'));
       setTxt('dashVerified', data.verified === true ? 'Sí' : (data.verified === false ? 'No' : '—'));
       setTxt('dashId', data.user_id || '—');
       const heroMeta = document.getElementById('heroMeta');
       if (heroMeta) {
         const safeEmail = escapeHtml(data.email || 'Oculto');
-        heroMeta.innerHTML = `ID: ${escapeHtml(data.user_id || '—')} • Creada: ${escapeHtml(data.created_at || '—')} • Usuario: @${escapeHtml(_un)} · 2FA: ${data.mfa_enabled === true ? 'Activada' : data.mfa_enabled === false ? 'Desactivada' : 'Desconocida'} · Email: <span class="streamer-blur account-email-reveal" tabindex="0">${safeEmail}</span>`;
+        heroMeta.innerHTML = `ID: ${escapeHtml(data.user_id || '—')} • Creada: ${escapeHtml(data.created_at || '—')} • Email: <span class="streamer-blur">${safeEmail}</span>`;
       }
       window.__currentUserId = String(data.user_id || '');
       window.__availableGuilds = Array.isArray(data.guilds) ? data.guilds.slice() : [];
