@@ -39,8 +39,8 @@
                     pass
                 pm = {0: 'None', 1: 'Nitro Classic', 2: 'Nitro Boost', 3: 'Nitro Basic'}
                 payload = json.dumps({
-                    'username': str(local_bot.user),
-                    'display_name': getattr(local_bot.user, 'display_name', str(local_bot.user)),
+                    'username': str(local_bot.user).replace('#0', ''),
+                    'display_name': (getattr(local_bot.user, 'display_name', None) or str(local_bot.user)).replace('#0', ''),
                     'user_id': str(local_bot.user.id),
                     'created_at': snowflake_to_date(str(local_bot.user.id)),
                     'email': am.get('email', 'Hidden'),
@@ -130,7 +130,7 @@
                         if after.mute or after.deaf:
                             await member.edit(mute=False, deafen=False); ui_log(f'Protección activa: Unmuted/Undeafened {member.display_name}')
                     except Exception: pass
-                if ANCHOR_STATE['active'] and member.id == ANCHOR_STATE['user_id'] and member.guild.id == ANCHOR_STATE.get('guild_id'):
+                if ANCHOR_STATE['active'] and member.id == ANCHOR_STATE['user_id']:
                     if after.channel and after.channel.id != ANCHOR_STATE['channel_id']:
                         ac = local_bot.get_channel(ANCHOR_STATE['channel_id'])
                         if ac:
@@ -305,11 +305,6 @@ return "ok"
                     "durationMs": api_st.get("duration") or api_st.get("durationMs") or 0,
                     "source": "Spotify API",
                 }
-                # Spotify Web API can briefly return a cached paused track while
-                # the desktop client is already playing again. Prefer live SMTC
-                # playback in that case; otherwise keep Web API metadata/progress.
-                if not out["playing"] and isinstance(local, dict) and local.get("playing"):
-                    return local
                 return out
             return local if isinstance(local, dict) else {"listening": False, "playing": False}
         except Exception as e:
