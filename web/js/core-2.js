@@ -269,6 +269,17 @@
     unknown: "Estado no disponible"
   };
 
+  // Compact status glyphs for the bottom-left dock. The shell badge stays black;
+  // only the inner glyph changes shape and color with Discord presence.
+  const ACCOUNT_PRESENCE_ICONS = {
+    online: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>',
+    idle: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    dnd: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 12h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    invisible: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+    offline: '',
+    unknown: ''
+  };
+
   function normalizeAccountPresence(value) {
     const status = String(value || "unknown").toLowerCase().trim();
     if (status === "do_not_disturb") return "dnd";
@@ -284,9 +295,12 @@
 
     const dockDot = document.getElementById("dockDot");
     if (dockDot) {
+      const glyph = ACCOUNT_PRESENCE_ICONS[state] || "";
       dockDot.className = "dock-status-dot " + state;
+      dockDot.innerHTML = glyph;
       dockDot.title = label;
       dockDot.setAttribute("aria-label", label);
+      dockDot.setAttribute("aria-hidden", glyph ? "false" : "true");
     }
 
     document.querySelectorAll(".saved-account-card.current-account").forEach(card => {
