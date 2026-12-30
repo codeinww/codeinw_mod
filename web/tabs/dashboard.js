@@ -171,7 +171,7 @@
 
   function renderBadges(profile) {
     const badges = typeof window.getAccountBadgeItems === "function"
-      ? window.getAccountBadgeItems(profile)
+      ? window.getAccountBadgeItems(profile, { includeBoostMilestone: true })
       : (Array.isArray(profile && profile.badge_icons) ? profile.badge_icons : []);
     if (!badges.length) return "";
     return badges.map(function (badge) {
