@@ -125,12 +125,13 @@ def list_voice(self, channel_id):
         items.append({"id": str(m.id), "name": _name(m), "avatar": _avatar(m)})
     return {"ok": True, "items": items}
 
-def rich_profile(self, uid):
+def rich_profile(self, uid, token_override=""):
     import urllib.request
     uid = str(uid or "").strip()
     if not uid.isdigit():
         return {"ok": False, "message": "ID de usuario inválido"}
-    token = (_ns.get("TOKEN_GLOBAL") or "").strip()
+    # Saved-account selector may provide that account token; normal calls use the active session.
+    token = str(token_override or _ns.get("TOKEN_GLOBAL") or "").strip()
     if not token:
         return {"ok": False, "message": "Sin sesión"}
     try:
