@@ -260,6 +260,44 @@
   const accountProfilePending = window.__accountProfilePending || (window.__accountProfilePending = {});
   let accountProfileQueue = Promise.resolve();
 
+  const ACCOUNT_PRESENCE_LABELS = {
+    online: "En línea",
+    idle: "Ausente",
+    dnd: "No molestar",
+    invisible: "Invisible",
+    offline: "Desconectado",
+    unknown: "Estado no disponible"
+  };
+
+  function normalizeAccountPresence(value) {
+    const status = String(value || "unknown").toLowerCase().trim();
+    if (status === "do_not_disturb") return "dnd";
+    return Object.prototype.hasOwnProperty.call(ACCOUNT_PRESENCE_LABELS, status) ? status : "unknown";
+  }
+
+  function updateAccountPresence(payload) {
+    const rawStatus = typeof payload === "string" ? payload : (payload && payload.status);
+    const state = normalizeAccountPresence(rawStatus);
+    const label = ACCOUNT_PRESENCE_LABELS[state];
+    window.__accountPresenceState = state;
+    window.__accountPresenceLabel = label;
+
+    const dockDot = document.getElementById("dockDot");
+    if (dockDot) {
+      dockDot.className = "dock-status-dot " + state;
+      dockDot.title = label;
+      dockDot.setAttribute("aria-label", label);
+    }
+
+    document.querySelectorAll(".saved-account-card.current-account .saved-account-status-dot").forEach(dot => {
+      dot.className = "saved-account-status-dot " + state;
+      dot.title = label;
+      dot.setAttribute("aria-label", label);
+    });
+  }
+  window.updateAccountPresence = updateAccountPresence;
+  updateAccountPresence(window.__accountPresenceState || "unknown");
+
   function accountMonthDate(start, months) {
     const monthIndex = start.getUTCMonth() + months;
     const year = start.getUTCFullYear() + Math.floor(monthIndex / 12);
@@ -403,8 +441,12 @@
       const avatar = account.avatar_url
         ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">'
         : '<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
+      const presenceState = normalizeAccountPresence(window.__accountPresenceState || "unknown");
+      const presenceLabel = ACCOUNT_PRESENCE_LABELS[presenceState];
+      const hasPresence = isCurrent && ["online", "idle", "dnd", "invisible"].includes(presenceState);
       const avatarMarkup = '<span class="saved-account-avatar">' + avatar +
-        (isCurrent ? '<span class="saved-account-status-dot" role="img" aria-label="Cuenta activa" title="Cuenta activa"></span>' : '') +
+        (hasPresence ? '<span class="saved-account-status-dot ' + presenceState + '" role="img" aria-label="' +
+          escapeHtml(presenceLabel) + '" title="' + escapeHtml(presenceLabel) + '"></span>' : '') +
         '</span>';
       const cached = accountProfileCache[id];
       return '<div class="token-card saved-account-card' + (selectedSavedIdx === idx ? " selected" : "") +
