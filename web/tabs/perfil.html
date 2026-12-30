@@ -1,11 +1,19 @@
 <div class="page-title">Perfil</div>
-<div class="page-sub">Avatar, banner, Nitro y Boost.</div>
-<div class="grid grid-2">
-  <div class="card">
-    <label>ID de usuario</label>
-    <input id="pfUid" class="sensitive" placeholder="ID" onkeydown="if(event.key==='Enter') loadRichProfile()">
-    <div class="row" style="margin-top:10px"><button class="btn primary" onclick="loadRichProfile()">Ver</button></div>
-  </div>
-  <div class="card" id="pfCard" style="overflow:hidden;padding:0"><div style="color:#666;font-size:12.5px;padding:16px">Sin datos</div></div>
+<div class="page-sub">Insignias, antigüedad de Nitro y progreso de Server Boost.</div>
+
+<div class="profile-lookup-grid">
+  <section class="card profile-lookup-card">
+    <label for="pfUid">ID de usuario</label>
+    <input id="pfUid" class="sensitive" inputmode="numeric" autocomplete="off" placeholder="ID de Discord" onkeydown="if(event.key==='Enter') loadRichProfile()">
+    <div class="profile-lookup-actions">
+      <button class="btn primary" type="button" onclick="loadRichProfile()">Consultar perfil</button>
+    </div>
+    <p class="profile-lookup-hint">Se consultan las fechas de Nitro y Boost disponibles en el perfil de Discord.</p>
+  </section>
+
+  <section class="card profile-summary-card" id="pfCard">
+    <div class="profile-load-state">Introduce un ID para consultar el perfil.</div>
+  </section>
 </div>
-<div id="pfExtra" style="margin-top:16px;display:flex;flex-direction:column;gap:12px"></div>
+
+<div id="pfExtra" class="profile-progress-stack"></div>
