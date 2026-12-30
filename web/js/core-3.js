@@ -228,22 +228,10 @@
       setTxt('dockSub', '');
       const profileUid = String(data.user_id || data.id || '');
       window.__currentUserId = profileUid;
+      // One renderer owns both state class and glyph. Unknown presence stays hidden
+      // instead of silently falling back to a fake green Online icon.
       if (typeof window.updateAccountPresence === 'function') {
         window.updateAccountPresence(data.discord_status || data.presence_status || 'unknown');
-      }
-      const dockDot = document.getElementById('dockDot');
-      if (dockDot) {
-        const st = (data.discord_status || data.presence_status || 'online').toLowerCase();
-        const cls = st === 'idle' ? 'idle' : st === 'dnd' ? 'dnd' : (st === 'offline' || st === 'invisible') ? 'offline' : 'online';
-        const icons = {
-          online: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>',
-          idle: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" transform="rotate(-15 12 12)"/></svg>',
-          dnd: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><rect x="6" y="11" width="12" height="2" rx="1" fill="#000"/></svg>',
-          offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>'
-        };
-        dockDot.className = 'dock-status-dot ' + cls;
-        dockDot.innerHTML = icons[cls] || icons.online;
-        dockDot.title = st.charAt(0).toUpperCase() + st.slice(1);
       }
       const profileSequence = (window.__richProfileSequence || 0) + 1;
       window.__richProfileSequence = profileSequence;
