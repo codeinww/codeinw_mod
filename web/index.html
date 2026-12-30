@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="oled" data-layout="upbar" data-font="inter" data-icons="svg" data-sidebar-mode="icons" data-card-style="bordered" data-shadows="soft">
+<html lang="es" data-theme="oled" data-layout="upbar" data-font="inter" data-icons="svg" data-sidebar-mode="full" data-card-style="bordered" data-shadows="soft">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,12 +34,12 @@
   </div>
   <div class="splash-logo" onclick="openInstagram()"><span class="code-tag">&lt;</span>codeinw<span class="code-tag">/&gt;</span><span class="code-cursor">_</span></div>
   <div class="splash-handle" onclick="openDiscordProfile()" style="cursor:pointer">@fintadcholo</div>
-  <button class="splash-login-btn" id="splashLoginBtn" onclick="splashLoginAction()" style="-webkit-app-region:no-drag">login</button>
+  <button class="splash-login-btn" id="splashLoginBtn" onclick="splashLoginAction()">login</button>
 
-  <div id="splashPicker" class="show" style="-webkit-app-region:no-drag">
+  <div id="splashPicker">
     <div class="splash-picker-title">token of account</div>
     <div class="splash-token-row">
-      <input id="splashManualToken" class="sensitive" type="password" placeholder="token" autocomplete="off" spellcheck="false" style="-webkit-app-region:no-drag" onkeydown="if(event.key==='Enter') splashLoginAction()">
+      <input id="splashManualToken" class="sensitive" type="password" placeholder="token" onkeydown="if(event.key==='Enter') splashLoginAction()">
     </div>
     <div id="splashTokenList" class="splash-token-list"></div>
   </div>
@@ -67,13 +67,20 @@
       <button type="button" class="upbar-item" data-section="voice" onclick="window.selectSection('voice')"><svg class="upbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span>Voice</span></button>
       <button type="button" class="upbar-item" data-section="tools" onclick="window.selectSection('tools')"><svg class="upbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.9-2.9 2.1-2.1z"/></svg><span>Tools</span></button>
       <button type="button" class="upbar-item" data-section="social" onclick="window.selectSection('social')"><svg class="upbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Social</span></button>
+      <button type="button" id="activityLogToggle" class="activity-log-toggle" aria-label="Activity log" title="Activity log" aria-expanded="false" aria-controls="activityLogDock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
     </nav>
 
     <div class="workspace">
     <aside class="sidebar left-rail" id="leftRail">
       <div class="rail-head">
-        <div class="rail-section-title" id="railSectionTitle">Home</div>
-        <button type="button" class="rail-collapse btn sm" onclick="toggleLeftRail()" title="Colapsar">‹</button>
+        <button type="button" id="globalGuildTrigger" class="global-guild-trigger" onclick="toggleGlobalGuildPopover(event)" title="Seleccionar servidor global" aria-label="Seleccionar servidor global" aria-haspopup="dialog" aria-expanded="false" disabled>
+          <span class="global-guild-current-icon">
+            <img id="globalGuildCurrentIcon" alt="" style="display:none">
+            <svg id="globalGuildFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h.01M12 8h.01M17 8h.01M7 12h.01M12 12h.01M17 12h.01M7 16h.01M12 16h.01M17 16h.01"/></svg>
+          </span>
+          <span id="globalGuildCurrentName" class="global-guild-current-name">Servidor global</span>
+          <svg class="global-guild-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
       </div>
       <div class="nav-scroll" id="railNav">
         <div class="nav-item active" data-tab="dashboard" data-section="home" data-tip="Dashboard" onclick="switchTab('dashboard')">
@@ -91,14 +98,17 @@
         <div class="nav-item" data-tab="voice" data-section="voice" data-tip="Voice" onclick="switchTab('voice')">
           <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg><span class="nav-label">Voice</span></div>
         </div>
+        <div class="nav-item" data-tab="coleira" data-section="voice" data-tip="Correa" onclick="switchTab('coleira')">
+          <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span class="nav-label">Correa</span></div>
+        </div>
         <div class="nav-item" data-tab="presence" data-section="voice" data-tip="Presence" onclick="switchTab('presence')">
           <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg><span class="nav-label">Presence</span></div>
         </div>
         <div class="nav-item" data-tab="cagapalos" data-section="tools" data-tip="Caga Palos" onclick="switchTab('cagapalos')">
-          <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-14h-7l0-6z"/></svg><span class="nav-label">Caga Palos</span></div>
+          <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-14h-7l0-6z"/></svg><span class="nav-label">Caga palos</span></div>
         </div>
         <div class="nav-item" data-tab="hardban" data-section="tools" data-tip="HardBan" onclick="switchTab('hardban')">
-          <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5 5l14 14"/></svg><span class="nav-label">HardBan</span></div>
+          <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5 5l14 14"/></svg><span class="nav-label">Hardban</span></div>
         </div>
         <div class="nav-item" data-tab="servers" data-section="tools" data-tip="Execute" onclick="switchTab('servers')">
           <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg><span class="nav-label">Execute</span></div>
@@ -112,15 +122,23 @@
         <div class="nav-item" data-tab="inspector" data-section="social" data-tip="Inspector" onclick="switchTab('inspector')">
           <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="nav-label">Inspector</span></div>
         </div>
-        <div class="nav-item" data-tab="settings" data-section="system" data-tip="Settings" onclick="switchTab('settings')">
+        <div class="nav-item" data-tab="settings" data-section="home" data-tip="Settings" onclick="switchTab('settings')">
           <div class="nav-left"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg><span class="nav-label">Settings</span></div>
         </div>
       </div>
 
       <div id="spotifyWrap" style="position:relative;width:100%;z-index:55">
         <div id="spotifyDockPill" class="spotify-dock-pill" onclick="toggleSpotifyPopover(event)" data-tip="Spotify">
+          <div class="spotify-dock-art">
+            <span id="spotifyDockArtPlaceholder" aria-hidden="true">♫</span>
+            <img id="spotifyDockArt" alt="" style="display:none" onerror="this.style.display='none'">
+          </div>
+          <div class="spotify-dock-copy">
+            <span class="spotify-dock-kicker">NOW PLAYING</span>
+            <span id="spotifyDockText" class="spotify-text">Spotify</span>
+            <span id="spotifyDockArtist" class="spotify-dock-artist">Sin reproducción</span>
+          </div>
           <span id="spotifyDot" class="spotify-dot"></span>
-          <span id="spotifyDockText" class="spotify-text">Spotify</span>
         </div>
       </div>
 
@@ -132,16 +150,10 @@
               <span id="dockDot" class="dock-status-dot"></span>
             </div>
             <div class="dock-info">
-              <div style="display:flex;align-items:center;gap:4px">
-                <div id="dockName" class="dock-name sensitive">Sin cuenta</div>
-                <div id="dockBadges" style="display:flex;gap:2px"></div>
-              </div>
-              <div id="dockSub" class="dock-sub sensitive">OFFLINE</div>
+              <div id="dockName" class="dock-name sensitive">Sin cuenta</div>
+              <div id="dockSub" class="dock-sub sensitive" aria-hidden="true" style="display:none"></div>
             </div>
           </div>
-          <button type="button" id="btnSettingsGear" class="settings-gear-inline" onclick="event.stopPropagation(); switchTab('settings'); if(window.selectSection) selectSection('system', true);" title="Settings" aria-label="Settings">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          </button>
         </div>
       </div>
     </aside>
@@ -155,6 +167,7 @@
       <section id="tab-presence" class="tab" data-loaded="0"><!-- loaded from tabs/presence.html --></section>
 
       <section id="tab-voice" class="tab" data-loaded="0"><!-- loaded from tabs/voice.html --></section>
+      <section id="tab-coleira" class="tab" data-loaded="0"><!-- Correa --></section>
 
       <section id="tab-cagapalos" class="tab" data-loaded="0"><!-- loaded from tabs/cagapalos.html --></section>
 
@@ -176,7 +189,7 @@
   </div><!-- /main-wrap -->
 
   <div id="logResizer" class="log-resizer" data-tip="Arrastra hacia arriba para agrandar"></div>
-  <div class="log-dock">
+  <div class="log-dock" id="activityLogDock" aria-label="Activity log">
     <div class="log-header">
       <span>Activity Log</span>
       <div class="log-header-right">
@@ -211,6 +224,30 @@
   </div>
 </div>
 
+<div id="updateConfirmModal" class="update-confirm-modal" aria-hidden="true">
+  <div class="update-confirm-backdrop" data-update-cancel></div>
+  <section class="update-confirm-box" role="dialog" aria-modal="true" aria-labelledby="updateConfirmTitle" aria-describedby="updateConfirmDescription">
+    <div class="update-confirm-heading">
+      <div class="update-confirm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4.9 16a8 8 0 0 0 13.2 2.1L20 17"/><path d="M4 17v-5h5"/><path d="M19.1 8A8 8 0 0 0 5.9 5.9L4 7"/></svg>
+      </div>
+      <div>
+        <div class="update-confirm-eyebrow">CODEINW · UPDATE</div>
+        <h3 id="updateConfirmTitle">Actualización disponible</h3>
+      </div>
+    </div>
+    <p id="updateConfirmDescription" class="update-confirm-description">Hay una nueva versión lista para instalar.</p>
+    <div class="update-version-grid">
+      <div><span>VERSIÓN ACTUAL</span><strong id="updateLocalVersion">—</strong></div>
+      <div><span>NUEVA VERSIÓN</span><strong id="updateRemoteVersion">—</strong></div>
+    </div>
+    <div class="update-confirm-note">La aplicación se cerrará y volverá a abrir al finalizar la instalación.</div>
+    <div class="update-confirm-actions">
+      <button type="button" class="btn" data-update-cancel>Ahora no</button>
+      <button type="button" class="btn primary" data-update-accept>Descargar e instalar</button>
+    </div>
+  </section>
+</div>
 
 <!-- floating portals -->
 <div id="spotifyPopover">
@@ -256,6 +293,15 @@
             <button class="btn danger sm" style="flex:1" onclick="disconnectSession(true)">Cerrar sesión</button>
           </div>
         </div>
+<div id="globalGuildPopover" class="global-guild-popover" role="dialog" aria-label="Seleccionar servidor global" aria-hidden="true">
+  <div class="global-guild-popover-head">
+    <div><strong>Servidor global</strong><span id="globalGuildCount">0 servidores disponibles</span></div>
+    <button type="button" class="global-guild-close" onclick="closeGlobalGuildPopover()" aria-label="Cerrar">×</button>
+  </div>
+  <div id="globalGuildList" class="global-guild-list">
+    <div class="global-guild-empty">Conecta una cuenta para cargar servidores.</div>
+  </div>
+</div>
 <!-- visual-preferences in core.js -->
 <!-- studio-themes in core.js -->
 
@@ -276,6 +322,30 @@
   };
 </script>
 <script src="js/nav.js"></script>
+<script>
+(function () {
+  const toggle = document.getElementById('activityLogToggle');
+  const dock = document.getElementById('activityLogDock');
+  if (!toggle || !dock) return;
+  function setOpen(open) {
+    document.documentElement.classList.toggle('activity-log-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    dock.setAttribute('aria-hidden', String(!open));
+  }
+  setOpen(false);
+  toggle.addEventListener('click', function () {
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false); toggle.focus();
+    }
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (toggle.getAttribute('aria-expanded') === 'true' && !dock.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+  });
+})();
+</script>
 </body>
 
 </html>
