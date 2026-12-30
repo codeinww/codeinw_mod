@@ -1372,3 +1372,14 @@ html[data-layout="upbar"] .dock-sub { display: none !important; }
 
 /* The status line is retained for runtime compatibility but never shown in the account dock. */
 .account-dock .dock-sub { display: none !important; }
+
+/* Open DM picker: compact monochrome conversation list */
+.dm-picker-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0 8px; color:#aaa; font-size:12px; }
+.clean-dm-picker { display:grid; gap:5px; max-height:245px; overflow:auto; padding:5px; background:#030303; border:1px solid #252525; border-radius:14px; color:#999; }
+.clean-dm-option { display:flex; align-items:center; gap:10px; width:100%; min-width:0; padding:7px 10px; border:1px solid transparent; border-radius:10px; background:#080808; color:#eee; text-align:left; cursor:pointer; transition:background .15s,border-color .15s; }
+.clean-dm-option:hover,.clean-dm-option.selected { background:#141414; border-color:#484848; }
+.clean-dm-option:focus-visible { outline:1px solid #aaa; outline-offset:1px; }
+.clean-dm-avatar { position:relative; display:grid; place-items:center; width:34px; height:34px; flex:none; overflow:hidden; border-radius:50%; background:#222; color:#ccc; font-weight:600; }
+.clean-dm-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.clean-dm-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.clean-dm-option small { color:#888; font-size:11px; }
