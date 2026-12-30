@@ -3,6 +3,9 @@
 <div class="grid grid-2">
   <div class="card">
     <h3>Limpiar DM</h3>
+    <div class="dm-picker-head"><span>Conversaciones abiertas</span><button class="btn sm" type="button" onclick="loadCleanDmPicker()">Actualizar</button></div>
+    <div id="cleanDmPicker" class="clean-dm-picker" aria-live="polite"></div>
+    <div class="remote-list-footer"><span id="cleanDmPage">—</span><div class="remote-list-pager"><button class="btn sm" onclick="cleanDmPage(-1)">‹</button><button class="btn sm" onclick="cleanDmPage(1)">›</button></div></div>
     <label>ID canal / usuario</label>
     <input id="dmTargetId" class="sensitive" placeholder="ID" oninput="previewUser(this.value, 'pv-dmTargetId')">
     <div id="pv-dmTargetId" class="user-preview"></div>
