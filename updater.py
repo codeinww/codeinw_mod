@@ -85,6 +85,17 @@ def apply_and_restart():
         _log("download/launch: " + str(e))
         return {"ok":False, "message":str(e)}
 
+def _elevate_helper(arg):
+    if os.name != "nt": return False
+    import ctypes
+    from ctypes import wintypes
+    if ctypes.windll.shell32.IsUserAnAdmin(): return False
+    shell = ctypes.WinDLL("shell32", use_last_error=True)
+    shell.ShellExecuteW.argtypes = [wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_int]
+    shell.ShellExecuteW.restype = ctypes.c_void_p
+    result = shell.ShellExecuteW(None, "runas", sys.executable, "--codeinw-update-helper " + arg, str(Path(sys.executable).parent), 1)
+    return bool(result and result > 32)
+
 def run_update_helper_cli(arg):
     try:
         cfg = json.loads(base64.urlsafe_b64decode(arg).decode())
@@ -125,6 +136,13 @@ def run_update_helper_cli(arg):
         subprocess.Popen([str(target)], cwd=str(target.parent), env=env, creationflags=_flags(), close_fds=True)
         return 0
     except Exception as e:
+        if isinstance(e, PermissionError) or getattr(e, "winerror", None) == 5:
+            try:
+                if _elevate_helper(arg):
+                    _log("Reintento elevado iniciado")
+                    return 0
+            except Exception as elevation_error:
+                _log("elevation: " + str(elevation_error))
         _log("helper: " + str(e))
         if os.name == "nt":
             try:
