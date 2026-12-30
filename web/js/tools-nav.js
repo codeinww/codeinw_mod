@@ -2,7 +2,7 @@
 (function () {
   const ITEMS = [
     { tab: 'backup', section: 'social', tip: 'Backup', label: 'Backup', icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>' },
-    { tab: 'scanner', section: 'system', tip: 'Scanner', label: 'Scanner', icon: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>' },
+    { tab: 'scanner', section: 'home', tip: 'Scanner', label: 'Scanner', icon: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>' },
     { tab: 'abrirdms', section: 'social', tip: 'Abrir DMs', label: 'Abrir DMs', icon: '<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M12 8v6M9 11h6"/>' },
     { tab: 'limpiaramigos', section: 'social', tip: 'Limpiar amigos', label: 'Limpiar amigos', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>' },
     { tab: 'perfil', section: 'social', tip: 'Perfil', label: 'Perfil', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
@@ -21,7 +21,7 @@
     map.social.tabs = ['dms', 'closedms', 'amigos', 'abrirdms', 'limpiaramigos', 'perfil', 'backup', 'alertas', 'stalker', 'inspector'];
     map.voice.tabs = ['patcher', 'voice', 'presence', 'farmcall', 'listarcall', 'coleira', 'proteger'];
     map.tools.tabs = ['cagapalos', 'tormentar', 'hardban', 'servers', 'salir'];
-    map.system.tabs = ['settings', 'scanner'];
+    map.home.tabs = ['dashboard', 'analytics', 'tasks', 'scanner', 'settings'];
 
     const rail = document.getElementById('railNav');
     const main = document.querySelector('main.content');
