@@ -11,7 +11,7 @@ def _log(message):
     try:
         DATA.mkdir(parents=True, exist_ok=True)
         with (DATA / "update.log").open("a", encoding="utf-8") as f:
-            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(message) + "\\n")
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(message) + "\n")
     except OSError:
         pass
 
@@ -75,7 +75,9 @@ def apply_and_restart():
         shutil.copy2(target, helper)
         cfg = {"pid":os.getpid(), "target":str(target), "new":str(new), "sha":digest, "tag":rel["tag"]}
         arg = base64.urlsafe_b64encode(json.dumps(cfg).encode()).decode()
-        subprocess.Popen([str(helper), "--codeinw-update-helper", arg], cwd=str(stage), creationflags=_flags(), close_fds=True)
+        env = os.environ.copy()
+        env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+        subprocess.Popen([str(helper), "--codeinw-update-helper", arg], cwd=str(stage), env=env, creationflags=_flags(), close_fds=True)
         _log("Helper iniciado; cerrando aplicación")
         # Exit the entire process, not just the bridge thread. Helper waits for the PID.
         os._exit(0)
@@ -118,7 +120,9 @@ def run_update_helper_cli(arg):
                 time.sleep(1)
         if _hash(target) != cfg["sha"]: raise RuntimeError("Verificación final fallida")
         _log("EXE reemplazado: " + cfg["tag"])
-        subprocess.Popen([str(target)], cwd=str(target.parent), creationflags=_flags(), close_fds=True)
+        env = os.environ.copy()
+        env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+        subprocess.Popen([str(target)], cwd=str(target.parent), env=env, creationflags=_flags(), close_fds=True)
         return 0
     except Exception as e:
         _log("helper: " + str(e))
