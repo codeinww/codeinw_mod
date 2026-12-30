@@ -233,6 +233,11 @@
                         elif at == 'watching': act = discord.Activity(type=discord.ActivityType.watching, name=atx)
                         elif at == 'streaming': act = discord.Streaming(name=atx, url='https://twitch.tv/discord')
                     await bot.change_presence(status=st, activity=act)
+                    try:
+                        current_status = str(getattr(bot, 'status', None) or st).lower()
+                        ui_push_event('updateAccountPresence', {'status': current_status})
+                    except Exception:
+                        pass
                     return f'Presence updated ({ss})'
                 elif op == 'clear_dm' and extra:
                     CANCEL_BATCH_FLAG = False; PAUSE_DM_FLAG = False
