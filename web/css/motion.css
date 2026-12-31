@@ -231,3 +231,68 @@ html.micro-anim-off :is(.btn,.sp-btn,.pm-btn,.nav-item,.upbar-item):active {
     transition: none !important;
   }
 }
+
+
+/* 8. Theme consistency: shared interaction states, without changing layout,
+   theme selection, user opacity settings, or semantic status colors.
+   The original Obsidian palette remains the default. */
+html {
+  --cw-state-edge: color-mix(in srgb, var(--accent) 34%, var(--border));
+  --cw-state-glow: color-mix(in srgb, var(--accent) 12%, transparent);
+  --cw-state-focus: color-mix(in srgb, var(--accent) 75%, transparent);
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) {
+  --cw-surface-hover-shadow: 0 8px 24px rgba(0,0,0,.28), inset 0 1px 0 var(--cw-state-glow);
+  --cw-floating-shadow: 0 18px 48px rgba(0,0,0,.48), inset 0 1px 0 var(--cw-state-glow);
+}
+/* Preserve each theme's own card background, radius and transparency.
+   Only refine the border and shadow on hover; no layout movement. */
+@media (hover:hover) and (pointer:fine) {
+  html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"])
+    :is(.card,.hero-card,.panel):hover {
+    border-color:var(--cw-state-edge) !important;
+    box-shadow:var(--cw-surface-hover-shadow) !important;
+  }
+}
+/* Floating panels use an opaque theme base for legibility. Do not touch
+   visibility, positioning, account state, or user-controlled dock opacity. */
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"])
+  :is(.global-guild-popover,#accountPopover.show,#spotifyPopover.show,.update-confirm-box) {
+  border-color:var(--cw-state-edge) !important;
+  box-shadow:var(--cw-floating-shadow) !important;
+}
+/* Consistent focus ring across themes; keyboard focus remains visible even
+   when micro-animations are disabled. */
+html :is(.btn,.nav-item,.upbar-item,.theme-tile,.global-guild-close,.global-guild-option):focus-visible {
+  outline:2px solid var(--cw-state-focus) !important;
+  outline-offset:2px;
+}
+/* Do not replace danger/primary fills, selected states, or presence colors.
+   Active navigation has a left accent in the rail and a bottom accent in
+   the top bar, matching the orientation of each layout. */
+html .upbar .upbar-item.active {
+  box-shadow:inset 0 -2px 0 var(--accent), inset 0 1px 0 var(--cw-state-glow) !important;
+}
+html #railNav .nav-item.active {
+  box-shadow:inset 3px 0 0 var(--accent), inset 0 1px 0 var(--cw-state-glow) !important;
+}
+/* Keep theme picker selection distinct from hover, including on keyboard. */
+html .theme-tile.active {
+  border-color:var(--accent) !important;
+  box-shadow:0 0 0 1px var(--accent), 0 4px 16px var(--cw-state-glow) !important;
+}
+html .theme-tile:not(.active):hover {
+  border-color:var(--cw-state-edge) !important;
+}
+/* Preserve theme-specific button fills while providing a clear pressed
+   state. No animation or shadow is added to disabled controls. */
+html:not(.micro-anim-off) :is(.btn,.sp-btn,.pm-btn):not(:disabled):not([aria-disabled="true"]):active {
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.28), inset 0 0 0 1px var(--cw-state-edge) !important;
+}
+html :is(.btn,.sp-btn,.pm-btn,.nav-item,.upbar-item):is(:disabled,[aria-disabled="true"]) {
+  scale:1 !important;
+}
+/* Keep the pointer edge effect static when motion is reduced. */
+@media (prefers-reduced-motion:reduce) {
+  html :is(.card,.hero-card,.panel,.token-card)::after { transition:none !important; }
+}
