@@ -276,7 +276,7 @@ let ambientTarget = { x: 50, y: 45 };
 
 function setAmbientIntensity(v) {
   const n = Math.max(0, Math.min(100, Number(v) || 0));
-  document.documentElement.style.setProperty('--ambient-opacity', (n / 100 * 0.8).toFixed(2));
+  document.documentElement.style.setProperty('--ambient-opacity', (n / 100 * 0.6).toFixed(2));
   const el = document.getElementById('ambientIntensityVal');
   if (el) el.textContent = n + '%';
   localStorage.setItem('codeinw_ambient_intensity', n);
@@ -305,10 +305,12 @@ function animateAmbient() {
 }
 
 function loadAmbientSettings() {
-  const i = localStorage.getItem('codeinw_ambient_intensity');
-  const s = localStorage.getItem('codeinw_ambient_speed');
-  if (i) setAmbientIntensity(i);
-  if (s) setAmbientSpeed(s);
+  const i = localStorage.getItem('codeinw_ambient_intensity') || '0';
+  const s = localStorage.getItem('codeinw_ambient_speed') || '12';
+  setAmbientIntensity(i);
+  setAmbientSpeed(s);
+  const slider = document.getElementById('ambientIntensity');
+  if (slider) slider.value = i;
   document.addEventListener('mousemove', updateAmbientMouse);
   animateAmbient();
 }
