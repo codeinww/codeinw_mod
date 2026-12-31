@@ -2290,3 +2290,39 @@ html[data-rail-ambient="on"] #railNav .nav-item.active::after {
 .dock-status-dot svg, .saved-account-status-dot svg { display: block !important; width: 100% !important; height: 100% !important; }
 html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 100% !important; height: 100% !important; }
 @media (prefers-reduced-motion: reduce) { #railNav .nav-item { transition: none !important; } }
+
+/* Ambient lighting — covers entire window */
+#ambientGlow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--ambient-intensity, 0.4);
+  transition: opacity 0.6s ease;
+}
+#ambientGlow::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, var(--accent-soft, rgba(255,255,255,0.08)) 0%, transparent 70%);
+  animation: ambientPulse var(--ambient-speed, 8s) ease-in-out infinite;
+}
+#ambientGlow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 40% 30% at 0% 0%, var(--accent-soft, rgba(255,255,255,0.06)) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 100% 0%, var(--accent-soft, rgba(255,255,255,0.06)) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 100%, var(--accent-soft, rgba(255,255,255,0.04)) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 100% 100%, var(--accent-soft, rgba(255,255,255,0.04)) 0%, transparent 50%);
+  animation: ambientShift var(--ambient-speed, 12s) ease-in-out infinite;
+}
+@keyframes ambientPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+@keyframes ambientShift {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
