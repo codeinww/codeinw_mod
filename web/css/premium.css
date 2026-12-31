@@ -2243,3 +2243,50 @@ html[data-layout="classic"] #railNav .rail-nav-group-label {
     animation: none !important;
   }
 }
+
+/* Sidebar appearance: independent of theme and transparency. */
+html[data-rail-premium="on"] #railNav .nav-item.active {
+  position: relative;
+  background: rgba(255,255,255,.075) !important;
+  border-color: rgba(255,255,255,.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+html[data-rail-premium="on"][data-rail-style="line"] #railNav .nav-item.active::before,
+html[data-rail-premium="on"][data-rail-style="line-only"] #railNav .nav-item.active::before {
+  content: ""; position: absolute; left: 2px; top: 20%; bottom: 20%;
+  width: 2px; border-radius: 4px; background: var(--rail-light, #fff);
+  pointer-events: none;
+}
+html[data-rail-premium="on"][data-rail-style="line-only"] #railNav .nav-item.active {
+  background: transparent !important; border-color: transparent !important; box-shadow: none !important;
+}
+html[data-rail-ambient="on"] #railNav .nav-item.active {
+  box-shadow: 0 0 20px var(--rail-glow, transparent), inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+html[data-rail-ambient="on"] #railNav .nav-item.active::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(ellipse at 15% 50%, var(--rail-glow, transparent), transparent 75%);
+  pointer-events: none;
+}
+#railNav .nav-item { transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease; }
+.rail-custom-hint { color: var(--text-dim, #999); font-size: 12px; }
+.rail-custom-controls { display: grid; gap: 8px; margin: 12px 0; }
+.rail-custom-controls label { display: flex; justify-content: space-between; }
+.rail-custom-controls input[type="range"] { width: 100%; accent-color: #eee; }
+.rail-custom-controls input[type="color"] { width: 38px; height: 26px; padding: 0; border: 0; background: transparent; }
+.rail-custom-controls span { font-size: 12px; color: #aaa; }
+.rail-customizer > .btn { margin-top: 8px; }
+/* Presence: use the same silhouette on the dock and saved current account. */
+.dock-status-dot.online, .dock-status-dot.idle, .dock-status-dot.dnd, .dock-status-dot.invisible,
+.saved-account-status-dot.online, .saved-account-status-dot.idle, .saved-account-status-dot.dnd, .saved-account-status-dot.invisible {
+  background: #080808 !important; border: 2px solid #080808 !important;
+  box-shadow: none !important; border-radius: 50% !important;
+  padding: 0 !important; overflow: visible !important;
+}
+.dock-status-dot.online, .saved-account-status-dot.online { color: #23a55a !important; }
+.dock-status-dot.idle, .saved-account-status-dot.idle { color: #f0b232 !important; }
+.dock-status-dot.dnd, .saved-account-status-dot.dnd { color: #f23f43 !important; }
+.dock-status-dot.invisible, .saved-account-status-dot.invisible { color: #80848e !important; }
+.dock-status-dot svg, .saved-account-status-dot svg { display: block !important; width: 100% !important; height: 100% !important; }
+html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 100% !important; height: 100% !important; }
+@media (prefers-reduced-motion: reduce) { #railNav .nav-item { transition: none !important; } }

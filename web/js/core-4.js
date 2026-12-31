@@ -258,6 +258,7 @@
   function toggleTabAnim(on) { document.documentElement.classList.toggle('no-tab-anim', !on); savePrefs(); }
   function toggleLowParticles(on) { window.__lowParticles = !!on; savePrefs(); }
   function resetPrefs() {
+    if (typeof window.resetRailAppearance === 'function') window.resetRailAppearance();
     localStorage.removeItem('codeine_prefs'); localStorage.removeItem('codeinw_prefs');
     try { localStorage.setItem('codeinw_theme', 'oled'); } catch (_) {}
     applyThemePalette('oled'); document.documentElement.setAttribute('data-font', 'inter'); document.documentElement.setAttribute('data-icons', 'svg'); document.documentElement.setAttribute('data-sidebar-mode', 'full'); document.documentElement.setAttribute('data-card-style', 'bordered'); document.documentElement.setAttribute('data-shadows', 'soft'); document.documentElement.setAttribute('data-log-pos', 'bottom'); document.documentElement.classList.remove('micro-anim-off'); applyWallpaper(''); document.documentElement.removeAttribute('data-density');

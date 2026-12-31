@@ -271,13 +271,13 @@
 
   // Compact status glyphs for the bottom-left dock. The shell badge stays black;
   // only the inner glyph changes shape and color with Discord presence.
+  const presenceSvg = path => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="' + path + '"/></svg>';
   const ACCOUNT_PRESENCE_ICONS = {
-    online: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>',
-    idle: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    dnd: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 12h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
-    invisible: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
-    offline: '',
-    unknown: ''
+    online: presenceSvg('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'),
+    idle: presenceSvg('M13.7 2.1A10 10 0 1 0 21.9 15 8.7 8.7 0 0 1 13.7 2.1z'),
+    dnd: presenceSvg('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M6 10.5h12v3H6z'),
+    invisible: presenceSvg('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'),
+    offline: '', unknown: ''
   };
 
   function normalizeAccountPresence(value) {
@@ -319,6 +319,7 @@
         avatar.appendChild(dot);
       }
       dot.className = "saved-account-status-dot " + state;
+      dot.innerHTML = ACCOUNT_PRESENCE_ICONS[state] || "";
       dot.title = label;
       dot.setAttribute("aria-label", label);
     });
@@ -474,7 +475,7 @@
       const hasPresence = isCurrent && ["online", "idle", "dnd", "invisible"].includes(presenceState);
       const avatarMarkup = '<span class="saved-account-avatar">' + avatar +
         (hasPresence ? '<span class="saved-account-status-dot ' + presenceState + '" role="img" aria-label="' +
-          escapeHtml(presenceLabel) + '" title="' + escapeHtml(presenceLabel) + '"></span>' : '') +
+          escapeHtml(presenceLabel) + '" title="' + escapeHtml(presenceLabel) + '">' + (ACCOUNT_PRESENCE_ICONS[presenceState] || '') + '</span>' : '') +
         '</span>';
       const cached = accountProfileCache[id];
       return '<div class="token-card saved-account-card' + (selectedSavedIdx === idx ? " selected" : "") +
