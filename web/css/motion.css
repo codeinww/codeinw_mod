@@ -52,3 +52,51 @@ html.micro-anim-off :is(#spotifyPopover.show,#accountPopover.show) {
     transform: none !important;
   }
 }
+
+/* Popup polish: animate the panel, never its contents or hit targets. */
+html:not(.micro-anim-off) .global-guild-popover.show {
+  animation: cw-popup-enter 210ms var(--motion-ease) both !important;
+  transform-origin: center top;
+}
+@keyframes cw-popup-enter {
+  from { opacity: 0; transform: translate3d(0, 5px, 0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+/* The confirmation backdrop already has an open/close transition.
+   Keep its visibility and pointer-event behavior intact. */
+html:not(.micro-anim-off) .update-confirm-modal {
+  transition: opacity 180ms ease, visibility 180ms ease !important;
+}
+html:not(.micro-anim-off) .update-confirm-box {
+  transition: transform 220ms var(--motion-ease) !important;
+}
+/* Remove the overlapping inset glow and glowing pseudo-element.
+   A flat, full-width surface identifies the active section. */
+html[data-layout="upbar"] .upbar .upbar-item.active {
+  background: rgba(255,255,255,.055) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html[data-layout="upbar"] .upbar .upbar-item::after {
+  content: none !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+html[data-layout="upbar"] .upbar .upbar-item.active .upbar-ico {
+  filter: none !important;
+  opacity: 1;
+}
+html.micro-anim-off .global-guild-popover.show,
+html.micro-anim-off .update-confirm-modal,
+html.micro-anim-off .update-confirm-box {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .global-guild-popover.show,
+  html .update-confirm-modal,
+  html .update-confirm-box {
+    animation: none !important;
+    transition: none !important;
+  }
+}
