@@ -1,0 +1,54 @@
+/* Premium motion layer. Presentation only: no navigation or data changes. */
+:root {
+  --motion-fast: 130ms;
+  --motion-normal: 210ms;
+  --motion-page: 260ms;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+/* A short entrance, without hiding or delaying the next page. */
+html:not(.micro-anim-off) .tab.active {
+  animation: cw-page-enter var(--motion-page) var(--motion-ease) both !important;
+  transform-origin: 50% 0;
+}
+@keyframes cw-page-enter {
+  from { opacity: .35; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+/* Keep text and icons opaque; animate only surface properties. */
+html:not(.micro-anim-off) :is(.card,.hero-card,.panel,.token-card,.patcher-row,.cp-user-card,.hb-row) {
+  transition: background-color var(--motion-normal) ease, border-color var(--motion-normal) ease, box-shadow var(--motion-normal) ease !important;
+}
+html:not(.micro-anim-off) :is(.nav-item,.upbar-item,.btn,.sp-btn,.pm-btn,.win-btn) {
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease, box-shadow var(--motion-normal) ease, transform var(--motion-normal) var(--motion-ease) !important;
+}
+html:not(.micro-anim-off) :is(.btn,.sp-btn,.pm-btn,.win-btn):not(:disabled):active {
+  transform: scale(.97);
+}
+html:not(.micro-anim-off) :is(input,select,textarea):focus-visible {
+  transition: border-color var(--motion-fast) ease, box-shadow var(--motion-normal) ease;
+}
+html:not(.micro-anim-off) :is(#spotifyPopover.show,#accountPopover.show) {
+  animation: cw-popover-enter var(--motion-normal) var(--motion-ease) both !important;
+  transform-origin: bottom left;
+}
+@keyframes cw-popover-enter {
+  from { opacity: 0; transform: translate3d(0, 5px, 0) scale(.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+/* Respect both the existing in-app switch and system accessibility settings. */
+html.micro-anim-off .tab.active,
+html.micro-anim-off :is(#spotifyPopover.show,#accountPopover.show) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .tab.active,
+  html :is(#spotifyPopover.show,#accountPopover.show) {
+    animation: none !important;
+  }
+  html :is(.card,.hero-card,.panel,.token-card,.patcher-row,.cp-user-card,.hb-row,.nav-item,.upbar-item,.btn,.sp-btn,.pm-btn,.win-btn) {
+    transition: none !important;
+  }
+  html :is(.btn,.sp-btn,.pm-btn,.win-btn):not(:disabled):active {
+    transform: none !important;
+  }
+}
