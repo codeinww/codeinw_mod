@@ -142,3 +142,53 @@ html[data-theme="crimson"] #ambientGlow { mix-blend-mode:screen; }
 .theme-preview[data-preview="crimson"] { --pbg:#1c080e; --pa:#ff697e; --pc:#461923; }
 .legacy-themes summary { cursor:pointer; color:var(--text-dim); font-size:12px; }
 @media (prefers-reduced-motion:reduce) { .theme-tile { transition:none; } .theme-tile:hover { transform:none; } }
+
+/* Theme-specific finishing: no changes to navigation or application behavior. */
+html[data-theme="liquid-glass"] {
+  --theme-panel:linear-gradient(145deg,rgba(180,220,255,.15),rgba(70,120,170,.06) 48%,rgba(15,30,48,.08));
+}
+html[data-theme="neon-cyber"] {
+  --theme-panel:linear-gradient(135deg,rgba(150,80,240,.15),rgba(55,25,90,.08) 55%,transparent);
+}
+html[data-theme="titanium"] {
+  --theme-panel:linear-gradient(155deg,rgba(180,195,215,.10),rgba(80,90,105,.04) 55%,transparent);
+}
+html[data-theme="crimson"] {
+  --theme-panel:linear-gradient(145deg,rgba(255,85,110,.13),rgba(120,30,50,.07) 60%,transparent);
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.card,.hero-card,.panel,.patcher-row,.client-row,.cp-user-card,.hb-row,.helly-pill,.token-card) {
+  background-color:color-mix(in srgb,var(--card) calc(var(--card-alpha, .48) * 100%),transparent) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.btn,.input,select,textarea) {
+  border-color:var(--border) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.btn,.nav-item,.upbar-item):focus-visible {
+  outline:2px solid var(--accent); outline-offset:2px;
+}
+html[data-theme="liquid-glass"] :is(.card,.hero-card,.panel) {
+  border-radius:24px !important;
+  box-shadow:0 14px 38px rgba(0,8,24,.42),inset 0 1px 0 rgba(220,242,255,.24) !important;
+}
+html[data-theme="liquid-glass"] :is(.btn.primary,.splash-login-btn) {
+  background:linear-gradient(135deg,#315776,#20374f) !important; color:#f2f9ff !important;
+}
+html[data-theme="neon-cyber"] :is(.card,.hero-card,.panel) {
+  border-top-color:rgba(193,138,255,.38) !important;
+}
+html[data-theme="neon-cyber"] :is(.btn.primary,.splash-login-btn) {
+  background:linear-gradient(120deg,#522779,#2d1748) !important; color:#f7eaff !important;
+  box-shadow:0 0 16px rgba(170,90,255,.22) !important;
+}
+html[data-theme="titanium"] :is(.card,.hero-card,.panel) {
+  border-radius:12px !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+html[data-theme="titanium"] :is(.btn.primary,.splash-login-btn) {
+  background:linear-gradient(145deg,#404752,#252a32) !important; color:#f3f5f9 !important;
+}
+html[data-theme="crimson"] :is(.card,.hero-card,.panel) {
+  border-top-color:rgba(255,105,126,.36) !important;
+}
+html[data-theme="crimson"] :is(.btn.primary,.splash-login-btn) {
+  background:linear-gradient(135deg,#702131,#3e101b) !important; color:#fff1f3 !important;
+}
