@@ -306,9 +306,9 @@ html {
   --cw-motion-start-opacity: .4475;
   --cw-motion-popover-shift: 4.25px;
   --cw-motion-popover-scale: .9915;
-  --motion-fast: calc(130ms * var(--cw-motion-speed));
-  --motion-normal: calc(210ms * var(--cw-motion-speed));
-  --motion-page: calc(260ms * var(--cw-motion-speed));
+  --motion-fast: 130ms;
+  --motion-normal: 210ms;
+  --motion-page: 260ms;
 }
 html.cw-motion-pages-off .tab.active,
 html.cw-motion-pages-off[data-layout="upbar"] .tab.active {
