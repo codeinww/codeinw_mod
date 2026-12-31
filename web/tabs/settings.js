@@ -13,6 +13,18 @@ async function loadVersion() {
 }
 loadVersion();
 
+(function syncCardTransparencyControl() {
+  const slider = document.getElementById("cardTransparency");
+  if (!slider || typeof window.setCardTransparency !== "function") return;
+  let saved = "52";
+  try {
+    saved = localStorage.getItem("codeinw_card_transparency_real")
+      || localStorage.getItem("codeinw_card_alpha")
+      || "52";
+  } catch (_) {}
+  window.setCardTransparency(saved, false);
+})();
+
 let updatePromptResolver = null;
 
 function openUpdatePrompt(info) {

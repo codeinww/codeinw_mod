@@ -18,10 +18,14 @@
   function install() {
     if (!window.SECTION_MAP || !document.getElementById('railNav')) return setTimeout(install, 40);
     const map = window.SECTION_MAP;
-    map.social.tabs = ['dms', 'closedms', 'amigos', 'abrirdms', 'limpiaramigos', 'perfil', 'backup', 'alertas', 'stalker', 'inspector'];
-    map.voice.tabs = ['patcher', 'voice', 'presence', 'farmcall', 'listarcall', 'coleira', 'proteger'];
-    map.tools.tabs = ['cagapalos', 'tormentar', 'hardban', 'servers', 'salir'];
-    map.home.tabs = ['dashboard', 'analytics', 'tasks', 'scanner', 'settings'];
+    const mergeTabs = (section, additions) => {
+      if (!map[section]) return;
+      map[section].tabs = [...new Set([...(additions || []), ...(map[section].tabs || [])])];
+    };
+    mergeTabs('social', ['dms', 'closedms', 'amigos', 'abrirdms', 'limpiaramigos', 'perfil', 'backup', 'alertas', 'stalker', 'inspector']);
+    mergeTabs('voice', ['patcher', 'voice', 'coleira', 'presence', 'farmcall', 'listarcall', 'proteger']);
+    mergeTabs('tools', ['cagapalos', 'tormentar', 'hardban', 'servers', 'salir']);
+    mergeTabs('home', ['dashboard', 'analytics', 'tasks', 'scanner', 'settings']);
 
     const rail = document.getElementById('railNav');
     const main = document.querySelector('main.content');

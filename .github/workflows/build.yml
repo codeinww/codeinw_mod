@@ -68,6 +68,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check web/js/loader.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/js/social-nav.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/tabs/settings.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Syntax-check every standalone frontend script, including less-used tools.
+          $scriptFiles = Get-ChildItem -Path "web/js", "web/tabs" -Filter "*.js" -File
+          foreach ($scriptFile in $scriptFiles) {
+            node --check $scriptFile.FullName
+            if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax error: $($scriptFile.FullName)" }
+          }
 
       - name: Build EXE
         run: pyinstaller --noconfirm --clean codeinw.spec

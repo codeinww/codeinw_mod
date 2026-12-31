@@ -16,6 +16,13 @@
     loadingPrefs = true;
     try {
       const p = JSON.parse(localStorage.getItem('codeinw_prefs') || localStorage.getItem('codeine_prefs') || '{}');
+      const savedCardTransparency = p.cardTransparency
+        ?? localStorage.getItem('codeinw_card_transparency_real')
+        ?? localStorage.getItem('codeinw_card_alpha')
+        ?? 52;
+      if (typeof window.setCardTransparency === 'function') {
+        window.setCardTransparency(savedCardTransparency, false);
+      }
       const validThemes = ['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber'];
       let explicitTheme = '';
       try { explicitTheme = localStorage.getItem('codeinw_theme') || ''; } catch (_) {}

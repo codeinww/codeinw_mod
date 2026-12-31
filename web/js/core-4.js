@@ -1,5 +1,31 @@
   function applyCardStyle(st) { document.documentElement.setAttribute('data-card-style', st); savePrefs(); }
   function applyShadows(v) { document.documentElement.setAttribute('data-shadows', v || 'soft'); savePrefs(); }
+
+  function setCardTransparency(value, persist = true) {
+    const parsed = Number(value);
+    const amount = Math.max(0, Math.min(150, Math.round(Number.isFinite(parsed) ? parsed : 52)));
+    const alpha = Math.max(0, 1 - Math.min(amount, 100) / 100);
+    const overlayFade = Math.max(0, Math.min(1, (amount - 100) / 50));
+    const root = document.documentElement;
+
+    root.style.setProperty('--card-alpha', alpha.toFixed(3));
+    root.style.setProperty('--card-bg-alpha', alpha.toFixed(3));
+    root.style.setProperty('--overlay-fade', overlayFade.toFixed(3));
+
+    try {
+      localStorage.setItem('codeinw_card_alpha', String(amount));
+      localStorage.setItem('codeinw_card_transparency_real', String(amount));
+    } catch (_) {}
+
+    const slider = document.getElementById('cardTransparency');
+    if (slider && slider.value !== String(amount)) slider.value = String(amount);
+    const label = document.getElementById('cardTransparencyValue');
+    if (label) label.textContent = amount + '%';
+
+    if (persist) savePrefs();
+    return amount;
+  }
+  window.setCardTransparency = setCardTransparency;
   function wallpaperStore(mode, value) {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) { reject(new Error('IndexedDB no disponible')); return; }
@@ -236,7 +262,18 @@
     try { localStorage.setItem('codeinw_theme', 'oled'); } catch (_) {}
     applyThemePalette('oled'); document.documentElement.setAttribute('data-font', 'inter'); document.documentElement.setAttribute('data-icons', 'svg'); document.documentElement.setAttribute('data-sidebar-mode', 'full'); document.documentElement.setAttribute('data-card-style', 'bordered'); document.documentElement.setAttribute('data-shadows', 'soft'); document.documentElement.setAttribute('data-log-pos', 'bottom'); document.documentElement.classList.remove('micro-anim-off'); applyWallpaper(''); document.documentElement.removeAttribute('data-density');
     document.documentElement.style.setProperty('--bg', '#000000'); document.documentElement.style.setProperty('--accent', '#F5F5F5'); document.documentElement.style.setProperty('--accent-soft', 'rgba(255,255,255,0.08)'); document.documentElement.style.setProperty('--glow-opacity', '0.18'); document.documentElement.style.setProperty('--radius', '18px'); document.documentElement.style.setProperty('--sidebar-w', '64px'); document.documentElement.style.setProperty('--log-h', '158px');
-    bgMode = 'constellation';
+    bgMode = 'rain';
+    window.__particlesEnabled = true;
+    try {
+      localStorage.setItem('codeinw_pt_mode', 'rain');
+      localStorage.setItem('codeinw_bg_mode', 'rain');
+      localStorage.setItem('codeinw_particles_on', '1');
+      localStorage.setItem('codeinw_pt_enabled', 'true');
+    } catch (_) {}
+    if (window.__restartParticles) window.__restartParticles('rain');
+    setCardTransparency(52, false);
+    const particleSwitch = document.getElementById('setParticles');
+    if (particleSwitch) particleSwitch.checked = true;
     const ids = { setTheme: 'oled', setCardStyle: 'bordered', setFont: 'inter', setBgColor: '#000000', setAccent: '#F5F5F5', setGlow: '0.18', setBgMode: 'rain', setDensity: 'normal', setRadius: '18', setSidebarW: '64', setLogH: '158', setAvatarSize: '34', setWallpaperBlur: '0', setWallpaperOpacity: '0.35', setShadows: 'soft', setLogPos: 'bottom' };
     Object.entries(ids).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
     ['setSounds','setToasts','setIconsSvg','setSidebarIconsOnly','setFocusGlow','setTabAnim'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = true; });
@@ -292,6 +329,7 @@
       const payload = {
         theme: document.documentElement.getAttribute('data-theme') || 'oled',
         cardStyle: document.documentElement.getAttribute('data-card-style') || 'bordered',
+        cardTransparency: Number(localStorage.getItem('codeinw_card_transparency_real') ?? 52),
         sidebarMode: document.documentElement.getAttribute('data-sidebar-mode') || 'full',
         font: document.documentElement.getAttribute('data-font') || 'inter',
         icons: document.documentElement.getAttribute('data-icons') || 'svg',

@@ -4,7 +4,13 @@
     if (!window.SECTION_MAP || !document.getElementById('railNav')) {
       return setTimeout(install, 40);
     }
-    window.SECTION_MAP.social.tabs = ['dms', 'closedms', 'amigos', 'stalker', 'inspector'];
+    const socialSection = window.SECTION_MAP.social;
+    if (socialSection) {
+      socialSection.tabs = [...new Set([
+        ...(socialSection.tabs || []),
+        'dms', 'closedms', 'amigos', 'stalker', 'inspector'
+      ])];
+    }
 
     const rail = document.getElementById('railNav');
     const main = document.querySelector('main.content');

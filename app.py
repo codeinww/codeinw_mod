@@ -446,7 +446,7 @@ if __name__ == "__main__":
 
         def _boot():
             try:
-                for name in ("updater.js", "social-nav.js", "tools-nav.js", "visualizer.js"):
+                for name in ("updater.js", "visualizer.js"):
                     # Load helper scripts from this EXE's bundled web folder first.
                     # An old external folder must never mask the release payload.
                     js_path = _BUNDLE_ROOT / "web" / "js" / name

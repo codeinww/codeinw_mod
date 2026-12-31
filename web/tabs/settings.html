@@ -44,8 +44,18 @@
     <input id="setGlowStrength" type="range" min="0.2" max="1.8" step="0.05" value="0.65" oninput="applyGlowStrength(this.value)" style="flex:1;padding:0;accent-color:#fff">
     <span id="setGlowStrengthVal" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:40px">65%</span>
   </div>
-  <label>Transparencia de tarjetas</label>
-  <input id="vpAlpha" type="range" min="0.2" max="1" step="0.05" value="0.55">
+  <div class="setting-control">
+    <label for="cardTransparency" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span>Transparencia de tarjetas</span>
+      <span id="cardTransparencyValue" style="font-family:var(--font-mono);font-size:11px;color:#aaa">52%</span>
+    </label>
+    <input id="cardTransparency" type="range" min="0" max="150" step="5" value="52"
+      oninput="setCardTransparency(this.value)" aria-describedby="cardTransparencyHint"
+      style="width:100%;padding:0;accent-color:#fff">
+    <div id="cardTransparencyHint" style="font-size:10.5px;color:#777;margin-top:4px">
+      0% sólido · 100% transparente · 150% bordes mínimos
+    </div>
+  </div>
   <label class="switch-row"><span>Partículas</span><input id="setParticles" class="switch-input" type="checkbox" checked onchange="toggleParticles&&toggleParticles(this.checked)"></label>
   <label class="switch-row"><span>Visualizer automático</span><input id="setMusicOn" class="switch-input" type="checkbox" onchange="toggleMusicViz(this.checked)"></label>
   <div id="musicVizStatus" role="status" aria-live="polite" style="font-size:11px;color:#888;margin-top:5px">Esperando Spotify…</div>
