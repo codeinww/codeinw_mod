@@ -339,8 +339,14 @@ function animateAmbient() {
   if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) scheduleAmbientFrame();
 }
 function loadAmbientSettings() {
-  const intensity = ambientRead('codeinw_ambient_intensity', '42');
+  let intensity = ambientRead('codeinw_ambient_intensity', '42');
   const speed = ambientRead('codeinw_ambient_speed', '14');
+  // Older builds persisted 0% as their implicit default. Promote that legacy
+  // default once so the new full-screen ambient feature is visible on upgrade.
+  if (ambientRead('codeinw_ambient_enabled', null) === null && intensity === '0') {
+    intensity = '42';
+    ambientStore('codeinw_ambient_intensity', intensity);
+  }
   const enabled = ambientRead('codeinw_ambient_enabled', '1') !== '0';
   const motion = ambientRead('codeinw_ambient_motion', '1') !== '0';
   setAmbientIntensity(intensity);
