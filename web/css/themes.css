@@ -409,3 +409,60 @@ html[data-layout="upbar"] #railNav .nav-item.active .nav-label {
   html[data-layout="upbar"] #railNav .nav-item, .upbar .upbar-item,
   .card, .hero-card, .panel { transition: none !important; }
 }
+
+/* Shared finishing layer: preserve existing theme palettes and component behavior. */
+html {
+  --cw-ease: cubic-bezier(.22,.7,.25,1);
+  --cw-focus: color-mix(in srgb, var(--accent) 65%, transparent);
+}
+html[data-layout="upbar"] #railNav .nav-item,
+html[data-layout="upbar"] .upbar-item {
+  transition: color .18s var(--cw-ease), background-color .18s var(--cw-ease),
+    border-color .18s var(--cw-ease), box-shadow .18s var(--cw-ease) !important;
+}
+html[data-layout="upbar"] #railNav .nav-item .nav-icon-svg {
+  transition: color .18s var(--cw-ease), transform .18s var(--cw-ease);
+}
+@media (hover:hover) {
+  html[data-layout="upbar"] #railNav .nav-item:hover .nav-icon-svg {
+    transform: translateX(2px);
+  }
+}
+html :is(.btn,.win-btn,.upbar-item,.nav-item,.global-guild-trigger,
+  .theme-tile,.splash-login-btn):focus-visible {
+  outline: 2px solid var(--cw-focus) !important;
+  outline-offset: 2px;
+}
+html :is(input,textarea,select):focus-visible {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+html :is(#splashPicker,.account-popover,#spotifyPopover,.token-card,.theme-tile) {
+  transition: border-color .2s var(--cw-ease), background-color .2s var(--cw-ease),
+    box-shadow .2s var(--cw-ease);
+}
+html :is(.token-card,.theme-tile):hover {
+  border-color: color-mix(in srgb,var(--accent) 45%,var(--border)) !important;
+}
+html :is(.remote-list-loading,.loading-dot) {
+  color: var(--text-dim);
+}
+html .remote-list-loading {
+  border-color: var(--border);
+  border-radius: 12px;
+}
+html .remote-list-loading .loading-dot {
+  background-color: var(--accent);
+}
+html :is(.progress-fill,.prog-fill,.sp-progress-fill) {
+  transition: width .35s var(--cw-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  html :is(.btn,.win-btn,.upbar-item,.nav-item,.global-guild-trigger,
+    .theme-tile,.splash-login-btn,.token-card,.remote-list-loading,.loading-dot,
+    .progress-fill,.prog-fill,.sp-progress-fill) {
+    animation: none !important;
+    transition: none !important;
+  }
+  html[data-layout="upbar"] #railNav .nav-item:hover .nav-icon-svg { transform:none; }
+}
