@@ -311,3 +311,34 @@ html.activity-log-open:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],
 html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.milestone-levels-panel,.profile-empty-state,.dash-discord-facts,.patch-confirm-card) {
   background:var(--theme-panel),var(--card) !important; border-color:var(--control-edge) !important;
 }
+
+/* Higher-specificity legacy OLED rules for sensitive fields and floating UI.
+   Preserve semantic danger colors, status indicators and native switch behavior. */
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(input.sensitive,#splashManualToken,#popoverManualToken,.splash-token-row input) {
+  background:var(--field-surface) !important; border-color:var(--input-border) !important; color:var(--text) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(input.sensitive,#splashManualToken,#popoverManualToken,.splash-token-row input):focus {
+  border-color:var(--accent) !important; box-shadow:0 0 0 3px var(--accent-soft) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .left-rail #globalGuildTrigger {
+  background:linear-gradient(145deg,var(--control-surface),var(--bg-elev)) !important;
+  border-color:var(--control-edge) !important; color:var(--text) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .left-rail #globalGuildTrigger:is(:hover,[aria-expanded="true"]) {
+  background:var(--control-hover) !important; border-color:var(--accent) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.switch-input:checked,input[type="range"]) { accent-color:var(--accent) !important; }
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .switch-input:checked {
+  background:var(--accent) !important; border-color:var(--accent) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .switch-input:checked::before { background:var(--bg) !important; }
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .btn.primary {
+  border-color:var(--edge-hi) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .btn.danger {
+  background:color-mix(in srgb,var(--bg) 90%,#ef4444 10%) !important;
+  border-color:color-mix(in srgb,var(--border) 65%,#ef4444 35%) !important; color:#ff8b91 !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .btn.danger:hover {
+  background:color-mix(in srgb,var(--bg) 75%,#ef4444 25%) !important;
+}
