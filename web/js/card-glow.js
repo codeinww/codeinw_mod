@@ -1,24 +1,25 @@
-/* codeinw — cursor-reactive dashboard card lighting
- * Visual-only enhancement. Uses delegated pointer events so lazy-loaded tabs work
- * without observers, per-card listeners, or changes to application behavior.
- */
+/* codeinw — cursor-reactive dashboard card lighting (WebView-compatible) */
 (function () {
   'use strict';
 
-  var selector = '#tab-dashboard :is(.card, .hero-card, .panel, .milestone-card)';
-  var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!canHover || reduceMotion) return;
-
+  var rootSelector = '#tab-dashboard';
+  var cardSelector = '.card, .hero-card, .panel, .milestone-card';
   var activeCard = null;
-  var frame = 0;
+  var rafId = 0;
   var pointerX = 0;
   var pointerY = 0;
+  var reducedMotion = false;
 
-  function findCard(target) {
+  try {
+    reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (_) {}
+
+  if (reducedMotion) return;
+
+  function closestCard(target) {
     if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') return null;
-    return target.closest(selector);
+    var card = target.closest(cardSelector);
+    return card && card.closest(rootSelector) ? card : null;
   }
 
   function clearCard(card) {
@@ -29,65 +30,67 @@
   }
 
   function clearActive() {
-    if (frame) {
-      window.cancelAnimationFrame(frame);
-      frame = 0;
+    if (rafId) {
+      if (window.cancelAnimationFrame) window.cancelAnimationFrame(rafId);
+      else window.clearTimeout(rafId);
+      rafId = 0;
     }
     clearCard(activeCard);
     activeCard = null;
   }
 
-  function paintPointer() {
-    frame = 0;
+  function renderPosition() {
+    rafId = 0;
     if (!activeCard || !activeCard.isConnected) {
       clearActive();
       return;
     }
-
     var rect = activeCard.getBoundingClientRect();
-    if (!rect.width || !rect.height) {
-      clearActive();
-      return;
-    }
-
-    var x = Math.max(0, Math.min(100, ((pointerX - rect.left) / rect.width) * 100));
-    var y = Math.max(0, Math.min(100, ((pointerY - rect.top) / rect.height) * 100));
-    activeCard.style.setProperty('--cw-glow-x', x.toFixed(2) + '%');
-    activeCard.style.setProperty('--cw-glow-y', y.toFixed(2) + '%');
+    if (!rect.width || !rect.height) return;
+    var x = Math.max(0, Math.min(100, (pointerX - rect.left) / rect.width * 100));
+    var y = Math.max(0, Math.min(100, (pointerY - rect.top) / rect.height * 100));
+    activeCard.style.setProperty('--cw-glow-x', x.toFixed(1) + '%');
+    activeCard.style.setProperty('--cw-glow-y', y.toFixed(1) + '%');
   }
 
-  function onPointerMove(event) {
-    if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+  function scheduleRender() {
+    if (rafId) return;
+    if (window.requestAnimationFrame) rafId = window.requestAnimationFrame(renderPosition);
+    else rafId = window.setTimeout(renderPosition, 16);
+  }
 
-    var card = findCard(event.target);
+  function handleMove(event) {
+    if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    var card = closestCard(event.target);
     if (!card) {
-      clearActive();
+      if (activeCard) clearActive();
       return;
     }
-
     if (activeCard !== card) {
       clearCard(activeCard);
       activeCard = card;
       activeCard.setAttribute('data-cw-glow', 'active');
     }
-
     pointerX = event.clientX;
     pointerY = event.clientY;
-    if (!frame) frame = window.requestAnimationFrame(paintPointer);
+    scheduleRender();
   }
 
-  function onPointerOut(event) {
-    var card = findCard(event.target);
-    if (!card || card !== activeCard) return;
-
-    var next = event.relatedTarget;
-    if (next && card.contains(next)) return;
+  function handleLeave(event) {
+    if (!activeCard) return;
+    var leavingCard = closestCard(event.target);
+    if (leavingCard !== activeCard) return;
+    var related = event.relatedTarget;
+    if (related && activeCard.contains(related)) return;
     clearActive();
   }
 
-  document.addEventListener('pointermove', onPointerMove, { passive: true });
-  document.addEventListener('pointerout', onPointerOut, { passive: true });
-  document.addEventListener('pointercancel', clearActive, { passive: true });
+  /* Pointer events cover modern WebViews; mouse events provide a fallback
+     for embedded Chromium builds with incomplete PointerEvent support. */
+  document.addEventListener('pointermove', handleMove, true);
+  document.addEventListener('pointerout', handleLeave, true);
+  document.addEventListener('mousemove', handleMove, true);
+  document.addEventListener('mouseout', handleLeave, true);
   window.addEventListener('blur', clearActive);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) clearActive();
