@@ -285,7 +285,7 @@ function ambientRead(key, fallback) {
 }
 function setAmbientIntensity(v) {
   const parsed = Number(v);
-  const n = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 42;
+  const n = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 65;
   document.documentElement.style.setProperty('--ambient-opacity', (n / 100 * 0.56).toFixed(3));
   const el = document.getElementById('ambientIntensityVal');
   if (el) el.textContent = n + '%';
@@ -339,12 +339,12 @@ function animateAmbient() {
   if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) scheduleAmbientFrame();
 }
 function loadAmbientSettings() {
-  let intensity = ambientRead('codeinw_ambient_intensity', '42');
+  let intensity = ambientRead('codeinw_ambient_intensity', '65');
   const speed = ambientRead('codeinw_ambient_speed', '14');
   // Older builds persisted 0% as their implicit default. Promote that legacy
   // default once so the new full-screen ambient feature is visible on upgrade.
   if (ambientRead('codeinw_ambient_enabled', null) === null && intensity === '0') {
-    intensity = '42';
+    intensity = '65';
     ambientStore('codeinw_ambient_intensity', intensity);
   }
   const enabled = ambientRead('codeinw_ambient_enabled', '1') !== '0';
@@ -375,4 +375,29 @@ window.setAmbientSpeed = setAmbientSpeed;
 window.setAmbientEnabled = setAmbientEnabled;
 window.setAmbientMotion = setAmbientMotion;
 window.loadAmbientSettings = loadAmbientSettings;
+
+/* Restore motion preferences before the lazy settings tab is opened. */
+(function restoreMotionPresentation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('codeinw_motion_settings_v1') || '{}');
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+    const clamp = (value, min, max, fallback) => {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+    };
+    const intensity = clamp(saved.intensity, 0, 100, 85);
+    const speed = clamp(saved.speed, 60, 150, 100);
+    const root = document.documentElement;
+    root.style.setProperty('--cw-motion-intensity', String(intensity / 100));
+    root.style.setProperty('--cw-motion-speed', String(speed / 100));
+    root.style.setProperty('--cw-motion-shift', (5 * intensity / 100).toFixed(2) + 'px');
+    root.style.setProperty('--cw-motion-start-opacity', String(1 - (0.65 * intensity / 100)));
+    root.style.setProperty('--cw-motion-popover-shift', (5 * intensity / 100).toFixed(2) + 'px');
+    root.style.setProperty('--cw-motion-popover-scale', String(1 - (0.01 * intensity / 100)));
+    root.classList.toggle('cw-motion-pages-off', saved.pages === false);
+    root.classList.toggle('cw-motion-popups-off', saved.popups === false);
+    root.classList.toggle('cw-motion-interactions-off', saved.interactions === false);
+    root.classList.toggle('cw-motion-caret-off', saved.caret === false);
+  } catch (_) {}
+})();
 setTimeout(loadAmbientSettings, 200);
