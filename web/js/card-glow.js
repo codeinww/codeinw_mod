@@ -1,27 +1,22 @@
-/* codeinw — cursor-reactive dashboard card lighting (WebView-compatible) */
+/* codeinw — cursor-following perimeter light for application cards */
 (function () {
   'use strict';
 
-  var rootSelector = '#tab-dashboard';
-  var cardSelector = '.card, .hero-card, .panel, .milestone-card';
+  var cardSelector = '.card, .hero-card, .panel, .token-card';
   var activeCard = null;
   var rafId = 0;
   var pointerX = 0;
   var pointerY = 0;
-  /* This is a direct, user-driven pointer cue rather than an autoplay animation.
-     Keep it available in reduced-motion environments; CSS removes easing there. */
 
   function closestCard(target) {
     if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') return null;
-    var card = target.closest(cardSelector);
-    return card && card.closest(rootSelector) ? card : null;
+    return target.closest(cardSelector);
   }
 
   function clearCard(card) {
     if (!card) return;
     card.removeAttribute('data-cw-glow');
-    card.style.removeProperty('--cw-glow-x');
-    card.style.removeProperty('--cw-glow-y');
+    card.style.removeProperty('--cw-glow-angle');
   }
 
   function clearActive() {
@@ -42,10 +37,14 @@
     }
     var rect = activeCard.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    var x = Math.max(0, Math.min(100, (pointerX - rect.left) / rect.width * 100));
-    var y = Math.max(0, Math.min(100, (pointerY - rect.top) / rect.height * 100));
-    activeCard.style.setProperty('--cw-glow-x', x.toFixed(1) + '%');
-    activeCard.style.setProperty('--cw-glow-y', y.toFixed(1) + '%');
+
+    /* CSS conic-gradient starts at 12 o'clock and advances clockwise.
+       Aim its bright 300-degree segment toward the pointer's nearest radial edge. */
+    var dx = pointerX - (rect.left + rect.width / 2);
+    var dy = pointerY - (rect.top + rect.height / 2);
+    var pointerAngle = Math.atan2(dx, -dy) * 180 / Math.PI;
+    var gradientStart = (pointerAngle - 300 + 360) % 360;
+    activeCard.style.setProperty('--cw-glow-angle', gradientStart.toFixed(1) + 'deg');
   }
 
   function scheduleRender() {
@@ -80,8 +79,6 @@
     clearActive();
   }
 
-  /* Pointer events cover modern WebViews; mouse events provide a fallback
-     for embedded Chromium builds with incomplete PointerEvent support. */
   document.addEventListener('pointermove', handleMove, true);
   document.addEventListener('pointerout', handleLeave, true);
   document.addEventListener('mousemove', handleMove, true);
