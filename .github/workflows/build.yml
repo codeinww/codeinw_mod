@@ -73,7 +73,34 @@ jobs:
           node --check web/tabs/settings.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Syntax-check every standalone frontend script, including less-used tools.
-          $scriptFiles = Get-ChildItem -Path "web/js", "web/tabs" -Filter "*.js" -File
+          # core-1.js ... core-6.js are intentionally partial fragments; their
+          # complete concatenation is checked above and must not be checked alone.
+          $scriptFiles = @(
+            Get-ChildItem -Path "web/js" -Filter "*.js" -File | Where-Object { $_.Name -notmatch '^core-\d+\.js
+
+      - name: Build EXE
+        run: pyinstaller --noconfirm --clean codeinw.spec
+
+      - name: Verify build output
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/codeinw.exe")) { throw "No se generó dist/codeinw.exe" }
+          if ((Get-Item "dist/codeinw.exe").Length -lt 5000000) { throw "El EXE generado es demasiado pequeño" }
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          files: dist/codeinw.exe
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ }
+            Get-ChildItem -Path "web/tabs" -Filter "*.js" -File
+          )
           foreach ($scriptFile in $scriptFiles) {
             node --check $scriptFile.FullName
             if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax error: $($scriptFile.FullName)" }
