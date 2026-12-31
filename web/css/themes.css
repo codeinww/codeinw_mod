@@ -342,3 +342,70 @@ html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titan
 html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) .btn.danger:hover {
   background:color-mix(in srgb,var(--bg) 75%,#ef4444 25%) !important;
 }
+
+
+/* Interface polish: shared across themes; visual only. */
+@keyframes cwCursorBlink {
+  0%, 44%, 100% { opacity: 1; }
+  50%, 88% { opacity: 0.16; }
+}
+#splashScreen .code-cursor {
+  display: inline-block;
+  animation: cwCursorBlink 1.15s steps(1, end) infinite;
+}
+#splashScreen .splash-login-btn {
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+#splashScreen .splash-login-btn:focus-visible,
+#splashScreen input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Keep the existing ambient controls and their opacity/speed variables. */
+#ambientGlow .ambient-center {
+  background: radial-gradient(ellipse 72% 58% at var(--ambient-x, 50%) var(--ambient-y, 45%), var(--accent-soft) 0%, transparent 72%);
+}
+#ambientGlow .ambient-edges {
+  background: radial-gradient(ellipse 45% 32% at 0% 0%, var(--accent-soft), transparent 70%),
+    radial-gradient(ellipse 45% 32% at 100% 0%, var(--accent-soft), transparent 70%),
+    radial-gradient(ellipse 40% 28% at 0% 100%, var(--accent-soft), transparent 70%),
+    radial-gradient(ellipse 40% 28% at 100% 100%, var(--accent-soft), transparent 70%);
+}
+
+/* Animate entry without changing layout or navigation state. */
+@keyframes cwPanelEnter {
+  from { opacity: .45; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tab.active { animation: cwPanelEnter .22s cubic-bezier(.2,.7,.25,1) both; }
+html[data-layout="upbar"] #railNav .nav-item,
+.upbar .upbar-item {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+html[data-layout="upbar"] #railNav .nav-item:hover,
+.upbar .upbar-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+html[data-layout="upbar"] #railNav .nav-item.active {
+  box-shadow: inset 3px 0 0 var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-layout="upbar"] #railNav .nav-item.active .nav-label {
+  color: var(--text);
+}
+.card, .hero-card, .panel {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+@media (hover: hover) {
+  .card:hover, .hero-card:hover, .panel:hover {
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 12%, transparent),
+      0 4px 20px color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #splashScreen .code-cursor, .tab.active { animation: none !important; }
+  #ambientGlow .ambient-center, #ambientGlow .ambient-edges { animation: none !important; }
+  html[data-layout="upbar"] #railNav .nav-item, .upbar .upbar-item,
+  .card, .hero-card, .panel { transition: none !important; }
+}
