@@ -596,14 +596,14 @@ html :is(.sp-progress-fill,.progress-fill,.prog-fill) {
   display:inline-block;
   color:inherit;
   text-shadow:0 0 12px color-mix(in srgb,currentColor 40%,transparent);
-  animation:cwLoginCaretBlink 1.05s step-end infinite !important;
+  animation:cwLoginCaretBlink .62s steps(1, end) infinite !important;
   pointer-events:none;
 }
 /* Explicit in-app motion preference controls this caret. Do not let the
    operating-system reduced-motion flag silently cancel the requested login cue. */
 @media (prefers-reduced-motion:reduce) {
   #splashScreen .splash-logo .code-cursor {
-    animation:cwLoginCaretBlink 1.05s steps(1, end) infinite !important;
+    animation:cwLoginCaretBlink .62s steps(1, end) infinite !important;
   }
 }
 html.micro-anim-off #splashScreen .splash-logo .code-cursor {
@@ -611,46 +611,41 @@ html.micro-anim-off #splashScreen .splash-logo .code-cursor {
 }
 
 
-/* Cursor-reactive edge lighting — dashboard surfaces only. */
-#tab-dashboard :is(.card, .hero-card, .panel, .milestone-card) {
-  position: relative;
-  isolation: isolate;
+/* Cursor-reactive perimeter lighting for cards across the application.
+   The conic highlight is clipped to the 1px border itself: no interior light blob. */
+html :is(.card,.hero-card,.panel,.token-card) {
+  position:relative;
+  isolation:isolate;
 }
-#tab-dashboard :is(.card, .hero-card, .panel, .milestone-card)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  border: 1px solid color-mix(in srgb, var(--accent) 0%, transparent);
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
+html :is(.card,.hero-card,.panel,.token-card)::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:4;
+  border:1px solid transparent;
+  border-radius:inherit;
+  padding:0;
+  pointer-events:none;
+  opacity:0;
   background:
-    radial-gradient(240px circle at var(--cw-glow-x, 50%) var(--cw-glow-y, 50%),
-      color-mix(in srgb, var(--accent) 16%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 7%, transparent) 38%,
-      transparent 76%);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
-    0 0 18px color-mix(in srgb, var(--accent) 8%, transparent);
-  transition: opacity .24s cubic-bezier(.22,.7,.25,1), border-color .24s ease, box-shadow .24s ease;
+    linear-gradient(transparent,transparent) padding-box,
+    conic-gradient(
+      from var(--cw-glow-angle, 0deg),
+      transparent 0deg,
+      transparent 266deg,
+      color-mix(in srgb,var(--accent) 10%,transparent) 282deg,
+      color-mix(in srgb,var(--accent) 88%,transparent) 300deg,
+      color-mix(in srgb,var(--accent) 48%,transparent) 316deg,
+      transparent 334deg,
+      transparent 360deg
+    ) border-box;
+  box-shadow:0 0 9px color-mix(in srgb,var(--accent) 10%,transparent);
+  transition:opacity .16s ease;
 }
-#tab-dashboard :is(.card, .hero-card, .panel, .milestone-card)[data-cw-glow="active"]::after {
-  opacity: 1;
-  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
-    0 0 22px color-mix(in srgb, var(--accent) 13%, transparent);
+html :is(.card,.hero-card,.panel,.token-card)[data-cw-glow="active"]::after {
+  opacity:1;
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 18%,transparent);
 }
-@media (hover: hover) {
-  #tab-dashboard :is(.card, .hero-card, .panel, .milestone-card):hover::after {
-    opacity: .62;
-    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  /* Keep the requested pointer-follow edge cue, but remove its easing. */
-  #tab-dashboard :is(.card, .hero-card, .panel, .milestone-card)::after {
-    transition: none !important;
-  }
+@media (prefers-reduced-motion:reduce) {
+  html :is(.card,.hero-card,.panel,.token-card)::after { transition:none !important; }
 }
