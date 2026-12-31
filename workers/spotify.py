@@ -65,7 +65,7 @@ async def _query_smtc_spotify_async():
         position_ms = 0
         duration_ms = 0
         try:
-            timeline = session.get_timeline_properties()
+            timeline = target.get_timeline_properties()
             if timeline:
                 position_ms = int(getattr(timeline, "position", 0).total_seconds() * 1000) if getattr(timeline, "position", None) else 0
                 start = getattr(timeline, "start_time", None)

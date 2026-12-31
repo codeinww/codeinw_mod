@@ -301,7 +301,10 @@ return "ok"
                 # normalize keys for UI
                 out = {
                     "listening": True,
-                    "playing": bool(api_st.get("playing")),
+                    # Spotify Web API can briefly return a cached paused state while
+                    # Windows SMTC already reports active playback. Do not regress
+                    # the live dock/play button during that short synchronization gap.
+                    "playing": bool(api_st.get("playing")) or bool(local.get("playing")),
                     "track": api_st.get("track") or api_st.get("title") or "",
                     "artist": api_st.get("artist") or "",
                     "album": api_st.get("album") or "",

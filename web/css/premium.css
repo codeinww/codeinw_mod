@@ -2105,3 +2105,79 @@ textarea:focus {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Refined motion layer: quick, restrained transitions that preserve the OLED layout. */
+html[data-layout="upbar"] .tab.active {
+  animation: codeinw-panel-enter .22s cubic-bezier(.22, 1, .36, 1) both !important;
+  transform-origin: 50% 0;
+}
+@keyframes codeinw-panel-enter {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.card,
+.hero-card,
+.panel,
+.token-card,
+.patcher-row,
+.cp-user-card,
+.hb-row,
+.nav-item,
+.upbar-item {
+  transition:
+    background-color .18s ease,
+    border-color .2s ease,
+    box-shadow .22s ease,
+    color .16s ease,
+    transform .2s cubic-bezier(.22, 1, .36, 1) !important;
+}
+.btn,
+.sp-btn,
+.pm-btn {
+  transition:
+    background-color .16s ease,
+    border-color .18s ease,
+    color .16s ease,
+    box-shadow .2s ease,
+    transform .18s cubic-bezier(.22, 1, .36, 1) !important;
+}
+html[data-layout="upbar"] .spotify-dock-pill {
+  transition:
+    border-color .2s ease,
+    box-shadow .24s ease,
+    background-color .2s ease,
+    transform .24s cubic-bezier(.22, 1, .36, 1) !important;
+}
+html[data-layout="upbar"] .spotify-dock-pill.show {
+  animation: codeinw-spotify-enter .28s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes codeinw-spotify-enter {
+  from { opacity: 0; transform: translate3d(0, 7px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+#spotifyPopover.show,
+#accountPopover.show {
+  animation: codeinw-popover-enter .22s cubic-bezier(.22, 1, .36, 1) both !important;
+  transform-origin: bottom left;
+}
+@keyframes codeinw-popover-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.sp-album,
+#spotifyDockArt,
+#spAlbumArt {
+  transition: opacity .22s ease, transform .28s cubic-bezier(.22, 1, .36, 1) !important;
+}
+.spotify-dock-pill.show:hover {
+  box-shadow: 0 10px 26px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="upbar"] .tab.active,
+  html[data-layout="upbar"] .spotify-dock-pill.show,
+  #spotifyPopover.show,
+  #accountPopover.show {
+    animation: none !important;
+  }
+}

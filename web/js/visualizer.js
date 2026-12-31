@@ -264,9 +264,20 @@
     statePollBusy = true;
     try {
       const api = window.pywebview && window.pywebview.api;
-      if (api && api.spotify_state) applySpotifyState(await api.spotify_state());
-    } catch (_) {
+      if (api && api.spotify_state) {
+        const state = await api.spotify_state();
+        // Keep the player UI alive even if the first Python event was sent
+        // before the WebView finished loading. actualizar_spotify_ui is wrapped
+        // below so it also updates the visualizer's playback state.
+        if (state && typeof window.actualizar_spotify_ui === "function") {
+          window.actualizar_spotify_ui(state);
+        } else {
+          applySpotifyState(state);
+        }
+      }
+    } catch (error) {
       setStatus("No se pudo leer el estado de Spotify", true);
+      console.warn("[visualizer] Spotify state poll failed:", error);
     } finally {
       statePollBusy = false;
     }

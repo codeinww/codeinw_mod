@@ -473,10 +473,14 @@ if __name__ == "__main__":
                 """)
             except Exception:
                 traceback.print_exc()
+            finally:
+                # The page and its Spotify UI handler are now available. Starting
+                # the worker earlier can lose its first event and leave the dock blank.
+                worker = _ns.get("spotify_local_worker")
+                if worker and not _ns.get("_spotify_worker_started", False):
+                    _ns["_spotify_worker_started"] = True
+                    threading.Thread(target=worker, daemon=True, name="codeinw-spotify").start()
 
-        worker = _ns.get("spotify_local_worker")
-        if worker:
-            threading.Thread(target=worker, daemon=True).start()
         print("Window created. Starting webview...")
         webview.start(_boot, debug=False)
     except Exception:

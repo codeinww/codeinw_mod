@@ -52,7 +52,7 @@
       const label = artist ? `${track} — ${artist}` : track;
       lastSpotifyText = label;
       txt.textContent = track;
-      if (dockArtist) dockArtist.textContent = artist || sp.album || (sp.playing ? 'Reproduciendo ahora' : 'En pausa');
+      if (dockArtist) dockArtist.textContent = artist || sp.album || '';
       if (popTrack) popTrack.textContent = track;
       if (popArtist) popArtist.textContent = artist || sp.album || 'Spotify';
       if (popStatus) popStatus.style.display = 'none';
