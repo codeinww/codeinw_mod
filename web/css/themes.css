@@ -466,3 +466,30 @@ html :is(.progress-fill,.prog-fill,.sp-progress-fill) {
   }
   html[data-layout="upbar"] #railNav .nav-item:hover .nav-icon-svg { transform:none; }
 }
+
+/* Global ambient light: screen remains visible over OLED black.
+   Existing --ambient-opacity and speed controls remain authoritative. */
+#ambientGlow { mix-blend-mode:screen; }
+#ambientGlow .ambient-center {
+  background:radial-gradient(ellipse 78% 62% at var(--ambient-x,50%) var(--ambient-y,45%),
+    color-mix(in srgb,var(--accent) 22%,transparent),transparent 72%);
+  filter:blur(36px);
+}
+#ambientGlow .ambient-edges {
+  background:radial-gradient(ellipse 46% 34% at 0% 0%,var(--accent-soft),transparent 70%),
+    radial-gradient(ellipse 46% 34% at 100% 0%,var(--accent-soft),transparent 70%),
+    radial-gradient(ellipse 44% 30% at 0% 100%,var(--accent-soft),transparent 70%),
+    radial-gradient(ellipse 44% 30% at 100% 100%,var(--accent-soft),transparent 70%);
+}
+/* Keep the existing loading UI; refine only its error/retry presentation. */
+.page-load-error {
+  display:flex; flex-direction:column; align-items:flex-start; gap:14px;
+  padding:20px; border:1px solid var(--border); border-radius:var(--radius,14px);
+  background:var(--card); color:var(--text-dim); line-height:1.5;
+}
+.page-load-error .btn { align-self:flex-start; }
+html.no-tab-anim .tab.active, html.micro-anim-off .tab.active { animation:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .tab.active { animation:none !important; }
+  #ambientGlow .ambient-center, #ambientGlow .ambient-edges { animation:none !important; }
+}
