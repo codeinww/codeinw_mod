@@ -270,25 +270,50 @@ setInterval(async () => {
   } catch (_) {}
 }, 2500);
 
+
+let ambientMouse = { x: 50, y: 45 };
+let ambientTarget = { x: 50, y: 45 };
+
 function setAmbientIntensity(v) {
   const n = Math.max(0, Math.min(100, Number(v) || 0));
-  document.documentElement.style.setProperty('--ambient-intensity', (n / 100).toFixed(2));
-  document.getElementById('ambientIntensityVal').textContent = n + '%';
+  document.documentElement.style.setProperty('--ambient-opacity', (n / 100 * 0.8).toFixed(2));
+  const el = document.getElementById('ambientIntensityVal');
+  if (el) el.textContent = n + '%';
   localStorage.setItem('codeinw_ambient_intensity', n);
 }
+
 function setAmbientSpeed(v) {
-  const n = Math.max(4, Math.min(20, Number(v) || 8));
+  const n = Math.max(4, Math.min(20, Number(v) || 10));
   document.documentElement.style.setProperty('--ambient-speed', n + 's');
-  document.getElementById('ambientSpeedVal').textContent = n + 's';
+  const el = document.getElementById('ambientSpeedVal');
+  if (el) el.textContent = n + 's';
   localStorage.setItem('codeinw_ambient_speed', n);
 }
+
+function updateAmbientMouse(e) {
+  const rect = document.documentElement.getBoundingClientRect();
+  ambientTarget.x = ((e.clientX - rect.left) / rect.width) * 100;
+  ambientTarget.y = ((e.clientY - rect.top) / rect.height) * 100;
+}
+
+function animateAmbient() {
+  ambientMouse.x += (ambientTarget.x - ambientMouse.x) * 0.03;
+  ambientMouse.y += (ambientTarget.y - ambientMouse.y) * 0.03;
+  document.documentElement.style.setProperty('--ambient-x', ambientMouse.x.toFixed(1) + '%');
+  document.documentElement.style.setProperty('--ambient-y', ambientMouse.y.toFixed(1) + '%');
+  requestAnimationFrame(animateAmbient);
+}
+
 function loadAmbientSettings() {
   const i = localStorage.getItem('codeinw_ambient_intensity');
   const s = localStorage.getItem('codeinw_ambient_speed');
   if (i) setAmbientIntensity(i);
   if (s) setAmbientSpeed(s);
+  document.addEventListener('mousemove', updateAmbientMouse);
+  animateAmbient();
 }
+
 window.setAmbientIntensity = setAmbientIntensity;
 window.setAmbientSpeed = setAmbientSpeed;
 window.loadAmbientSettings = loadAmbientSettings;
-setTimeout(loadAmbientSettings, 100);
+setTimeout(loadAmbientSettings, 200);
