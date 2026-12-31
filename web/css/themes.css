@@ -611,40 +611,38 @@ html.micro-anim-off #splashScreen .splash-logo .code-cursor {
 }
 
 
-/* Cursor-reactive perimeter lighting for cards across the application.
-   The conic highlight is clipped to the 1px border itself: no interior light blob. */
+/* Cursor-following edge light: the mask removes the entire card interior.
+   Only a narrow arc on the perimeter is visible; no center glow or spotlight. */
 html :is(.card,.hero-card,.panel,.token-card) {
   position:relative;
-  isolation:isolate;
 }
 html :is(.card,.hero-card,.panel,.token-card)::after {
   content:"";
   position:absolute;
   inset:0;
   z-index:4;
-  border:1px solid transparent;
+  box-sizing:border-box;
+  padding:1px;
   border-radius:inherit;
-  padding:0;
   pointer-events:none;
   opacity:0;
-  background:
-    linear-gradient(transparent,transparent) padding-box,
-    conic-gradient(
-      from var(--cw-glow-angle, 0deg),
-      transparent 0deg,
-      transparent 266deg,
-      color-mix(in srgb,var(--accent) 10%,transparent) 282deg,
-      color-mix(in srgb,var(--accent) 88%,transparent) 300deg,
-      color-mix(in srgb,var(--accent) 48%,transparent) 316deg,
-      transparent 334deg,
-      transparent 360deg
-    ) border-box;
-  box-shadow:0 0 9px color-mix(in srgb,var(--accent) 10%,transparent);
-  transition:opacity .16s ease;
+  background:conic-gradient(
+    from var(--cw-glow-angle, 0deg),
+    transparent 0deg 330deg,
+    color-mix(in srgb,var(--accent) 18%,transparent) 338deg,
+    color-mix(in srgb,var(--accent) 82%,white 18%) 348deg,
+    color-mix(in srgb,var(--accent) 32%,transparent) 358deg,
+    transparent 360deg
+  );
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  filter:drop-shadow(0 0 2px color-mix(in srgb,var(--accent) 28%,transparent));
+  transition:opacity .12s ease;
 }
 html :is(.card,.hero-card,.panel,.token-card)[data-cw-glow="active"]::after {
   opacity:1;
-  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 18%,transparent);
 }
 @media (prefers-reduced-motion:reduce) {
   html :is(.card,.hero-card,.panel,.token-card)::after { transition:none !important; }
