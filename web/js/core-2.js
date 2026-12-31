@@ -214,14 +214,43 @@
   function showToast(objOrTitle, message = '', level = 'info') {
     if (!document.getElementById('setToasts')?.checked) return;
     let title = objOrTitle;
-    if (typeof objOrTitle === 'object' && objOrTitle !== null) { title = objOrTitle.title || 'Info'; message = objOrTitle.message || ''; level = objOrTitle.level || 'info'; }
+    if (typeof objOrTitle === 'object' && objOrTitle !== null) {
+      title = objOrTitle.title || 'Info'; message = objOrTitle.message || ''; level = objOrTitle.level || 'info';
+    }
     const stack = document.getElementById('toastStack');
+    if (!stack) return;
+    const kind = ['success', 'warn', 'stalker', 'info', 'error'].includes(level) ? level : 'info';
+    const icons = {
+      success: '<path d="m5 12 4 4L19 6"/>',
+      warn: '<path d="M12 8v5m0 4h.01"/><path d="M10.3 4.8 2.8 18a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L13.7 4.8a2 2 0 0 0-3.4 0Z"/>',
+      error: '<path d="m7 7 10 10M17 7 7 17"/>',
+      stalker: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+      info: '<path d="M12 11v5m0-9h.01"/><circle cx="12" cy="12" r="9"/>'
+    };
     const el = document.createElement('div');
-    el.className = `toast ${level}`;
-    el.innerHTML = `<div class="toast-t">${escapeHtml(title)}</div><div class="toast-m">${escapeHtml(message)}</div>`;
+    el.className = 'toast ' + kind;
+    el.setAttribute('role', kind === 'warn' || kind === 'error' ? 'alert' : 'status');
+    el.innerHTML = '<span class="toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[kind] + '</svg></span>' +
+      '<div class="toast-content"><div class="toast-t"></div><div class="toast-m"></div></div>' +
+      '<button type="button" class="toast-close" aria-label="Cerrar notificación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span class="toast-progress" aria-hidden="true"></span>';
+    el.querySelector('.toast-t').textContent = String(title || 'Info');
+    const msg = el.querySelector('.toast-m');
+    msg.textContent = String(message || '');
+    if (!message) msg.hidden = true;
+    const duration = kind === 'warn' || kind === 'error' ? 6000 : 4200;
+    el.style.setProperty('--toast-duration', duration + 'ms');
+    let timer, closing = false;
+    function dismiss() {
+      if (closing) return;
+      closing = true;
+      clearTimeout(timer);
+      el.classList.add('toast-leaving');
+      setTimeout(() => el.remove(), 220);
+    }
+    el.querySelector('.toast-close').addEventListener('click', dismiss);
     stack.appendChild(el);
-    if (level === 'stalker') playTone(880, 0.11);
-    setTimeout(() => el.remove(), 4200);
+    if (kind === 'stalker') playTone(880, 0.11);
+    timer = setTimeout(dismiss, duration);
   }
 
   let selectedSavedIdx = null;
