@@ -237,3 +237,19 @@ html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titan
 html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.milestone-track-fill,.milestone-level-item.is-current .milestone-level-indicator) {
   background:var(--accent) !important; box-shadow:0 0 9px var(--accent-soft) !important;
 }
+
+/* Dashboard and dock surfaces have more specific legacy OLED rules. */
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) #tab-dashboard :is(.dash-discord-facts,.milestone-card) {
+  background:var(--theme-panel),var(--card) !important;
+  border-color:var(--border) !important;
+  box-shadow:var(--theme-shadow) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(#accountPopover.show,#spotifyPopover.show,#splashPicker) {
+  background:var(--bg-elev) !important; border-color:var(--border-strong) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) #accountPopover.show .saved-account-card {
+  background:var(--card) !important; border-color:var(--border) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) #accountPopover.show .saved-account-card:is(:hover,.current-account) {
+  background:var(--accent-soft) !important; border-color:var(--edge-hi) !important;
+}
