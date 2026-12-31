@@ -1,5 +1,5 @@
 // settings.js — settings tab logic
-const CODEINW_THEMES = new Set(['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber']);
+const CODEINW_THEMES = new Set(['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber', 'liquid-glass', 'neon-cyber', 'titanium', 'crimson']);
 
 async function loadVersion() {
   const el = document.getElementById("appVersion");
