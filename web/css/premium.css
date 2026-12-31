@@ -2181,3 +2181,177 @@ html[data-layout="upbar"] .spotify-dock-pill.show {
     animation: none !important;
   }
 }
+
+
+/* Organized rail navigation — keeps the original rows and OLED treatment,
+   while adding quiet category rhythm and persistent quick shortcuts. */
+html[data-layout="upbar"] #railNav {
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 3px 2px 10px !important;
+}
+html[data-layout="upbar"] #railNav .rail-nav-group {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+html[data-layout="upbar"] #railNav .rail-nav-group.is-in-section {
+  display: flex;
+  animation: codeinw-rail-group-enter .18s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes codeinw-rail-group-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html[data-layout="upbar"] #railNav .rail-nav-group-label {
+  padding: 11px 9px 5px;
+  margin: 0 3px 1px;
+  color: rgba(255,255,255,.30);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .17em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  user-select: none;
+}
+html[data-layout="upbar"] #railNav .rail-nav-group:first-of-type .rail-nav-group-label {
+  padding-top: 3px;
+}
+html[data-layout="upbar"] #railNav .rail-nav-group + .rail-nav-group {
+  margin-top: 5px;
+}
+html[data-layout="upbar"] #railNav .rail-nav-group .nav-item.is-in-section {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 34px;
+  box-sizing: border-box;
+}
+html[data-layout="upbar"] #railNav .nav-item.is-in-section .nav-left {
+  flex: 1 1 auto;
+  width: auto !important;
+  min-width: 0;
+}
+html[data-layout="upbar"] #railNav .nav-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(255,255,255,.42);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .16s ease, color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+html[data-layout="upbar"] #railNav .nav-item:hover .nav-pin,
+html[data-layout="upbar"] #railNav .nav-pin.is-pinned,
+html[data-layout="upbar"] #railNav .nav-pin:focus-visible {
+  opacity: 1;
+}
+html[data-layout="upbar"] #railNav .nav-pin svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  fill: transparent;
+}
+html[data-layout="upbar"] #railNav .nav-pin.is-pinned {
+  color: rgba(255,255,255,.92);
+}
+html[data-layout="upbar"] #railNav .nav-pin.is-pinned svg {
+  fill: rgba(255,255,255,.16);
+}
+html[data-layout="upbar"] #railNav .nav-pin:hover {
+  color: #fff;
+  background: rgba(255,255,255,.07);
+  border-color: rgba(255,255,255,.10);
+  transform: translateY(-1px);
+}
+html[data-layout="upbar"] #railNav .rail-quick-access {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 2px 9px;
+  padding: 0 0 11px;
+  border-bottom: 1px solid rgba(255,255,255,.065);
+  animation: codeinw-rail-group-enter .2s cubic-bezier(.22,1,.36,1) both;
+}
+html[data-layout="upbar"] #railNav .rail-quick-access[hidden] {
+  display: none !important;
+}
+html[data-layout="upbar"] #railNav .rail-quick-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 8px 5px;
+  color: rgba(255,255,255,.36);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .16em;
+  line-height: 1.2;
+}
+html[data-layout="upbar"] #railNav .rail-quick-mode {
+  color: rgba(255,255,255,.22);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: .12em;
+}
+html[data-layout="upbar"] #railNav .rail-quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html[data-layout="upbar"] #railNav .rail-quick-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 31px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: rgba(255,255,255,.018);
+  color: rgba(255,255,255,.68);
+  text-align: left;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+html[data-layout="upbar"] #railNav .rail-quick-item:hover {
+  background: rgba(255,255,255,.055);
+  border-color: rgba(255,255,255,.09);
+  color: #fff;
+  transform: translateX(1px);
+}
+html[data-layout="upbar"] #railNav .rail-quick-item .nav-icon-svg {
+  display: block !important;
+  flex: 0 0 15px;
+  width: 15px !important;
+  height: 15px !important;
+  opacity: .66;
+}
+html[data-layout="upbar"] #railNav .rail-quick-item:hover .nav-icon-svg {
+  opacity: 1;
+}
+html[data-layout="classic"] #railNav .rail-nav-group {
+  display: contents !important;
+}
+html[data-layout="classic"] #railNav .rail-nav-group-label,
+html[data-layout="classic"] #railNav .rail-quick-access {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="upbar"] #railNav .rail-nav-group.is-in-section,
+  html[data-layout="upbar"] #railNav .rail-quick-access {
+    animation: none !important;
+  }
+}
