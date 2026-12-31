@@ -11,7 +11,7 @@ html:not(.micro-anim-off) .tab.active {
   transform-origin: 50% 0;
 }
 @keyframes cw-page-enter {
-  from { opacity: .35; transform: translate3d(0, 5px, 0); }
+  from { opacity: var(--cw-motion-start-opacity, .35); transform: translate3d(0, var(--cw-motion-shift, 5px), 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 /* Keep text and icons opaque; animate only surface properties. */
@@ -32,7 +32,7 @@ html:not(.micro-anim-off) :is(#spotifyPopover.show,#accountPopover.show) {
   transform-origin: bottom left;
 }
 @keyframes cw-popover-enter {
-  from { opacity: 0; transform: translate3d(0, 5px, 0) scale(.99); }
+  from { opacity: var(--cw-motion-start-opacity, 0); transform: translate3d(0, var(--cw-motion-popover-shift, 5px), 0) scale(var(--cw-motion-popover-scale, .99)); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 /* Respect both the existing in-app switch and system accessibility settings. */
@@ -302,6 +302,10 @@ html :is(.btn,.sp-btn,.pm-btn,.nav-item,.upbar-item):is(:disabled,[aria-disabled
 html {
   --cw-motion-speed: 1;
   --cw-motion-intensity: .85;
+  --cw-motion-shift: 4.25px;
+  --cw-motion-start-opacity: .4475;
+  --cw-motion-popover-shift: 4.25px;
+  --cw-motion-popover-scale: .9915;
   --motion-fast: calc(130ms * var(--cw-motion-speed));
   --motion-normal: calc(210ms * var(--cw-motion-speed));
   --motion-page: calc(260ms * var(--cw-motion-speed));
