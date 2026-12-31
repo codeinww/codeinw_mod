@@ -584,3 +584,24 @@ html.micro-anim-off :is(.btn,.splash-login-btn,.win-btn):active { transform:none
 html :is(.sp-progress-fill,.progress-fill,.prog-fill) {
   transition-timing-function:var(--cw-motion-ease);
 }
+
+/* Login wordmark: a crisp terminal underscore, independent of the logo glow.
+   The glyph remains in flow so blinking never shifts the wordmark. */
+@keyframes cwLoginCaretBlink {
+  0%, 48% { opacity:1; }
+  49%, 99% { opacity:0; }
+  100% { opacity:1; }
+}
+#splashScreen .splash-logo .code-cursor {
+  display:inline-block;
+  color:inherit;
+  text-shadow:0 0 12px color-mix(in srgb,currentColor 40%,transparent);
+  animation:cwLoginCaretBlink 1.05s step-end infinite !important;
+  pointer-events:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  #splashScreen .splash-logo .code-cursor { animation:none !important; opacity:1; }
+}
+html.micro-anim-off #splashScreen .splash-logo .code-cursor {
+  animation:none !important; opacity:1;
+}
