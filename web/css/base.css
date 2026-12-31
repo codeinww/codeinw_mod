@@ -94,7 +94,7 @@
   .tb-left, .tb-right { display: flex; align-items: center; gap: 10px; }
   .handle-chip { -webkit-app-region: no-drag; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); background: #08080a; border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; cursor: pointer; transition: 0.15s; }
   .handle-chip:hover { color: #fff; border-color: var(--border-strong); background: #0e0e12; }
-  .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 17px; line-height: 1; cursor: pointer; -webkit-app-region: no-drag; color: #ffffff; transition: color 0.18s ease; }
+  .brand { font-weight: 800; letter-spacing: 0.035em; font-size: 22px; line-height: 1; cursor: pointer; -webkit-app-region: no-drag; color: #ffffff; transition: color 0.18s ease; }
   .brand:hover { color: var(--accent); }
   .win-controls { display: flex; gap: 5px; -webkit-app-region: no-drag; }
   .win-btn { width: 30px; height: 28px; border: 1px solid transparent; background: transparent; color: var(--text-dim); border-radius: 7px; cursor: pointer; font-size: 12px; transition: 0.15s ease; }
