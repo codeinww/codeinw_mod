@@ -8,13 +8,8 @@
   var rafId = 0;
   var pointerX = 0;
   var pointerY = 0;
-  var reducedMotion = false;
-
-  try {
-    reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  } catch (_) {}
-
-  if (reducedMotion) return;
+  /* This is a direct, user-driven pointer cue rather than an autoplay animation.
+     Keep it available in reduced-motion environments; CSS removes easing there. */
 
   function closestCard(target) {
     if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') return null;
