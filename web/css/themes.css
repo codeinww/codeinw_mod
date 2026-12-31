@@ -599,8 +599,12 @@ html :is(.sp-progress-fill,.progress-fill,.prog-fill) {
   animation:cwLoginCaretBlink 1.05s step-end infinite !important;
   pointer-events:none;
 }
+/* Explicit in-app motion preference controls this caret. Do not let the
+   operating-system reduced-motion flag silently cancel the requested login cue. */
 @media (prefers-reduced-motion:reduce) {
-  #splashScreen .splash-logo .code-cursor { animation:none !important; opacity:1; }
+  #splashScreen .splash-logo .code-cursor {
+    animation:cwLoginCaretBlink 1.05s steps(1, end) infinite !important;
+  }
 }
 html.micro-anim-off #splashScreen .splash-logo .code-cursor {
   animation:none !important; opacity:1;
@@ -645,8 +649,8 @@ html.micro-anim-off #splashScreen .splash-logo .code-cursor {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Keep the requested pointer-follow edge cue, but remove its easing. */
   #tab-dashboard :is(.card, .hero-card, .panel, .milestone-card)::after {
-    display: none !important;
     transition: none !important;
   }
 }
