@@ -34,16 +34,17 @@
     <button class="btn sm" data-theme-choice="amber" onclick="setTheme('amber')">Amber</button>
   </div>
   <div class="card" style="margin-top:12px">
-    <h3>Iluminación ambiental</h3>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
-      <label style="font-size:12px;color:#999">Intensidad</label>
-      <input type="range" id="ambientIntensity" min="0" max="100" value="40" oninput="setAmbientIntensity(this.value)" style="flex:1">
-      <span id="ambientIntensityVal" style="font-size:11px;color:#777;width:30px">40%</span>
+    <h3 style="margin-bottom:4px">Iluminación ambiental</h3>
+    <p style="font-size:11px;color:#666;margin-bottom:12px">Halo dinámico que sigue el cursor y se adapta al tema</p>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <label style="font-size:12px;color:#999;width:70px">Intensidad</label>
+      <input type="range" id="ambientIntensity" min="0" max="100" value="50" oninput="setAmbientIntensity(this.value)" style="flex:1;accent-color:#fff">
+      <span id="ambientIntensityVal" style="font-size:11px;color:#888;width:36px;text-align:right">50%</span>
     </div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
-      <label style="font-size:12px;color:#999">Velocidad</label>
-      <input type="range" id="ambientSpeed" min="4" max="20" value="8" oninput="setAmbientSpeed(this.value)" style="flex:1">
-      <span id="ambientSpeedVal" style="font-size:11px;color:#777;width:30px">8s</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <label style="font-size:12px;color:#999;width:70px">Velocidad</label>
+      <input type="range" id="ambientSpeed" min="4" max="20" value="10" oninput="setAmbientSpeed(this.value)" style="flex:1;accent-color:#fff">
+      <span id="ambientSpeedVal" style="font-size:11px;color:#888;width:36px;text-align:right">10s</span>
     </div>
   </div>
   </div>
