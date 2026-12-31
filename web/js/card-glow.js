@@ -43,7 +43,7 @@
     var dx = pointerX - (rect.left + rect.width / 2);
     var dy = pointerY - (rect.top + rect.height / 2);
     var pointerAngle = Math.atan2(dx, -dy) * 180 / Math.PI;
-    var gradientStart = (pointerAngle - 300 + 360) % 360;
+    var gradientStart = (pointerAngle - 348 + 360) % 360;
     activeCard.style.setProperty('--cw-glow-angle', gradientStart.toFixed(1) + 'deg');
   }
 
@@ -81,8 +81,6 @@
 
   document.addEventListener('pointermove', handleMove, true);
   document.addEventListener('pointerout', handleLeave, true);
-  document.addEventListener('mousemove', handleMove, true);
-  document.addEventListener('mouseout', handleLeave, true);
   window.addEventListener('blur', clearActive);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) clearActive();
