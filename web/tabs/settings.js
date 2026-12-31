@@ -205,6 +205,9 @@ if (particleSwitch) particleSwitch.checked = window.__particlesEnabled !== false
 
     root.style.setProperty('--cw-motion-intensity', String(settings.intensity / 100));
     root.style.setProperty('--cw-motion-speed', String(settings.speed / 100));
+    root.style.setProperty('--motion-fast', (130 * settings.speed / 100) + 'ms');
+    root.style.setProperty('--motion-normal', (210 * settings.speed / 100) + 'ms');
+    root.style.setProperty('--motion-page', (260 * settings.speed / 100) + 'ms');
     root.style.setProperty('--cw-motion-shift', (5 * settings.intensity / 100).toFixed(2) + 'px');
     root.style.setProperty('--cw-motion-start-opacity', String(1 - (0.65 * settings.intensity / 100)));
     root.style.setProperty('--cw-motion-popover-shift', (5 * settings.intensity / 100).toFixed(2) + 'px');
