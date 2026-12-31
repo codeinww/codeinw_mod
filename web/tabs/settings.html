@@ -21,18 +21,25 @@
 
 <div class="card" style="margin-bottom:12px">
   <h3>Apariencia</h3>
-  <label>Tema</label>
-  <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
-    <button class="btn sm" data-theme-choice="oled" onclick="setTheme('oled')">Black OLED</button>
-    <button class="btn sm" data-theme-choice="matte" onclick="setTheme('matte')">Matte</button>
-    <button class="btn sm" data-theme-choice="graphite" onclick="setTheme('graphite')">Graphite</button>
-    <button class="btn sm" data-theme-choice="rose" onclick="setTheme('rose')">Rose</button>
-    <button class="btn sm" data-theme-choice="red" onclick="setTheme('red')">Red</button>
-    <button class="btn sm" data-theme-choice="blue" onclick="setTheme('blue')">Blue</button>
-    <button class="btn sm" data-theme-choice="purple" onclick="setTheme('purple')">Purple</button>
-    <button class="btn sm" data-theme-choice="green" onclick="setTheme('green')">Green</button>
-    <button class="btn sm" data-theme-choice="amber" onclick="setTheme('amber')">Amber</button>
+  <label>Temas completos</label>
+  <div class="theme-gallery" aria-label="Temas visuales">
+    <button type="button" class="theme-tile" data-theme-choice="oled" onclick="setTheme('oled')" aria-pressed="false"><span class="theme-preview" data-preview="oled" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Obsidian Premium</span><small>OLED · Negro y plata</small></button>
+    <button type="button" class="theme-tile" data-theme-choice="liquid-glass" onclick="setTheme('liquid-glass')" aria-pressed="false"><span class="theme-preview" data-preview="liquid-glass" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Liquid Glass</span><small>Cristal · Azul frío</small></button>
+    <button type="button" class="theme-tile" data-theme-choice="neon-cyber" onclick="setTheme('neon-cyber')" aria-pressed="false"><span class="theme-preview" data-preview="neon-cyber" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Neon Cyber</span><small>Neón · Violeta</small></button>
+    <button type="button" class="theme-tile" data-theme-choice="titanium" onclick="setTheme('titanium')" aria-pressed="false"><span class="theme-preview" data-preview="titanium" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Titanium</span><small>Metal · Grafito</small></button>
+    <button type="button" class="theme-tile" data-theme-choice="crimson" onclick="setTheme('crimson')" aria-pressed="false"><span class="theme-preview" data-preview="crimson" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Crimson</span><small>Carmesí · Negro</small></button>
   </div>
+  <details class="legacy-themes"><summary>Paletas clásicas</summary><div class="row" style="flex-wrap:wrap;gap:6px;margin:8px 0">
+<button class="btn sm" data-theme-choice="obsidian" onclick="setTheme('obsidian')">Obsidian</button>
+<button class="btn sm" data-theme-choice="matte" onclick="setTheme('matte')">Matte</button>
+<button class="btn sm" data-theme-choice="graphite" onclick="setTheme('graphite')">Graphite</button>
+<button class="btn sm" data-theme-choice="rose" onclick="setTheme('rose')">Rose</button>
+<button class="btn sm" data-theme-choice="red" onclick="setTheme('red')">Red</button>
+<button class="btn sm" data-theme-choice="blue" onclick="setTheme('blue')">Blue</button>
+<button class="btn sm" data-theme-choice="purple" onclick="setTheme('purple')">Purple</button>
+<button class="btn sm" data-theme-choice="green" onclick="setTheme('green')">Green</button>
+<button class="btn sm" data-theme-choice="amber" onclick="setTheme('amber')">Amber</button>
+  </div></details>
   <div class="card" style="margin-top:12px">
     <h3 style="margin-bottom:4px">Iluminación ambiental</h3>
     <p style="font-size:11px;color:#666;margin-bottom:12px">Halo dinámico que sigue el cursor y se adapta al tema</p>
