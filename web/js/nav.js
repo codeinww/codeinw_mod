@@ -9,11 +9,6 @@
   };
   window.SECTION_MAP = SECTION_MAP;
   let current = 'home';
-  let currentTab = (document.querySelector('#railNav .nav-item.active') || {}).dataset?.tab || 'dashboard';
-  const PIN_STORAGE_KEY = 'codeinw_nav_pins_v1';
-  const RECENT_STORAGE_KEY = 'codeinw_nav_recent_v1';
-  const MAX_PINS = 4;
-  const MAX_RECENTS = 6;
   const NAV_GROUPS = {
     home: [
       { label: 'OVERVIEW', tabs: ['dashboard', 'analytics'] },
@@ -37,24 +32,6 @@
       { label: 'SYSTEM', tabs: ['settings'] },
     ],
   };
-  function readTabList(key, limit) {
-    try {
-      const value = JSON.parse(localStorage.getItem(key) || '[]');
-      if (!Array.isArray(value)) return [];
-      return [...new Set(value.filter((tab) =>
-        typeof tab === 'string' && /^[a-z0-9_-]{1,48}$/i.test(tab)
-      ))].slice(0, limit);
-    } catch (_) {
-      return [];
-    }
-  }
-  let pinnedTabs = readTabList(PIN_STORAGE_KEY, MAX_PINS);
-  let recentTabs = readTabList(RECENT_STORAGE_KEY, MAX_RECENTS);
-
-  function findNavItem(tab) {
-    return Array.from(document.querySelectorAll('#railNav .nav-item'))
-      .find((item) => item.getAttribute('data-tab') === tab) || null;
-  }
   function sectionForTab(tab, node) {
     const ownSection = node && node.getAttribute('data-section');
     if (ownSection) return ownSection;
@@ -62,92 +39,6 @@
       if ((info.tabs || []).includes(tab)) return section;
     }
     return 'home';
-  }
-  function syncPinButton(item) {
-    const tab = item && item.getAttribute('data-tab');
-    const button = item && item.querySelector('.nav-pin');
-    if (!button) return;
-    const pinned = pinnedTabs.includes(tab);
-    button.classList.toggle('is-pinned', pinned);
-    button.setAttribute('aria-pressed', pinned ? 'true' : 'false');
-    button.setAttribute('aria-label', (pinned ? 'Quitar ' : 'Fijar ') + (item.querySelector('.nav-label')?.textContent.trim() || tab) + (pinned ? ' de acceso rápido' : ' en acceso rápido'));
-    button.title = pinned ? 'Quitar de acceso rápido' : 'Fijar en acceso rápido';
-  }
-  function ensurePinButton(item) {
-    if (!item || item.querySelector('.nav-pin')) return;
-    const tab = item.getAttribute('data-tab');
-    if (!tab) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'nav-pin';
-    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.75 5.57 6.15.9-4.45 4.34 1.05 6.13L12 17.05l-5.5 2.89 1.05-6.13L3.1 9.47l6.15-.9L12 3z"/></svg>';
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      togglePin(tab);
-    });
-    item.appendChild(button);
-    syncPinButton(item);
-  }
-  function togglePin(tab) {
-    const index = pinnedTabs.indexOf(tab);
-    if (index >= 0) pinnedTabs.splice(index, 1);
-    else {
-      if (pinnedTabs.length >= MAX_PINS) pinnedTabs.shift();
-      pinnedTabs.push(tab);
-    }
-    try { localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(pinnedTabs)); } catch (_) {}
-    document.querySelectorAll('#railNav .nav-item').forEach(syncPinButton);
-    refreshQuickAccess();
-  }
-  function rememberRecent(tab) {
-    recentTabs = [tab, ...recentTabs.filter((item) => item !== tab)].slice(0, MAX_RECENTS);
-    try { localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentTabs)); } catch (_) {}
-    refreshQuickAccess();
-  }
-  function navigateToTab(tab) {
-    const item = findNavItem(tab);
-    if (!item) return;
-    const section = sectionForTab(tab, item);
-    if (section !== current) window.selectSection(section, true);
-    doSwitchTab(tab);
-  }
-  function refreshQuickAccess() {
-    const region = document.getElementById('railQuickAccess');
-    if (!region) return;
-    const source = pinnedTabs.length
-      ? pinnedTabs.filter((tab) => tab !== currentTab)
-      : recentTabs.filter((tab) => tab !== currentTab).slice(0, 3);
-    const entries = source.map((tab) => ({ tab, item: findNavItem(tab) })).filter((entry) => entry.item);
-    region.replaceChildren();
-    region.hidden = entries.length === 0;
-    if (!entries.length) return;
-
-    const heading = document.createElement('div');
-    heading.className = 'rail-quick-heading';
-    const title = document.createElement('span');
-    title.textContent = 'QUICK ACCESS';
-    const mode = document.createElement('span');
-    mode.className = 'rail-quick-mode';
-    mode.textContent = pinnedTabs.length ? 'PINNED' : 'RECENT';
-    heading.append(title, mode);
-
-    const list = document.createElement('div');
-    list.className = 'rail-quick-list';
-    entries.forEach(({ tab, item }) => {
-      const shortcut = document.createElement('button');
-      shortcut.type = 'button';
-      shortcut.className = 'rail-quick-item';
-      shortcut.title = item.querySelector('.nav-label')?.textContent.trim() || tab;
-      const icon = item.querySelector('.nav-icon-svg');
-      if (icon) shortcut.appendChild(icon.cloneNode(true));
-      const label = document.createElement('span');
-      label.textContent = item.querySelector('.nav-label')?.textContent.trim() || tab;
-      shortcut.appendChild(label);
-      shortcut.addEventListener('click', () => navigateToTab(tab));
-      list.appendChild(shortcut);
-    });
-    region.append(heading, list);
   }
   function renderRailGroups(section) {
     const rail = document.getElementById('railNav');
@@ -158,7 +49,6 @@
     let maxOrder = items.reduce((max, item) => Math.max(max, Number(item.dataset.railOrder) || 0), 0);
     items.forEach((item) => {
       if (!item.dataset.railOrder) item.dataset.railOrder = String(++maxOrder);
-      ensurePinButton(item);
     });
     items.sort((a, b) => Number(a.dataset.railOrder) - Number(b.dataset.railOrder));
 
@@ -175,11 +65,6 @@
     });
 
     rail.replaceChildren();
-    const quick = document.createElement('div');
-    quick.id = 'railQuickAccess';
-    quick.className = 'rail-quick-access';
-    rail.appendChild(quick);
-
     const sections = [...Object.keys(NAV_GROUPS), ...new Set(Array.from(buckets.values()).map((group) => group.section))];
     const rendered = new Set();
     sections.forEach((itemSection) => {
@@ -205,7 +90,6 @@
         rail.appendChild(wrapper);
       });
     });
-    refreshQuickAccess();
   }
 
   let tabSwitchSequence = 0;
@@ -226,12 +110,9 @@
     if (sequence !== tabSwitchSequence) return false;
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
     document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.getAttribute('data-tab') === name));
-    currentTab = name;
-    rememberRecent(name);
     return true;
   }
   window.switchTab = doSwitchTab;
-  window.refreshRailGroups = function () { renderRailGroups(current || 'home'); };
 
   window.selectSection = function (section, keepTab) {
     if (!SECTION_MAP[section]) section = 'home';
@@ -286,6 +167,10 @@
   }
 
   function boot() {
+    try {
+      localStorage.removeItem('codeinw_nav_pins_v1');
+      localStorage.removeItem('codeinw_nav_recent_v1');
+    } catch (_) {}
     let mode = 'upbar';
     try {
       mode = localStorage.getItem('codeinw_layout') || 'upbar';
