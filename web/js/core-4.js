@@ -228,7 +228,7 @@
       <button class="btn sm danger" onclick="deleteCpTemplate(${i})">✕</button>`).join('');
   }
 
-  const CODEINW_THEME_NAMES = new Set(['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber']);
+  const CODEINW_THEME_NAMES = new Set(['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber', 'liquid-glass', 'neon-cyber', 'titanium', 'crimson']);
   function applyThemePalette(name) {
     const theme = CODEINW_THEME_NAMES.has(name) ? name : 'oled';
     const root = document.documentElement;
