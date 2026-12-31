@@ -23,7 +23,7 @@
       if (typeof window.setCardTransparency === 'function') {
         window.setCardTransparency(savedCardTransparency, false);
       }
-      const validThemes = ['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber'];
+      const validThemes = ['oled', 'obsidian', 'matte', 'graphite', 'rose', 'red', 'blue', 'purple', 'green', 'amber', 'liquid-glass', 'neon-cyber', 'titanium', 'crimson'];
       let explicitTheme = '';
       try { explicitTheme = localStorage.getItem('codeinw_theme') || ''; } catch (_) {}
       if (validThemes.includes(explicitTheme)) {
