@@ -192,3 +192,48 @@ html[data-theme="crimson"] :is(.card,.hero-card,.panel) {
 html[data-theme="crimson"] :is(.btn.primary,.splash-login-btn) {
   background:linear-gradient(135deg,#702131,#3e101b) !important; color:#fff1f3 !important;
 }
+
+/* DM picker: same row language as Cerrar DMs; selection remains interactive. */
+#cleanDmPicker.clean-dm-picker {
+  display:block; max-height:360px; overflow:auto; padding:0;
+  background:transparent; border:0; border-radius:0; color:var(--text-dim);
+}
+#cleanDmPicker .clean-dm-option {
+  width:100%; text-align:left; cursor:pointer; font:inherit;
+}
+#cleanDmPicker .clean-dm-kind { flex:none; color:var(--text-dim); font-size:11px; }
+#cleanDmPicker .clean-dm-option:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+#cleanDmPicker .clean-dm-option.selected { border-color:var(--accent) !important; }
+#cleanDmPicker .clean-dm-option.selected .token-card-name { color:var(--accent) !important; }
+
+/* The profile, milestones and remote lists previously used fixed black surfaces.
+   Keep the original Obsidian appearance; recolor only the full visual themes. */
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.profile-lookup-card,.profile-summary-card,.milestone-card,.profile-empty-state,.milestone-levels-panel,.patch-confirm-card) {
+  background:var(--theme-panel),var(--card) !important;
+  border-color:var(--border) !important;
+  color:var(--text);
+  box-shadow:var(--theme-shadow) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.remote-list-card,.clean-dm-option,.token-card,.cp-user-card,.hb-row,.client-row,.patcher-row) {
+  background:var(--theme-panel),var(--card) !important;
+  border-color:var(--border) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.remote-list-card,.clean-dm-option,.token-card,.cp-user-card,.hb-row,.client-row,.patcher-row):is(:hover,.selected) {
+  background:var(--accent-soft) !important;
+  border-color:var(--edge-hi) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.remote-list-avatar,.milestone-empty,.milestone-placeholder,.pf-avatar,.pf-banner) {
+  background-color:var(--bg) !important; border-color:var(--border) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.remote-list-avatar-fallback,.remote-list-card .token-card-name,.clean-dm-option .token-card-name,.token-card-name,.user-preview-name) {
+  color:var(--text) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.remote-list-footer,.remote-list-loading,.clean-dm-kind,.profile-empty-state,.user-preview-sub) {
+  color:var(--text-dim) !important; border-color:var(--border) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.milestone-track) {
+  background:var(--bg) !important; border-color:var(--border) !important;
+}
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(.milestone-track-fill,.milestone-level-item.is-current .milestone-level-indicator) {
+  background:var(--accent) !important; box-shadow:0 0 9px var(--accent-soft) !important;
+}
