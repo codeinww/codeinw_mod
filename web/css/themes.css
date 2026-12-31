@@ -647,3 +647,19 @@ html :is(.card,.hero-card,.panel,.token-card)[data-cw-glow="active"]::after {
 @media (prefers-reduced-motion:reduce) {
   html :is(.card,.hero-card,.panel,.token-card)::after { transition:none !important; }
 }
+
+/* Header wordmark caret: same steady terminal blink as the login logo. */
+html .titlebar .brand .brand-cursor {
+  display:inline-block;
+  animation:cwLoginCaretBlink .62s steps(1,end) infinite !important;
+  pointer-events:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  html .titlebar .brand .brand-cursor {
+    animation:cwLoginCaretBlink .62s steps(1,end) infinite !important;
+  }
+}
+html.micro-anim-off .titlebar .brand .brand-cursor {
+  animation:none !important;
+  opacity:1;
+}
