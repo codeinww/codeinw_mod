@@ -269,3 +269,26 @@ setInterval(async () => {
     if (el && r && r.status) el.textContent = r.status;
   } catch (_) {}
 }, 2500);
+
+function setAmbientIntensity(v) {
+  const n = Math.max(0, Math.min(100, Number(v) || 0));
+  document.documentElement.style.setProperty('--ambient-intensity', (n / 100).toFixed(2));
+  document.getElementById('ambientIntensityVal').textContent = n + '%';
+  localStorage.setItem('codeinw_ambient_intensity', n);
+}
+function setAmbientSpeed(v) {
+  const n = Math.max(4, Math.min(20, Number(v) || 8));
+  document.documentElement.style.setProperty('--ambient-speed', n + 's');
+  document.getElementById('ambientSpeedVal').textContent = n + 's';
+  localStorage.setItem('codeinw_ambient_speed', n);
+}
+function loadAmbientSettings() {
+  const i = localStorage.getItem('codeinw_ambient_intensity');
+  const s = localStorage.getItem('codeinw_ambient_speed');
+  if (i) setAmbientIntensity(i);
+  if (s) setAmbientSpeed(s);
+}
+window.setAmbientIntensity = setAmbientIntensity;
+window.setAmbientSpeed = setAmbientSpeed;
+window.loadAmbientSettings = loadAmbientSettings;
+setTimeout(loadAmbientSettings, 100);
