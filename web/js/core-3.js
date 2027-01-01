@@ -206,7 +206,12 @@
     try {
       data = data || {};
       const splash = document.getElementById('splashScreen');
-      if (splash) { splash.classList.add('hidden'); splash.style.display = 'none'; }
+      if (splash) {
+        splash.inert = true;
+        splash.setAttribute('aria-hidden', 'true');
+        splash.classList.add('hidden');
+        splash.style.display = 'none';
+      }
       if (typeof setAccountSwitchingState === 'function') setAccountSwitchingState(false);
       const sb = document.getElementById('switchBanner');
       if (sb) { sb.classList.remove('show'); sb.classList.remove('is-visible'); sb.style.display = 'none'; }
@@ -343,6 +348,8 @@
     // Keep splash visible for first login so user can retry
     const splash = document.getElementById('splashScreen');
     if (splash && !document.getElementById('statusPill')?.classList.contains('ok')) {
+      splash.inert = false;
+      splash.setAttribute('aria-hidden', 'false');
       splash.classList.remove('hidden');
       splash.style.display = '';
     }
@@ -369,7 +376,15 @@
     window.__currentProfilePromise = null;
     const dockBadges = document.getElementById('dockBadges'); if (dockBadges) dockBadges.innerHTML = '';
     window.dispatchEvent(new CustomEvent('codeinw:account-offline'));
-    if (showSplash) document.getElementById('splashScreen').classList.remove('hidden');
+    if (showSplash) {
+      const splash = document.getElementById('splashScreen');
+      if (splash) {
+        splash.inert = false;
+        splash.setAttribute('aria-hidden', 'false');
+        splash.classList.remove('hidden');
+        splash.style.display = '';
+      }
+    }
     addLog('Sesión desconectada');
   }
 
