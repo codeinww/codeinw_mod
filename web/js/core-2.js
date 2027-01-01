@@ -490,6 +490,46 @@
     if (days < 30) return "Última sesión · hace " + days + " días";
     return "Última sesión · " + date.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
   }
+  function splashAddAccountMarkup() {
+    return '<div class="splash-add-account-wrap" id="splashAddAccountWrap">' +
+      '<button type="button" class="splash-add-account-trigger" onclick="toggleSplashAddAccount(event)" aria-label="Añadir cuenta" aria-expanded="false" title="Añadir cuenta">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' +
+      '<input id="splashManualToken" class="sensitive" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="token" aria-label="Token de acceso" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();splashLoginAction();}">' +
+      '</div>';
+  }
+  function closeSplashAddAccount() {
+    const box = document.getElementById("splashTokenList");
+    const wrap = document.getElementById("splashAddAccountWrap");
+    const trigger = wrap && wrap.querySelector(".splash-add-account-trigger");
+    const input = document.getElementById("splashManualToken");
+    if (wrap) wrap.classList.remove("is-open");
+    if (box) box.classList.remove("has-add-open");
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("aria-label", "Añadir cuenta");
+      trigger.title = "Añadir cuenta";
+    }
+    if (input) input.value = "";
+  }
+  window.closeSplashAddAccount = closeSplashAddAccount;
+  function toggleSplashAddAccount(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const box = document.getElementById("splashTokenList");
+    const wrap = document.getElementById("splashAddAccountWrap");
+    if (!box || !wrap) return;
+    if (wrap.classList.contains("is-open")) { closeSplashAddAccount(); return; }
+    closeSplashSavedAccount();
+    wrap.classList.add("is-open");
+    box.classList.add("has-add-open");
+    const trigger = wrap.querySelector(".splash-add-account-trigger");
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", "true");
+      trigger.setAttribute("aria-label", "Cerrar añadir cuenta");
+      trigger.title = "Cerrar";
+    }
+    requestAnimationFrame(() => document.getElementById("splashManualToken")?.focus());
+  }
+  window.toggleSplashAddAccount = toggleSplashAddAccount;
 
   function closeSplashSavedAccount() {
     expandedSplashSavedIdx = null;
@@ -508,14 +548,56 @@
   }
   window.closeSplashSavedAccount = closeSplashSavedAccount;
 
+  function syncSplashSavedAccountProfile(account, profile) {
+    if (!account || !profile || !profile.ok) return;
+    const id = String(account.id || profile.id || "");
+    if (!id) return;
+    const avatarUrl = String(profile.avatar || "").trim();
+    if (/^https:\/\//i.test(avatarUrl)) account.avatar_url = avatarUrl;
+    const box = document.getElementById("splashTokenList");
+    if (!box) return;
+    box.querySelectorAll(".splash-saved-account").forEach(card => {
+      if (String(card.dataset.accountId || "") !== id) return;
+      const photo = card.querySelector(".saved-account-photo");
+      if (photo && /^https:\/\//i.test(avatarUrl)) {
+        let image = photo.querySelector("img.token-av");
+        let fallback = photo.querySelector(".token-av-placeholder");
+        if (!image) {
+          image = document.createElement("img");
+          image.className = "token-av"; image.alt = "";
+          image.loading = "lazy"; image.decoding = "async";
+          photo.prepend(image);
+        }
+        if (!fallback) {
+          fallback = document.createElement("span");
+          fallback.className = "token-av-placeholder";
+          fallback.setAttribute("aria-hidden", "true");
+          fallback.textContent = String(account.username || account.global_name || "·").trim().charAt(0).toUpperCase() || "·";
+          photo.appendChild(fallback);
+        }
+        fallback.hidden = true;
+        image.hidden = false;
+        image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+        if (image.getAttribute("src") !== avatarUrl) image.src = avatarUrl;
+      }
+      if (expandedSplashSavedIdx !== Number(card.dataset.idx)) return;
+      const displayName = card.querySelector(".splash-account-display");
+      const handle = card.querySelector(".splash-account-handle");
+      const badgeRow = card.querySelector(".splash-account-badges");
+      if (displayName && (profile.name || profile.global_name)) displayName.textContent = profile.name || profile.global_name;
+      if (handle && profile.username) handle.textContent = "@" + profile.username;
+      if (badgeRow) {
+        badgeRow.innerHTML = accountBadgeHtml(profile, "splash-account-badge");
+        badgeRow.classList.toggle("has-badges", !!badgeRow.innerHTML);
+      }
+    });
+  }
   function toggleSplashSavedAccount(idx) {
     const index = Number(idx);
     const account = cachedSavedAccounts[index];
     if (!account) return;
-    if (expandedSplashSavedIdx === index) {
-      closeSplashSavedAccount();
-      return;
-    }
+    if (expandedSplashSavedIdx === index) { closeSplashSavedAccount(); return; }
+    closeSplashAddAccount();
     expandedSplashSavedIdx = index;
     const picker = document.getElementById("splashPicker");
     const box = document.getElementById("splashTokenList");
@@ -531,54 +613,49 @@
         if (details) details.setAttribute("aria-hidden", active ? "false" : "true");
       });
     }
-
     const id = String(account.id || "");
     const cached = accountProfileCache[id];
-    const badgeRow = document.getElementById("splashAccountBadges-" + index);
-    const displayName = document.getElementById("splashAccountName-" + index);
-    const handle = document.getElementById("splashAccountHandle-" + index);
-    const applyProfile = profile => {
-      if (expandedSplashSavedIdx !== index || !profile || !profile.ok) return;
-      if (displayName && (profile.name || profile.global_name)) displayName.textContent = profile.name || profile.global_name;
-      if (handle && profile.username) handle.textContent = "@" + profile.username;
-      if (badgeRow) {
-        badgeRow.innerHTML = accountBadgeHtml(profile, "splash-account-badge");
-        badgeRow.classList.toggle("has-badges", !!badgeRow.innerHTML);
-      }
-    };
-    if (cached) applyProfile(cached);
-    else if (badgeRow) badgeRow.classList.remove("has-badges");
-    resolveAccountProfile(account).then(applyProfile);
+    if (cached) syncSplashSavedAccountProfile(account, cached);
+    resolveAccountProfile(account).then(profile => syncSplashSavedAccountProfile(account, profile));
   }
   window.toggleSplashSavedAccount = toggleSplashSavedAccount;
-
   document.addEventListener("click", event => {
-    if (expandedSplashSavedIdx === null) return;
     const box = document.getElementById("splashTokenList");
     if (box && box.contains(event.target)) return;
-    closeSplashSavedAccount();
+    if (expandedSplashSavedIdx !== null) closeSplashSavedAccount();
+    closeSplashAddAccount();
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && expandedSplashSavedIdx !== null) closeSplashSavedAccount();
+    if (event.key !== "Escape") return;
+    if (expandedSplashSavedIdx !== null) closeSplashSavedAccount();
+    closeSplashAddAccount();
   });
 
   function renderTokenCards(containerId, list) {
     const box = document.getElementById(containerId);
     if (!box) return;
-    if (containerId === "splashTokenList") closeSplashSavedAccount();
+    if (containerId === "splashTokenList") {
+      closeSplashSavedAccount();
+      closeSplashAddAccount();
+    }
     if (!list || !list.length) {
-      box.innerHTML = containerId === 'splashTokenList' ? '' : '<div class="saved-accounts-empty">No hay cuentas guardadas</div>';
-      if (containerId !== 'splashTokenList') selectedSavedIdx = null;
+      box.innerHTML = containerId === "splashTokenList" ? splashAddAccountMarkup() :
+        '<div class="saved-accounts-empty">No hay cuentas guardadas</div>';
+      if (containerId !== "splashTokenList") selectedSavedIdx = null;
       return;
     }
-    box.innerHTML = list.map((account, idx) => {
+    const cards = list.map((account, idx) => {
       const username = String(account.username || account.global_name || account.name || "account").trim();
       const displayName = String(account.global_name || account.display_name || username).trim();
       const id = String(account.id || "");
       const isCurrent = !!id && id === String(window.__currentUserId || "");
-      const avatar = account.avatar_url
-        ? '<img class="token-av" src="' + escapeHtml(account.avatar_url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">'
-        : '<span class="token-av token-av-placeholder" aria-hidden="true"></span>';
+      const cached = accountProfileCache[id];
+      const avatarUrl = String((cached && cached.avatar) || account.avatar_url || "").trim();
+      const initial = escapeHtml((displayName || username || "·").charAt(0).toUpperCase());
+      const imageMarkup = /^https:\/\//i.test(avatarUrl) ?
+        '<img class="token-av" src="' + escapeHtml(avatarUrl) + '" alt="" loading="lazy" decoding="async">' : "";
+      const avatar = '<span class="saved-account-photo">' + imageMarkup +
+        '<span class="token-av-placeholder"' + (imageMarkup ? ' hidden' : '') + ' aria-hidden="true">' + initial + '</span></span>';
       const presenceState = normalizeAccountPresence(window.__accountPresenceState || "unknown");
       const presenceLabel = ACCOUNT_PRESENCE_LABELS[presenceState];
       const hasPresence = isCurrent && ["online", "idle", "dnd", "invisible"].includes(presenceState);
@@ -586,28 +663,28 @@
         (hasPresence ? '<span class="saved-account-status-dot ' + presenceState + '" role="img" aria-label="' +
           escapeHtml(presenceLabel) + '" title="' + escapeHtml(presenceLabel) + '">' + (ACCOUNT_PRESENCE_ICONS[presenceState] || '') + '</span>' : '') +
         '</span>';
-      const cached = accountProfileCache[id];
-      if (containerId === 'splashTokenList') {
+      if (containerId === "splashTokenList") {
         const lastSeen = formatSavedAccountLastSeen(account.last_login);
         const badges = cached ? accountBadgeHtml(cached, "splash-account-badge") : "";
         return '<div class="token-card saved-account-card splash-saved-account' + (isCurrent ? " current-account" : "") +
           '" data-idx="' + idx + '" data-account-id="' + escapeHtml(id) + '"' +
-          ' role="group" tabindex="0" aria-expanded="false" aria-label="Cuenta guardada ' + escapeHtml(username) + '"' +
+          ' role="button" tabindex="0" aria-expanded="false" aria-label="Mostrar cuenta ' + escapeHtml(username) + '"' +
           ' onclick="toggleSplashSavedAccount(' + idx + ')"' +
           ' onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();toggleSplashSavedAccount(' + idx + ')}"' +
-          ' title="' + escapeHtml(username) + '">' +
-          avatarMarkup +
+          ' title="' + escapeHtml(username) + '">' + avatarMarkup +
           '<div class="splash-account-expanded" aria-hidden="true">' +
             '<button type="button" class="splash-account-close" onclick="event.stopPropagation();closeSplashSavedAccount()" onkeydown="event.stopPropagation()" aria-label="Cerrar">×</button>' +
-            '<div class="splash-account-display" id="splashAccountName-' + idx + '">' + escapeHtml(displayName) + '</div>' +
-            '<div class="splash-account-handle" id="splashAccountHandle-' + idx + '">@' + escapeHtml(username) + '</div>' +
-            '<div class="splash-account-badges' + (badges ? ' has-badges' : '') + '" id="splashAccountBadges-' + idx + '">' + badges + '</div>' +
-            (lastSeen ? '<div class="splash-account-last-seen">' + escapeHtml(lastSeen) + '</div>' : '') +
-            '<div class="splash-account-actions">' +
-              '<button type="button" class="splash-account-login" onclick="event.stopPropagation();useSavedAccount(' + idx + ')" onkeydown="event.stopPropagation()">entrar<span>_</span></button>' +
-              '<button type="button" class="splash-account-remove" onclick="event.stopPropagation();deleteSavedAccount(' + idx + ')" onkeydown="event.stopPropagation()" title="Eliminar cuenta guardada" aria-label="Eliminar cuenta guardada">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="m6 7 1 14h10l1-14M9 7V4h6v3"/></svg>' +
-              '</button>' +
+            '<div class="splash-account-info">' +
+              '<div class="splash-account-display">' + escapeHtml(displayName) + '</div>' +
+              '<div class="splash-account-handle">@' + escapeHtml(username) + '</div>' +
+              '<div class="splash-account-badges' + (badges ? ' has-badges' : '') + '">' + badges + '</div>' +
+              (lastSeen ? '<div class="splash-account-last-seen">' + escapeHtml(lastSeen) + '</div>' : '') +
+              '<div class="splash-account-actions">' +
+                '<button type="button" class="splash-account-login" onclick="event.stopPropagation();useSavedAccount(' + idx + ')" onkeydown="event.stopPropagation()">entrar<span>_</span></button>' +
+                '<button type="button" class="splash-account-remove" onclick="event.stopPropagation();deleteSavedAccount(' + idx + ')" onkeydown="event.stopPropagation()" title="Eliminar cuenta guardada" aria-label="Eliminar cuenta guardada">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="m6 7 1 14h10l1-14M9 7V4h6v3"/></svg>' +
+                '</button>' +
+              '</div>' +
             '</div>' +
           '</div></div>';
       }
@@ -622,8 +699,13 @@
         '</span></span><button type="button" class="token-card-x" onclick="event.stopPropagation(); deleteSavedAccount(' +
         idx + ')" title="Quitar cuenta" aria-label="Quitar cuenta">×</button></div>';
     }).join("");
-
-    if (containerId !== 'splashTokenList') {
+    box.innerHTML = containerId === "splashTokenList" ? cards + splashAddAccountMarkup() : cards;
+    if (containerId === "splashTokenList") {
+      list.forEach(account => {
+        if (!account || !account.id || !account.token) return;
+        resolveAccountProfile(account).then(profile => syncSplashSavedAccountProfile(account, profile));
+      });
+    } else {
       list.forEach(account => {
         const id = String(account && account.id || "");
         if (!id || accountProfileCache[id]) return;
@@ -635,7 +717,6 @@
       });
     }
   }
-
   function selectSavedAccount(idx) {
     selectedSavedIdx = idx;
     document.querySelectorAll('.token-card').forEach((el) => {
@@ -646,7 +727,7 @@
 
   async function refreshSavedAccounts(containerId) {
     const box = document.getElementById(containerId);
-    if (box) box.innerHTML = containerId === 'splashTokenList' ? '' : 'Cargando cuentas guardadas...';
+    if (box) box.innerHTML = containerId === 'splashTokenList' ? splashAddAccountMarkup() : 'Cargando cuentas guardadas...';
     cachedSavedAccounts = await pyApi('listar_cuentas_guardadas') || [];
     renderTokenCards(containerId, cachedSavedAccounts);
   }
