@@ -4089,3 +4089,31 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   }
 }
 
+/* LOGIN — final visibility and edge cleanup for avatar-only bubbles */
+/* Remove the last pixel of the saved-account frame so only the circular
+   avatar is visible; the plus control remains independently outlined. */
+#splashTokenList > .splash-saved-account:not(.expanded) {
+  border: 0 !important;
+  border-color: transparent !important;
+  outline-offset: 4px;
+}
+#splashTokenList > .splash-saved-account:not(.expanded) > .saved-account-avatar {
+  border: 0 !important;
+  outline: 0 !important;
+}
+#splashTokenList > .splash-saved-account:not(.expanded) .saved-account-photo {
+  border: 0 !important;
+  outline: 0 !important;
+}
+#splashTokenList > .splash-saved-account:not(.expanded) img.token-av[hidden],
+#splashTokenList > .splash-saved-account.expanded img.token-av[hidden] {
+  display: none !important;
+}
+#splashTokenList > .splash-saved-account:not(.expanded) .token-av-placeholder[hidden],
+#splashTokenList > .splash-saved-account.expanded .token-av-placeholder[hidden] {
+  display: none !important;
+}
+#splashTokenList > .splash-saved-account:not(.expanded) img.token-av:not([hidden]) {
+  display: block !important;
+}
+
