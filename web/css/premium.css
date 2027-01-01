@@ -2367,3 +2367,40 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   transition: color 0.2s;
 }
 .splash-footer:hover { color: #888; }
+
+/* Splash picker clean */
+#splashPicker {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  max-width: 320px !important;
+}
+#splashManualToken {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #333 !important;
+  border-radius: 0 !important;
+  padding: 10px 0 !important;
+  font-size: 15px !important;
+  text-align: center;
+}
+#splashManualToken:focus {
+  border-bottom-color: #fff !important;
+  outline: none !important;
+}
+.splash-login-btn {
+  margin-top: 16px !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: 1px solid #333 !important;
+  border-radius: 8px !important;
+  padding: 10px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+.splash-login-btn:hover {
+  border-color: #fff !important;
+  background: rgba(255,255,255,0.05) !important;
+}
