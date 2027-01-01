@@ -9,6 +9,96 @@
   };
   window.SECTION_MAP = SECTION_MAP;
   let current = 'home';
+  let railIndicator = null;
+  let railIndicatorFrame = 0;
+  let railIndicatorLastTab = '';
+  let railIndicatorLastSection = '';
+  let railIndicatorResizeObserver = null;
+  const railObservedItems = new WeakSet();
+  const railReduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function ensureRailIndicator(rail) {
+    if (!rail) return null;
+    if (!railIndicator || railIndicator.ownerDocument !== document) {
+      railIndicator = rail.querySelector(':scope > .rail-selection-indicator');
+    }
+    if (!railIndicator) {
+      railIndicator = document.createElement('div');
+      railIndicator.className = 'rail-selection-indicator';
+      railIndicator.setAttribute('aria-hidden', 'true');
+    }
+    return railIndicator;
+  }
+
+  function observeRailGeometry(rail) {
+    if (!rail) return;
+    if (!railIndicatorResizeObserver && typeof ResizeObserver !== 'undefined') {
+      railIndicatorResizeObserver = new ResizeObserver(() => scheduleRailIndicator(false));
+      railIndicatorResizeObserver.observe(rail);
+    }
+    if (railIndicatorResizeObserver) {
+      rail.querySelectorAll('.nav-item[data-tab]').forEach((item) => {
+        if (railObservedItems.has(item)) return;
+        railObservedItems.add(item);
+        railIndicatorResizeObserver.observe(item);
+      });
+    }
+    if (!rail.dataset.indicatorScrollBound) {
+      rail.addEventListener('scroll', () => scheduleRailIndicator(false), { passive: true });
+      rail.dataset.indicatorScrollBound = '1';
+    }
+  }
+
+  function updateRailIndicator(animate) {
+    const rail = document.getElementById('railNav');
+    if (!rail) return;
+    const indicator = ensureRailIndicator(rail);
+    if (!indicator) return;
+    if (indicator.parentNode !== rail) rail.appendChild(indicator);
+
+    const active = rail.querySelector('.nav-item.active[data-tab]');
+    const rect = active && active.getBoundingClientRect();
+    const activeGroup = active && active.closest('.rail-nav-group');
+    const hiddenGroup = activeGroup && getComputedStyle(activeGroup).display === 'none';
+    if (!active || !rect || !rect.width || !rect.height ||
+        !active.getClientRects().length || getComputedStyle(active).display === 'none' || hiddenGroup) {
+      indicator.classList.remove('is-visible', 'is-moving');
+      railIndicatorLastTab = '';
+      railIndicatorLastSection = '';
+      rail.classList.add('has-rail-indicator');
+      return;
+    }
+
+    const railRect = rail.getBoundingClientRect();
+    const tab = active.getAttribute('data-tab') || '';
+    const section = current || 'home';
+    const changedSelection = !!railIndicatorLastTab &&
+      (railIndicatorLastTab !== tab || railIndicatorLastSection !== section);
+    const motionDisabled = (railReduceMotion && railReduceMotion.matches) ||
+      document.documentElement.classList.contains('micro-anim-off') ||
+      document.documentElement.classList.contains('cw-motion-interactions-off');
+    const shouldAnimate = !!(animate && changedSelection && !motionDisabled);
+
+    indicator.classList.toggle('is-moving', shouldAnimate);
+    indicator.style.width = Math.round(rect.width * 100) / 100 + 'px';
+    indicator.style.height = Math.round(rect.height * 100) / 100 + 'px';
+    indicator.style.transform =
+      'translate3d(' +
+      (rect.left - railRect.left - rail.clientLeft + rail.scrollLeft) + 'px,' +
+      (rect.top - railRect.top - rail.clientTop + rail.scrollTop) + 'px,0)';
+    indicator.classList.add('is-visible');
+    rail.classList.add('has-rail-indicator');
+    railIndicatorLastTab = tab;
+    railIndicatorLastSection = section;
+  }
+
+  function scheduleRailIndicator(animate = true) {
+    if (railIndicatorFrame) cancelAnimationFrame(railIndicatorFrame);
+    railIndicatorFrame = requestAnimationFrame(() => {
+      railIndicatorFrame = 0;
+      updateRailIndicator(animate);
+    });
+  }
   const NAV_GROUPS = {
     home: [
       { label: 'OVERVIEW', tabs: ['dashboard', 'analytics'] },
@@ -64,6 +154,7 @@
       buckets.get(key).items.push(item);
     });
 
+    const indicator = ensureRailIndicator(rail);
     rail.replaceChildren();
     const sections = [...Object.keys(NAV_GROUPS), ...new Set(Array.from(buckets.values()).map((group) => group.section))];
     const rendered = new Set();
@@ -90,6 +181,9 @@
         rail.appendChild(wrapper);
       });
     });
+    if (indicator) rail.appendChild(indicator);
+    observeRailGeometry(rail);
+    scheduleRailIndicator(false);
   }
 
   let tabSwitchSequence = 0;
@@ -101,6 +195,7 @@
     const nav = document.querySelector('.nav-item[data-tab="' + name + '"]');
     if (nav) nav.classList.add('active');
     if (host) host.classList.add('active');
+    scheduleRailIndicator(true);
     try {
       if (typeof loadTab === 'function') await loadTab(name);
     } catch (error) {
@@ -110,6 +205,7 @@
     if (sequence !== tabSwitchSequence) return false;
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
     document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.getAttribute('data-tab') === name));
+    scheduleRailIndicator(true);
     return true;
   }
   window.switchTab = doSwitchTab;
@@ -149,6 +245,7 @@
       document.querySelectorAll('#railNav .nav-item').forEach((n) => n.classList.add('is-in-section'));
       renderRailGroups(current || 'home');
     }
+    scheduleRailIndicator(false);
   };
 
   function bindUpbar() {
