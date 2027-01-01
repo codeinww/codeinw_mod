@@ -145,7 +145,7 @@
   window.__particleDensity = Number(localStorage.getItem('codeinw_rain_density') || '1') || 1;
   window.__ptSpeed = parseFloat(localStorage.getItem('codeinw_pt_speed') || '0.5') || 0.5;
   window.__ptGlow = parseFloat(localStorage.getItem('codeinw_pt_glow') || localStorage.getItem('codeinw_glow') || '0.65') || 0.65;
-  window.__particlesEnabled = localStorage.getItem('codeinw_pt_enabled') !== 'false' && localStorage.getItem('codeinw_particles_on') !== '0';
+  window.__particlesEnabled = localStorage.getItem('codeinw_pt_enabled') === 'true' || localStorage.getItem('codeinw_particles_on') === '1';
   try {
     const _bm = localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode');
     if (_bm) bgMode = _bm;
@@ -203,13 +203,21 @@
   window.__restartParticles = function(mode) {
     if (mode) bgMode = mode;
     seedParticles();
+    if (window.__particlesEnabled && bgMode !== 'off' && !particleLoopId) {
+      particleLoopId = requestAnimationFrame(drawBg);
+    }
   };
 
+  let particleLoopId = null;
   function drawBg(now = performance.now()) {
-    requestAnimationFrame(drawBg);
     if (!ctx || !canvas) return;
+    if (document.hidden || bgMode === 'off' || window.__particlesEnabled === false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particleLoopId = null;
+      return;
+    }
+    particleLoopId = requestAnimationFrame(drawBg);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (document.hidden || bgMode === 'off' || window.__particlesEnabled === false) return;
     const t = now * 0.0013;
     const sp = window.__ptSpeed || 0.5;
     const g = Math.min(1.8, Math.max(0.25, window.__ptGlow || 0.65));
