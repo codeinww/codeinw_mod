@@ -539,6 +539,8 @@
     const screen = document.getElementById("splashScreen");
     const box = document.getElementById("splashTokenList");
 
+    // Do not cancel the active close timer when another outside click arrives.
+    if (animate && box && box.classList.contains("is-closing")) return;
     if (splashAccountCloseTimer) {
       clearTimeout(splashAccountCloseTimer);
       splashAccountCloseTimer = null;
@@ -585,7 +587,7 @@
         box.classList.remove("is-closing");
         splashAccountCloseTimer = null;
       });
-    }, 190);
+    }, window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 190);
   }
   window.closeSplashSavedAccount = closeSplashSavedAccount;
 
