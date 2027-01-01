@@ -646,13 +646,11 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
 }
 
 
-/* =========================================================
-   LOGIN RESTORE — persistent branding + centered account row
-   Smooth size interpolation for the active card, with
-   position-only motion for the surrounding saved accounts.
-   ========================================================= */
 
-/* Keep the complete login identity visible in every account state. */
+/* =========================================================
+   LOGIN RESTORE — persistent branding + balanced account rows
+   Flex-wrap keeps every unselected account centered as a group.
+   ========================================================= */
 #splashScreen.has-account-expanded .splash-logo,
 #splashScreen.has-account-expanded .splash-footer,
 #splashScreen .splash-logo,
@@ -664,7 +662,6 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   pointer-events: auto !important;
 }
 
-/* The picker stays in the normal centered splash column. */
 #splashPicker.has-expanded {
   position: relative !important;
   inset: auto !important;
@@ -681,17 +678,13 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   animation: none !important;
 }
 
-/* Keep the selected card on its own centered row; all other
-   accounts remain visible together in a centered row below. */
+/* A full-width flex row for the selected card, then centered rows
+   for the remaining accounts. Every wrapped row is centered equally. */
 #splashTokenList.has-expanded {
   position: relative !important;
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, 48px) !important;
-  grid-template-rows: none !important;
-  grid-auto-flow: row !important;
-  grid-auto-rows: auto !important;
+  display: flex !important;
+  flex-flow: row wrap !important;
   align-items: center !important;
-  justify-items: center !important;
   justify-content: center !important;
   align-content: center !important;
   gap: 13px 12px !important;
@@ -705,8 +698,8 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   isolation: isolate;
 }
 
-/* Geometry interpolates instead of snapping; the JS FLIP only
-   supplies a short positional offset and never scales avatars. */
+/* The card itself animates its dimensions; the JS motion only offsets
+   the position of each account and never scales the avatar art. */
 #splashTokenList > .splash-saved-account {
   transition:
     width 380ms cubic-bezier(.2,.8,.2,1),
@@ -735,56 +728,72 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
     min-height 360ms cubic-bezier(.2,.8,.2,1),
     max-height 360ms cubic-bezier(.2,.8,.2,1) !important;
 }
+
+/* Selected account: its own centered line, with a more spacious identity card. */
 #splashTokenList.has-expanded > .splash-saved-account.expanded {
   position: relative !important;
   order: -1 !important;
-  grid-column: 1 / -1 !important;
-  grid-row: auto !important;
-  justify-self: center !important;
+  flex: none !important;
   align-self: center !important;
   display: grid !important;
-  grid-template-columns: 72px minmax(0,1fr) !important;
+  grid-template-columns: 76px minmax(0,1fr) !important;
   grid-template-rows: 1fr !important;
-  width: min(328px, calc(100vw - 48px)) !important;
-  min-width: min(328px, calc(100vw - 48px)) !important;
-  max-width: min(328px, calc(100vw - 48px)) !important;
-  height: 180px !important;
-  min-height: 180px !important;
-  max-height: 180px !important;
+  width: min(336px, calc(100vw - 48px)) !important;
+  min-width: min(336px, calc(100vw - 48px)) !important;
+  max-width: min(336px, calc(100vw - 48px)) !important;
+  height: 190px !important;
+  min-height: 190px !important;
+  max-height: 190px !important;
   margin: 0 !important;
-  padding: 17px 17px 15px 18px !important;
-  column-gap: 16px !important;
+  padding: 18px 18px 16px !important;
+  column-gap: 18px !important;
+  box-sizing: border-box !important;
   overflow: hidden !important;
-  border: 1px solid #343434 !important;
-  border-radius: 20px !important;
+  border: 1px solid #393939 !important;
+  border-radius: 21px !important;
   background: #000000 !important;
   box-shadow:
-    0 20px 58px rgba(0,0,0,.68),
-    inset 0 1px 0 rgba(255,255,255,.055) !important;
+    0 22px 62px rgba(0,0,0,.72),
+    inset 0 1px 0 rgba(255,255,255,.065),
+    inset 0 0 0 1px rgba(255,255,255,.012) !important;
   cursor: default !important;
   transform: none;
   transform-origin: center center !important;
 }
+#splashTokenList.has-expanded > .splash-saved-account.expanded::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+  pointer-events: none;
+}
 #splashTokenList.has-expanded > .splash-saved-account.expanded:hover {
   border-color: #454545 !important;
   background: #000000 !important;
-  box-shadow:
-    0 20px 58px rgba(0,0,0,.68),
-    inset 0 1px 0 rgba(255,255,255,.055) !important;
 }
 #splashTokenList.has-expanded > .splash-saved-account.expanded > .saved-account-avatar {
   grid-column: 1 !important;
   grid-row: 1 !important;
-  width: 72px !important;
-  min-width: 72px !important;
-  max-width: 72px !important;
-  height: 72px !important;
-  min-height: 72px !important;
-  max-height: 72px !important;
-  border: 0 !important;
+  width: 76px !important;
+  min-width: 76px !important;
+  max-width: 76px !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  max-height: 76px !important;
+  padding: 2px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #343434 !important;
   border-radius: 50% !important;
-  box-shadow: none !important;
+  background: #080808 !important;
+  box-shadow:
+    0 0 0 5px rgba(255,255,255,.018),
+    0 8px 22px rgba(0,0,0,.48) !important;
 }
+
+/* Detail panel: compact typography, aligned badges and intentional actions. */
 #splashTokenList > .splash-saved-account > .splash-account-expanded {
   transition:
     opacity 190ms ease,
@@ -798,17 +807,99 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   pointer-events: auto !important;
   transition-delay: 90ms, 45ms, 0s !important;
 }
+#splashTokenList .splash-account-info {
+  justify-content: center !important;
+  padding: 2px 18px 0 0 !important;
+}
+#splashTokenList .splash-account-display {
+  color: #f5f5f5 !important;
+  font-size: 15px !important;
+  font-weight: 680 !important;
+  letter-spacing: -.04em !important;
+  line-height: 1.18 !important;
+}
+#splashTokenList .splash-account-handle {
+  margin-top: 5px !important;
+  color: #858585 !important;
+  font-size: 10.5px !important;
+  letter-spacing: .025em !important;
+}
+#splashTokenList .splash-account-badges {
+  gap: 8px !important;
+  max-height: 29px !important;
+  margin-top: 9px !important;
+  align-items: center !important;
+}
+#splashTokenList .splash-account-badge {
+  width: 20px !important;
+  height: 20px !important;
+  flex-basis: 20px !important;
+}
+#splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
+  width: 23px !important;
+  height: 23px !important;
+  flex-basis: 23px !important;
+}
+#splashTokenList .splash-account-last-seen {
+  margin-top: 8px !important;
+  color: #777777 !important;
+  font-size: 9px !important;
+  letter-spacing: .015em !important;
+}
+#splashTokenList .splash-account-actions {
+  gap: 9px !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(255,255,255,.09) !important;
+}
+#splashTokenList .splash-account-login {
+  min-width: 106px !important;
+  height: 34px !important;
+  padding: 0 17px !important;
+  border: 1px solid #e8e8e8 !important;
+  border-radius: 9px !important;
+  background: #e8e8e8 !important;
+  color: #050505 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .055em !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    0 3px 10px rgba(0,0,0,.24) !important;
+}
+#splashTokenList .splash-account-login span {
+  color: #555555 !important;
+}
+#splashTokenList .splash-account-login:hover {
+  border-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.7),
+    0 4px 14px rgba(255,255,255,.055) !important;
+}
+#splashTokenList .splash-account-remove {
+  width: 34px !important;
+  height: 34px !important;
+  border-color: #303030 !important;
+  border-radius: 9px !important;
+  background: #050505 !important;
+  color: #777777 !important;
+}
+#splashTokenList .splash-account-remove:hover {
+  border-color: #555555 !important;
+  background: #101010 !important;
+  color: #eeeeee !important;
+}
 
-/* Unselected accounts stay in the layout, centered, and subdued. */
+/* All remaining accounts wrap as one centered group, never left-aligned. */
 #splashTokenList.has-expanded > .splash-saved-account.dimmed {
   position: relative !important;
   left: auto !important;
   top: auto !important;
   z-index: 1 !important;
   order: 1 !important;
-  grid-column: auto !important;
-  grid-row: auto !important;
-  justify-self: center !important;
+  flex: none !important;
   align-self: center !important;
   width: 48px !important;
   min-width: 48px !important;
@@ -826,7 +917,7 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   filter: grayscale(.18) brightness(.72) !important;
   visibility: visible !important;
   pointer-events: auto !important;
-  transform: none !important;
+  transform: none;
   cursor: pointer !important;
 }
 #splashTokenList.has-expanded > .splash-saved-account.dimmed:hover {
@@ -835,22 +926,20 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
+  transform: none;
 }
-
-/* The add-account control remains available at the end of the centered row. */
 #splashTokenList.has-expanded > .splash-add-account-wrap {
   position: relative !important;
   left: auto !important;
   top: auto !important;
   z-index: 1 !important;
   order: 2 !important;
-  grid-column: auto !important;
-  grid-row: auto !important;
-  justify-self: center !important;
+  flex: none !important;
+  align-self: center !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
-  transform: none !important;
+  transform: none;
 }
 #splashTokenList.is-closing > .splash-saved-account.expanded > .splash-account-expanded {
   opacity: 0 !important;
@@ -867,8 +956,8 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
     max-width: min(352px, calc(100vw - 24px)) !important;
   }
   #splashTokenList.has-expanded {
-    grid-template-columns: repeat(auto-fit, 46px) !important;
-    grid-template-rows: none !important;
+    flex-flow: row wrap !important;
+    justify-content: center !important;
     gap: 12px 10px !important;
   }
   #splashTokenList.has-expanded > .splash-saved-account.dimmed {
@@ -880,23 +969,26 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
     max-height: 46px !important;
   }
   #splashTokenList.has-expanded > .splash-saved-account.expanded {
-    grid-template-columns: 64px minmax(0,1fr) !important;
+    grid-template-columns: 68px minmax(0,1fr) !important;
     width: min(328px, calc(100vw - 40px)) !important;
     min-width: min(328px, calc(100vw - 40px)) !important;
     max-width: min(328px, calc(100vw - 40px)) !important;
-    height: 178px !important;
-    min-height: 178px !important;
-    max-height: 178px !important;
+    height: 184px !important;
+    min-height: 184px !important;
+    max-height: 184px !important;
     padding: 16px 13px 13px 15px !important;
     column-gap: 12px !important;
   }
   #splashTokenList.has-expanded > .splash-saved-account.expanded > .saved-account-avatar {
-    width: 64px !important;
-    min-width: 64px !important;
-    max-width: 64px !important;
-    height: 64px !important;
-    min-height: 64px !important;
-    max-height: 64px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+  }
+  #splashTokenList .splash-account-info {
+    padding-right: 13px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
