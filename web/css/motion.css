@@ -421,3 +421,38 @@ html.ambient-motion-off .ambient-vignette {
   .motion-card-heading { gap:9px; }
   .motion-footer { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Ambient v2 — restrained static backlight, opt-in and always behind content. */
+#ambientGlow {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  opacity: 1;
+  mix-blend-mode: normal !important;
+  isolation: isolate;
+  transition: opacity 220ms ease;
+}
+html.ambient-disabled #ambientGlow { opacity: 0 !important; visibility: hidden; }
+#ambientGlow .ambient-layer { position: absolute; inset: 0; pointer-events: none; }
+#ambientGlow .ambient-center {
+  background: radial-gradient(ellipse 58% 48% at 50% 42%,
+    color-mix(in srgb, var(--accent) 5%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 2.5%, transparent) 42%,
+    transparent 76%) !important;
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+#ambientGlow .ambient-edges {
+  background:
+    radial-gradient(ellipse 30% 22% at 0% 0%, color-mix(in srgb, var(--accent) 2.5%, transparent), transparent 74%),
+    radial-gradient(ellipse 30% 22% at 100% 0%, color-mix(in srgb, var(--accent) 2.5%, transparent), transparent 74%),
+    radial-gradient(ellipse 28% 20% at 0% 100%, color-mix(in srgb, var(--accent) 2%, transparent), transparent 74%),
+    radial-gradient(ellipse 28% 20% at 100% 100%, color-mix(in srgb, var(--accent) 2%, transparent), transparent 74%) !important;
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+#ambientGlow .ambient-vignette { display: none !important; }
