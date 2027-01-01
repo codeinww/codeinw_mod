@@ -39,7 +39,7 @@
     if (status) status.textContent = !enabled ? 'Desactivadas · en pausa'
       : !window.__particleEngineReady ? 'Canvas no disponible en este entorno'
       : document.hidden ? 'Pausadas en segundo plano'
-      : window.__particleReducedMotion ? 'Pausadas por movimiento reducido'
+      : !window.__particleLoopRunning ? 'Preparando el canvas…'
       : 'Activas · frecuencia limitada para ahorrar recursos';
   }
   window.__syncParticleSettingsControl = syncParticleSettingsControl;
@@ -270,7 +270,9 @@
     try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (_) {}
     if (!ctx) { try { ctx = canvas.getContext('2d'); } catch (_) {} }
   }
-  window.__particleEngineReady = !!ctx;
+  window.__particleEngineReady = !!ctx && !!canvas;
+  window.__particleLoopRunning = false;
+  window.__particleDrawFrames = 0;
   const particles = [];
   const constellationGrid = new Map();
   const constellationBuckets = [];
@@ -337,7 +339,9 @@
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
   function particlesCanRun() {
-    return !!ctx && !!canvas && !document.hidden && !reducedMotionQuery.matches &&
+    // The in-app switch is an explicit opt-in. Respect reduced motion for
+    // automatic effects, but do not silently cancel an effect the user enabled.
+    return !!ctx && !!canvas && !document.hidden &&
       window.__particlesEnabled === true && bgMode !== 'off';
   }
 
@@ -347,12 +351,14 @@
       Number(navigator.deviceMemory || 8) <= 4 || window.__lowParticles === true;
     frameInterval = 1000 / (lowPower ? 24 : 30);
     particleLoopId = requestAnimationFrame(drawBg);
+    window.__particleLoopRunning = true;
     if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
   }
 
   function stopParticleLoop() {
     if (particleLoopId !== null) cancelAnimationFrame(particleLoopId);
     particleLoopId = null;
+    window.__particleLoopRunning = false;
     lastParticleFrame = 0;
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
@@ -454,13 +460,16 @@
   function drawBg(now = performance.now()) {
     particleLoopId = null;
     if (!particlesCanRun()) {
+      window.__particleLoopRunning = false;
       if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
     particleLoopId = requestAnimationFrame(drawBg);
+    window.__particleLoopRunning = true;
     if (now - lastParticleFrame < frameInterval) return;
     const dt = lastParticleFrame ? Math.min(2.4, Math.max(.35, (now - lastParticleFrame) / 16.67)) : 1;
     lastParticleFrame = now;
+    window.__particleDrawFrames = (window.__particleDrawFrames || 0) + 1;
     const style = validParticleStyle(bgMode);
     const speed = Math.max(.25, Math.min(1.5, Number(window.__ptSpeed) || .65));
     const glow = Math.max(.25, Math.min(1.2, Number(window.__ptGlow) || .65));
