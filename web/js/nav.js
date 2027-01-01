@@ -184,25 +184,106 @@
   }
 
   let tabSwitchSequence = 0;
+  let pendingTabExitAnimation = null;
+  let pendingTabExitElement = null;
+
+  function pageMotionEnabled() {
+    const root = document.documentElement;
+    if (root.classList.contains('micro-anim-off') ||
+        root.classList.contains('no-tab-anim') ||
+        root.classList.contains('cw-motion-pages-off')) return false;
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function cancelPendingTabExit() {
+    if (pendingTabExitAnimation) {
+      try { pendingTabExitAnimation.cancel(); } catch (_) {}
+      pendingTabExitAnimation = null;
+    }
+    if (pendingTabExitElement) {
+      pendingTabExitElement.classList.remove('is-leaving');
+      pendingTabExitElement = null;
+    }
+  }
+
   async function doSwitchTab(name) {
     const sequence = ++tabSwitchSequence;
     const host = document.getElementById('tab-' + name);
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+
+    // A newer choice takes ownership of any outgoing-page animation.
+    cancelPendingTabExit();
+
+    const previous = document.querySelector('.content > .tab.active') ||
+      document.querySelector('.tab.active');
     const nav = document.querySelector('.nav-item[data-tab="' + name + '"]');
-    if (nav) nav.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach((item) => {
+      item.classList.toggle('active', item === nav);
+    });
+    scheduleRailIndicator(previous === host ? false : true);
+
+    // Re-selecting the current page should not replay its entrance animation.
+    if (previous && previous === host) {
+      try {
+        if (typeof loadTab === 'function') await loadTab(name);
+      } catch (error) {
+        console.warn('[navigation] tab load failed:', name, error);
+      }
+      return sequence === tabSwitchSequence;
+    }
+
+    // Fade the outgoing view very briefly before handing the content area over.
+    // The sidebar selection updates immediately and never joins this animation.
+    if (previous && host && pageMotionEnabled() && typeof previous.animate === 'function') {
+      const computed = window.getComputedStyle(previous);
+      const opacity = Number.parseFloat(computed.opacity);
+      const transform = computed.transform === 'none'
+        ? 'translate3d(0, 0, 0)'
+        : computed.transform;
+      previous.classList.add('is-leaving');
+      const exit = previous.animate([
+        { opacity: Number.isFinite(opacity) ? opacity : 1, transform },
+        { opacity: .78, transform: 'translate3d(0, -2px, 0)' }
+      ], {
+        duration: 92,
+        easing: 'cubic-bezier(.42, 0, .78, .28)',
+        fill: 'forwards'
+      });
+      pendingTabExitAnimation = exit;
+      pendingTabExitElement = previous;
+      try { await exit.finished; } catch (_) {}
+      if (sequence !== tabSwitchSequence) return false;
+      if (pendingTabExitAnimation === exit) {
+        pendingTabExitAnimation = null;
+        pendingTabExitElement = null;
+      }
+      previous.classList.remove('is-leaving', 'active');
+      try { exit.cancel(); } catch (_) {}
+    } else if (previous) {
+      previous.classList.remove('is-leaving', 'active');
+    }
+
+    // A slow exit from an earlier click must never replace a newer selection.
+    if (sequence !== tabSwitchSequence) return false;
+    document.querySelectorAll('.tab').forEach((tab) => {
+      if (tab !== host) tab.classList.remove('active', 'is-leaving');
+    });
     if (host) host.classList.add('active');
-    scheduleRailIndicator(true);
+
     try {
       if (typeof loadTab === 'function') await loadTab(name);
     } catch (error) {
       console.warn('[navigation] tab load failed:', name, error);
     }
-    // A slower previous request must never steal focus from the tab chosen later.
+    // A slower previous load must never steal focus from the tab chosen later.
     if (sequence !== tabSwitchSequence) return false;
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
-    document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.getAttribute('data-tab') === name));
-    scheduleRailIndicator(true);
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.id === 'tab-' + name);
+      if (tab.id !== 'tab-' + name) tab.classList.remove('is-leaving');
+    });
+    document.querySelectorAll('.nav-item').forEach((item) => {
+      item.classList.toggle('active', item.getAttribute('data-tab') === name);
+    });
+    scheduleRailIndicator(false);
     return true;
   }
   window.switchTab = doSwitchTab;
