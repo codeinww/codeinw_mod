@@ -656,7 +656,7 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   transition:
     opacity 220ms ease,
     transform 260ms cubic-bezier(.2,.75,.25,1),
-    visibility 0s linear 220ms !important;
+    visibility 0s linear 0s !important;
 }
 #splashScreen.has-account-expanded .splash-logo,
 #splashScreen.has-account-expanded .splash-footer {
@@ -664,6 +664,7 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   visibility: hidden !important;
   transform: translate3d(0,-10px,0) scale(.985) !important;
   pointer-events: none !important;
+  transition-delay: 0s, 0s, 220ms !important;
 }
 #splashPicker.has-expanded {
   position: fixed !important;
@@ -731,16 +732,13 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   0% {
     opacity: 0;
     transform: translate3d(0,12px,0) scale(.965);
-    filter: blur(3px);
   }
   72% {
     opacity: 1;
-    filter: blur(0);
   }
   100% {
     opacity: 1;
     transform: translate3d(0,0,0) scale(1);
-    filter: blur(0);
   }
 }
 #splashTokenList.has-expanded > .splash-saved-account.expanded:hover {
