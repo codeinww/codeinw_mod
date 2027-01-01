@@ -41,25 +41,10 @@
   </div>
   <div class="splash-logo" onclick="openInstagram()"><span class="code-tag">&lt;</span>codeinw<span class="code-tag">/&gt;</span><span class="code-cursor">_</span></div>
   <section id="splashPicker" aria-label="Inicio de sesión">
-    <div class="splash-auth-heading">
-      <span class="splash-auth-kicker">ACCESO SEGURO</span>
-      <div class="splash-auth-title">Bienvenido</div>
-      <p class="splash-auth-description">Conecta tu cuenta con tu token de acceso.</p>
-    </div>
-    <label class="splash-token-label" for="splashManualToken">TOKEN DE ACCESO</label>
     <div class="splash-token-field">
-      <span class="splash-token-mark" aria-hidden="true">⌘</span>
-      <input id="splashManualToken" class="sensitive" type="password" autocomplete="off" spellcheck="false" placeholder="Pega tu token aquí" aria-label="Token de acceso" onkeydown="if(event.key==='Enter') splashLoginAction()">
-      <span class="splash-token-lock" aria-hidden="true">●</span>
+      <input id="splashManualToken" class="sensitive" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega tu token..." aria-label="Token de acceso" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();splashLoginAction();}">
     </div>
-    <button class="splash-login-btn" id="splashLoginBtn" type="button" onclick="splashLoginAction()">
-      <span>Login</span><span class="splash-login-arrow" aria-hidden="true">↗</span>
-    </button>
-    <div class="splash-saved-heading">
-      <span>CUENTAS GUARDADAS</span>
-      <span class="splash-saved-caption">ACCESO RÁPIDO</span>
-    </div>
-    <div id="splashTokenList" class="splash-token-list" aria-live="polite"></div>
+    <div id="splashTokenList" class="splash-token-list" aria-label="Cuentas guardadas"></div>
   </section>
   <div class="splash-footer" onclick="openDiscordProfile()">@fintadcholo</div>
 </div>
