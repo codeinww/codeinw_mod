@@ -3471,3 +3471,321 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   }
 }
 
+/* LOGIN — final avatar cascade fix + refined account identity card */
+/* The earlier account-avatar selectors are more specific and keep forcing
+   34px dimensions. Scope these final rules to the compact account itself. */
+#splashTokenList .splash-saved-account:not(.expanded) {
+  padding: 0 !important;
+}
+#splashTokenList .splash-saved-account:not(.expanded) > .saved-account-avatar {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+}
+#splashTokenList .splash-saved-account:not(.expanded) .saved-account-photo {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #090909 !important;
+}
+#splashTokenList .splash-saved-account:not(.expanded) img.token-av {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+#splashTokenList .splash-saved-account:not(.expanded) .token-av-placeholder {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+}
+
+/* Restore a deliberate horizontal composition once the avatar morphs. */
+#splashTokenList .splash-saved-account.expanded {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 min(326px, calc(100vw - 54px)) !important;
+  width: min(326px, calc(100vw - 54px)) !important;
+  min-width: min(326px, calc(100vw - 54px)) !important;
+  height: 184px !important;
+  min-height: 184px !important;
+  padding: 19px 17px 16px 19px !important;
+  gap: 17px !important;
+  overflow: hidden !important;
+  border: 1px solid #383838 !important;
+  border-radius: 21px !important;
+  background: #000000 !important;
+  box-shadow:
+    0 22px 56px rgba(0,0,0,.68),
+    inset 0 1px 0 rgba(255,255,255,.055),
+    inset 0 0 0 1px rgba(255,255,255,.012) !important;
+  transform-origin: center center;
+}
+#splashTokenList .splash-saved-account.expanded > .saved-account-avatar {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  width: 74px !important;
+  height: 74px !important;
+  min-width: 74px !important;
+  min-height: 74px !important;
+  flex: 0 0 74px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  border-radius: 50% !important;
+}
+#splashTokenList .splash-saved-account.expanded .saved-account-photo {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #454545 !important;
+  border-radius: 50% !important;
+  background: #090909 !important;
+  box-shadow: 0 0 0 4px #070707, 0 0 0 5px #292929 !important;
+}
+#splashTokenList .splash-saved-account.expanded img.token-av {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+#splashTokenList .splash-saved-account.expanded .token-av-placeholder {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  font-size: 21px;
+}
+
+/* Account details: cleaner hierarchy, breathing room and a restrained action row. */
+#splashTokenList .splash-saved-account .splash-account-expanded {
+  position: relative !important;
+  display: flex !important;
+  flex: 0 0 0;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  align-self: stretch !important;
+  width: 0;
+  max-width: 0;
+  min-width: 0;
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  opacity: 0;
+  transform: translate3d(11px,0,0) scale(.985);
+  transform-origin: left center;
+  pointer-events: none;
+  transition:
+    flex-basis .44s cubic-bezier(.2,.9,.2,1),
+    width .44s cubic-bezier(.2,.9,.2,1),
+    max-width .44s cubic-bezier(.2,.9,.2,1),
+    opacity .24s ease .09s,
+    transform .44s cubic-bezier(.2,.9,.2,1) .035s !important;
+}
+#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  opacity: 1 !important;
+  transform: translate3d(0,0,0) scale(1) !important;
+  pointer-events: auto !important;
+}
+#splashTokenList .splash-account-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 4px 15px 0 0 !important;
+  box-sizing: border-box !important;
+}
+#splashTokenList .splash-account-display {
+  max-width: 100% !important;
+  color: #f3f3f3 !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.035em !important;
+  text-align: left !important;
+}
+#splashTokenList .splash-account-handle {
+  margin-top: 5px !important;
+  color: #858585 !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  letter-spacing: .015em !important;
+}
+#splashTokenList .splash-account-badges {
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  min-height: 0;
+  margin-top: 9px !important;
+}
+#splashTokenList .splash-account-badges.has-badges {
+  max-height: 28px !important;
+  opacity: 1 !important;
+}
+#splashTokenList .splash-account-badge {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+}
+#splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
+  width: 21px !important;
+  height: 21px !important;
+  flex-basis: 21px !important;
+}
+#splashTokenList .splash-account-last-seen {
+  margin-top: 8px !important;
+  color: #666666 !important;
+  font-size: 9px !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+}
+#splashTokenList .splash-account-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #222222 !important;
+}
+#splashTokenList .splash-account-login {
+  min-width: 92px !important;
+  height: 31px !important;
+  padding: 0 15px !important;
+  border: 1px solid #464646 !important;
+  border-radius: 8px !important;
+  background: #0a0a0a !important;
+  color: #f0f0f0 !important;
+  font-size: 10px !important;
+  letter-spacing: .045em !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+#splashTokenList .splash-account-login:hover {
+  border-color: #777777 !important;
+  background: #121212 !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+#splashTokenList .splash-account-remove {
+  width: 31px !important;
+  height: 31px !important;
+  border-radius: 8px !important;
+  border-color: #303030 !important;
+  background: #030303 !important;
+  color: #777777 !important;
+}
+#splashTokenList .splash-account-remove:hover {
+  border-color: #626262 !important;
+  background: #101010 !important;
+  color: #eeeeee !important;
+}
+#splashTokenList .splash-account-close {
+  top: 8px !important;
+  right: 8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 7px !important;
+  color: #707070 !important;
+}
+#splashTokenList .splash-account-close:hover {
+  border-color: #333333 !important;
+  background: #111111 !important;
+  color: #f0f0f0 !important;
+}
+#splashTokenList .splash-saved-account:not(.expanded) .saved-account-status-dot {
+  z-index: 3 !important;
+  right: 1px !important;
+  bottom: 1px !important;
+}
+#splashTokenList .splash-saved-account.expanded .saved-account-status-dot {
+  z-index: 3 !important;
+  right: -1px !important;
+  bottom: -1px !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+@media (max-width: 520px) {
+  #splashTokenList .splash-saved-account.expanded {
+    flex-basis: min(326px, calc(100vw - 40px)) !important;
+    width: min(326px, calc(100vw - 40px)) !important;
+    min-width: min(326px, calc(100vw - 40px)) !important;
+    height: 180px !important;
+    min-height: 180px !important;
+    padding: 17px 14px 14px 16px !important;
+    gap: 13px !important;
+  }
+  #splashTokenList .splash-saved-account.expanded > .saved-account-avatar {
+    width: 66px !important;
+    height: 66px !important;
+    min-width: 66px !important;
+    min-height: 66px !important;
+    flex-basis: 66px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #splashTokenList .splash-saved-account,
+  #splashTokenList .splash-saved-account *,
+  #splashTokenList .splash-add-account-wrap,
+  #splashTokenList .splash-add-account-wrap * {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
