@@ -39,6 +39,10 @@
       rail.addEventListener('scroll', () => scheduleRailIndicator(false), { passive: true });
       rail.dataset.indicatorScrollBound = '1';
     }
+    if (!rail.dataset.indicatorResizeBound) {
+      window.addEventListener('resize', () => scheduleRailIndicator(false), { passive: true });
+      rail.dataset.indicatorResizeBound = '1';
+    }
   }
 
   function updateRailIndicator(animate) {
