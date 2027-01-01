@@ -419,12 +419,12 @@
   order: 1;
   opacity: .38 !important;
   filter: grayscale(.12);
-  transform: scale(.96);
+  transform: none !important;
 }
 #splashTokenList.has-expanded > .splash-saved-account.dimmed:hover {
   opacity: .72 !important;
   filter: none;
-  transform: scale(.99);
+  transform: none !important;
 }
 #splashTokenList.has-expanded > .splash-add-account-wrap {
   order: 2;
