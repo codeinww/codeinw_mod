@@ -103,8 +103,8 @@
       } else {
         window.__particlesEnabled = bgMode !== 'off';
       }
-      if (p.ptSpeed) { window.__ptSpeed = Number(p.ptSpeed) || 0.5; const el = document.getElementById('setPtSpeed'); if (el) el.value = window.__ptSpeed; const lab = document.getElementById('setPtSpeedVal'); if (lab) lab.textContent = window.__ptSpeed.toFixed(1) + 'x'; }
-      if (p.ptGlow) { window.__ptGlow = Number(p.ptGlow) || 0.65; const el = document.getElementById('setPtGlow'); if (el) el.value = window.__ptGlow; const lab = document.getElementById('setPtGlowVal'); if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%'; }
+      if (p.ptSpeed) { window.__ptSpeed = Math.max(.25, Math.min(1.5, Number(p.ptSpeed) || .65)); const el = document.getElementById('setPtSpeed'); if (el) el.value = window.__ptSpeed; const lab = document.getElementById('setPtSpeedVal'); if (lab) lab.textContent = window.__ptSpeed.toFixed(2) + 'x'; }
+      if (p.ptGlow) { window.__ptGlow = Math.max(.25, Math.min(1.2, Number(p.ptGlow) || .65)); const el = document.getElementById('setPtGlow'); if (el) el.value = window.__ptGlow; const lab = document.getElementById('setPtGlowVal'); if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%'; }
       if (typeof p.sounds === 'boolean') { const el = document.getElementById('setSounds'); if (el) el.checked = p.sounds; }
       if (typeof p.toasts === 'boolean') { const el = document.getElementById('setToasts'); if (el) el.checked = p.toasts; }
       if (typeof p.focusGlow === 'boolean') { const el = document.getElementById('setFocusGlow'); if (el) el.checked = p.focusGlow; toggleFocusGlow(p.focusGlow); }
