@@ -2314,7 +2314,7 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
     transparent 50%
   );
   animation: ambientBreathe var(--ambient-speed, 10s) ease-in-out infinite;
-  will-change: transform, opacity;
+  /* Static ambient layer: avoid a permanently promoted compositor layer. */
 }
 .ambient-edges {
   background:
@@ -2323,7 +2323,6 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
     radial-gradient(ellipse 45% 35% at 0% 100%, var(--accent-soft, rgba(255,255,255,0.03)) 0%, transparent 40%),
     radial-gradient(ellipse 45% 35% at 100% 100%, var(--accent-soft, rgba(255,255,255,0.03)) 0%, transparent 40%);
   animation: ambientEdgeFlow calc(var(--ambient-speed, 10s) * 1.5) ease-in-out infinite;
-  will-change: opacity;
 }
 .ambient-vignette {
   background: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 40%, rgba(0,0,0,0.3) 100%);
@@ -2333,7 +2332,6 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   0%, 100% { transform: scale(1); opacity: 0.6; }
   50% { transform: scale(1.04); opacity: 0.85; }
 }
-.ambient-center { will-change: transform, opacity; }
 @keyframes ambientEdgeFlow {
   0%, 100% { opacity: 0.5; }
   33% { opacity: 0.8; }
