@@ -37,6 +37,7 @@
     });
     const status = document.getElementById('particleStatus');
     if (status) status.textContent = !enabled ? 'Desactivadas · en pausa'
+      : !window.__particleEngineReady ? 'Canvas no disponible en este entorno'
       : document.hidden ? 'Pausadas en segundo plano'
       : window.__particleReducedMotion ? 'Pausadas por movimiento reducido'
       : 'Activas · frecuencia limitada para ahorrar recursos';
@@ -264,7 +265,12 @@
   }, { passive: true });
 
   const canvas = document.getElementById('bgCanvas');
-  const ctx = canvas && canvas.getContext ? canvas.getContext('2d', { alpha: true, desynchronized: true }) : null;
+  let ctx = null;
+  if (canvas && typeof canvas.getContext === 'function') {
+    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (_) {}
+    if (!ctx) { try { ctx = canvas.getContext('2d'); } catch (_) {} }
+  }
+  window.__particleEngineReady = !!ctx;
   const particles = [];
   const constellationGrid = new Map();
   const constellationBuckets = [];
