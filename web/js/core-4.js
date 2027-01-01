@@ -256,7 +256,11 @@
   function applyLogH(v) { document.documentElement.style.setProperty('--log-h', v + 'px'); savePrefs(); }
   function toggleFocusGlow(on) { document.documentElement.style.setProperty('--focus-glow', on ? '1' : '0'); savePrefs(); }
   function toggleTabAnim(on) { document.documentElement.classList.toggle('no-tab-anim', !on); savePrefs(); }
-  function toggleLowParticles(on) { window.__lowParticles = !!on; savePrefs(); }
+  function toggleLowParticles(on) {
+    window.__lowParticles = !!on;
+    if (typeof window.__restartParticles === 'function') window.__restartParticles(bgMode);
+    savePrefs();
+  }
   function resetPrefs() {
     if (typeof window.resetRailAppearance === 'function') window.resetRailAppearance();
     localStorage.removeItem('codeine_prefs'); localStorage.removeItem('codeinw_prefs');
@@ -285,44 +289,79 @@
   }
   // bgMode declared above
   // Particle visibility is independent of the selected effect.
+  const PARTICLE_STYLES = ['rain', 'snow', 'drift', 'constellation', 'embers'];
+  function normalizeParticleStyle(value) {
+    const style = String(value || 'rain').toLowerCase();
+    return PARTICLE_STYLES.includes(style) ? style : 'rain';
+  }
+
   window.toggleParticles = function(on) {
     const enabled = !!on;
     if (enabled) {
-      let mode = 'rain';
-      try { mode = localStorage.getItem('codeinw_pt_mode') || 'rain'; } catch (_) {}
-      if (mode === 'off') mode = 'rain';
-      applyBgMode(mode);
-      if (window.__restartParticles) window.__restartParticles(mode);
+      let style = window.__particleStyle || 'rain';
+      try { style = normalizeParticleStyle(localStorage.getItem('codeinw_pt_mode') || style); } catch (_) {}
+      window.__particleStyle = style;
+      applyBgMode(style);
     } else {
       applyBgMode('off');
     }
     const control = document.getElementById('setParticles');
     if (control) control.checked = enabled;
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
   };
-  function applyBgMode(m) {
-    bgMode = m || 'rain';
+
+  window.setParticleStyle = function(value, persist = true) {
+    const style = normalizeParticleStyle(value);
+    window.__particleStyle = style;
+    try { localStorage.setItem('codeinw_pt_mode', style); } catch (_) {}
+    if (window.__particlesEnabled === true) applyBgMode(style);
+    else {
+      bgMode = 'off';
+      if (typeof window.__restartParticles === 'function') window.__restartParticles('off');
+      if (persist) savePrefs();
+    }
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
+    return style;
+  };
+
+  function applyBgMode(value) {
+    const requested = String(value || 'rain').toLowerCase();
+    bgMode = requested === 'off' ? 'off' : normalizeParticleStyle(requested);
     window.__particlesEnabled = bgMode !== 'off';
+    if (window.__particlesEnabled) window.__particleStyle = bgMode;
     try {
       localStorage.setItem('codeinw_bg_mode', bgMode);
       localStorage.setItem('codeinw_particles_on', window.__particlesEnabled ? '1' : '0');
-      localStorage.setItem('codeinw_pt_mode', bgMode === 'off' ? (localStorage.getItem('codeinw_pt_mode') || 'rain') : bgMode);
+      localStorage.setItem('codeinw_pt_mode', normalizeParticleStyle(window.__particleStyle));
       localStorage.setItem('codeinw_pt_enabled', String(window.__particlesEnabled));
-    } catch(_){}
-    const el = document.getElementById('setBgMode'); if (el) el.value = bgMode;
-    if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
-    else if (!window.__particlesEnabled && ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    } catch (_) {}
+    const el = document.getElementById('setBgMode');
+    if (el) el.value = bgMode;
+    if (typeof window.__restartParticles === 'function') window.__restartParticles(bgMode);
+    else if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
     savePrefs();
   }
-  window.applyPtSpeed = function(v) {
-    window.__ptSpeed = Math.max(0.4, Math.min(2.2, Number(v) || 0.5));
-    try { localStorage.setItem('codeinw_pt_speed', String(window.__ptSpeed)); } catch(_){}
-    const lab = document.getElementById('setPtSpeedVal'); if (lab) lab.textContent = window.__ptSpeed.toFixed(1) + 'x';
+
+  window.applyPtSpeed = function(value) {
+    const parsed = Number(value);
+    window.__ptSpeed = Math.max(0.25, Math.min(1.5, Number.isFinite(parsed) ? parsed : 0.65));
+    try { localStorage.setItem('codeinw_pt_speed', String(window.__ptSpeed)); } catch (_) {}
+    const control = document.getElementById('setPtSpeed');
+    if (control) control.value = window.__ptSpeed;
+    const lab = document.getElementById('setPtSpeedVal');
+    if (lab) lab.textContent = window.__ptSpeed.toFixed(2) + 'x';
     savePrefs();
   };
-  window.applyPtGlow = function(v) {
-    window.__ptGlow = Math.max(0.25, Math.min(1.8, Number(v) || 0.65));
-    try { localStorage.setItem('codeinw_pt_glow', String(window.__ptGlow)); } catch(_){}
-    const lab = document.getElementById('setPtGlowVal'); if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%';
+
+  window.applyPtGlow = function(value) {
+    const parsed = Number(value);
+    window.__ptGlow = Math.max(0.25, Math.min(1.2, Number.isFinite(parsed) ? parsed : 0.65));
+    try { localStorage.setItem('codeinw_pt_glow', String(window.__ptGlow)); } catch (_) {}
+    const control = document.getElementById('setPtGlow');
+    if (control) control.value = window.__ptGlow;
+    const lab = document.getElementById('setPtGlowVal');
+    if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%';
     savePrefs();
   };
   let loadingPrefs = false;
@@ -349,10 +388,11 @@
         wallpaper: (document.getElementById('setWallpaper')?.value || '').startsWith('data:') ? '' : (document.getElementById('setWallpaper')?.value || ''),
         wallpaperBlur: document.getElementById('setWallpaperBlur')?.value || '0',
         wallpaperOpacity: document.getElementById('setWallpaperOpacity')?.value || '0.35',
-        bgMode: (typeof bgMode !== 'undefined' ? bgMode : (document.getElementById('setBgMode')?.value || 'rain')),
+        bgMode: (typeof bgMode !== 'undefined' ? bgMode : 'off'),
+        particleStyle: normalizeParticleStyle(window.__particleStyle || 'rain'),
         ptSpeed: window.__ptSpeed || 0.5,
         ptGlow: window.__ptGlow || 0.65,
-        particlesOn: window.__particlesEnabled !== false,
+        particlesOn: window.__particlesEnabled === true,
         sounds: document.getElementById('setSounds')?.checked,
         toasts: document.getElementById('setToasts')?.checked,
         focusGlow: document.getElementById('setFocusGlow')?.checked,
