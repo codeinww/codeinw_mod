@@ -630,8 +630,10 @@
 
         const dx = before.rect.left - after.rect.left;
         const dy = before.rect.top - after.rect.top;
-        const sx = before.rect.width / after.rect.width;
-        const sy = before.rect.height / after.rect.height;
+        // The plus control has its own width transition; FLIP only moves it.
+        const isAddControl = element.classList.contains("splash-add-account-wrap");
+        const sx = isAddControl ? 1 : before.rect.width / after.rect.width;
+        const sy = isAddControl ? 1 : before.rect.height / after.rect.height;
         if (![dx, dy, sx, sy].every(Number.isFinite)) return;
         if (Math.abs(dx) < .5 && Math.abs(dy) < .5 &&
             Math.abs(sx - 1) < .005 && Math.abs(sy - 1) < .005) return;
