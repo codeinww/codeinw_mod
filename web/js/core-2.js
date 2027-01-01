@@ -257,26 +257,13 @@
 
   function splashLoginAction() {
     const input = document.getElementById('splashManualToken');
-    const tok = (input && input.value || '').trim();
-    const picker = document.getElementById('splashPicker');
-    if (tok) {
-      loginFromManual('splashManualToken');
+    if (!input) return;
+    const tok = String(input.value || '').trim();
+    if (!tok) {
+      input.focus();
       return;
     }
-    if (selectedSavedIdx != null && cachedSavedAccounts[selectedSavedIdx]) {
-      useSavedAccount(selectedSavedIdx);
-      return;
-    }
-    if (picker && !picker.classList.contains('show')) {
-      openSplashLogin();
-      return;
-    }
-    // picker open but nothing selected — if only one account, use it
-    if (cachedSavedAccounts && cachedSavedAccounts.length === 1) {
-      useSavedAccount(0);
-      return;
-    }
-    openSplashLogin();
+    loginFromManual('splashManualToken');
   }
   window.splashLoginAction = splashLoginAction;
 
@@ -488,8 +475,8 @@
     const box = document.getElementById(containerId);
     if (!box) return;
     if (!list || !list.length) {
-      box.innerHTML = '<div class="saved-accounts-empty">No hay cuentas guardadas</div>';
-      selectedSavedIdx = null;
+      box.innerHTML = containerId === 'splashTokenList' ? '' : '<div class="saved-accounts-empty">No hay cuentas guardadas</div>';
+      if (containerId !== 'splashTokenList') selectedSavedIdx = null;
       return;
     }
     box.innerHTML = list.map((account, idx) => {
@@ -507,6 +494,15 @@
           escapeHtml(presenceLabel) + '" title="' + escapeHtml(presenceLabel) + '">' + (ACCOUNT_PRESENCE_ICONS[presenceState] || '') + '</span>' : '') +
         '</span>';
       const cached = accountProfileCache[id];
+      if (containerId === 'splashTokenList') {
+        return '<div class="token-card saved-account-card splash-saved-account' + (isCurrent ? " current-account" : "") +
+          '" data-idx="' + idx + '" data-account-id="' + escapeHtml(id) + '"' +
+          (isCurrent ? ' aria-current="true"' : '') +
+          ' role="button" tabindex="0" ondblclick="useSavedAccount(' + idx + ')"' +
+          ' onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();useSavedAccount(' + idx + ')}"' +
+          ' title="' + escapeHtml(username) + '" aria-label="Doble clic para entrar como ' + escapeHtml(username) + '">' +
+          avatarMarkup + '</div>';
+      }
       return '<div class="token-card saved-account-card' + (selectedSavedIdx === idx ? " selected" : "") +
         (isCurrent ? " current-account" : "") +
         '" data-idx="' + idx + '" data-account-id="' + escapeHtml(id) +
@@ -519,15 +515,17 @@
         idx + ')" title="Quitar cuenta" aria-label="Quitar cuenta">×</button></div>';
     }).join("");
 
-    list.forEach(account => {
-      const id = String(account && account.id || "");
-      if (!id || accountProfileCache[id]) return;
-      resolveAccountProfile(account).then(profile => {
-        if (!profile || !profile.ok) return;
-        document.querySelectorAll('.saved-account-card[data-account-id="' + id + '"] .token-account-badges')
-          .forEach(row => { row.innerHTML = accountBadgeHtml(profile); });
+    if (containerId !== 'splashTokenList') {
+      list.forEach(account => {
+        const id = String(account && account.id || "");
+        if (!id || accountProfileCache[id]) return;
+        resolveAccountProfile(account).then(profile => {
+          if (!profile || !profile.ok) return;
+          document.querySelectorAll('.saved-account-card[data-account-id="' + id + '"] .token-account-badges')
+            .forEach(row => { row.innerHTML = accountBadgeHtml(profile); });
+        });
       });
-    });
+    }
   }
 
   function selectSavedAccount(idx) {
@@ -540,7 +538,7 @@
 
   async function refreshSavedAccounts(containerId) {
     const box = document.getElementById(containerId);
-    if (box) box.innerHTML = 'Cargando cuentas guardadas...';
+    if (box) box.innerHTML = containerId === 'splashTokenList' ? '' : 'Cargando cuentas guardadas...';
     cachedSavedAccounts = await pyApi('listar_cuentas_guardadas') || [];
     renderTokenCards(containerId, cachedSavedAccounts);
   }
