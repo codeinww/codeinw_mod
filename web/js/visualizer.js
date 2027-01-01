@@ -11,7 +11,7 @@
   if (!tctx) { try { tctx = trail.getContext("2d"); } catch (_) {} }
 
   let active = false, levels = [0,0,0], stereo = 0, busy = false;
-  let spotifyPlaying = false, statePollBusy = false, transitionId = 0;
+  let spotifyPlaying = false, statePollBusy = false, transitionId = 0, drawFrame = null;
   let phase = 0, last = 0, prevMode = null;
 
   function setStatus(message, error = false) {
@@ -127,70 +127,85 @@
   }
 
   function draw(now) {
+    drawFrame = null;
+    if (!active || !cfg.enabled) return;
+
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
-    if (active && cfg.enabled) {
-      const w = innerWidth, h = innerHeight;
-      const [bass, mid, high] = levels.map(v => Math.min(2, Math.max(0, v * cfg.react)));
-      const rgb = hex(cfg.color);
-      phase += dt * cfg.speed * (0.55 + bass * 2.8 * cfg.react);
-      if (prevMode !== cfg.mode) {
-        ctx.clearRect(0, 0, w, h);
-        tctx.clearRect(0, 0, w, h);
-        prevMode = cfg.mode;
-      }
-      // Apply opacity to the rendered canvas, not the UI or its controls.
-      ctx.globalAlpha = cfg.opacity;
-      if (cfg.mode === "scribbles") {
-        drawScribbles(w, h, dt, bass, mid, high, rgb);
-      } else if (cfg.mode === "loops" || cfg.mode === "chaos") {
-        ctx.clearRect(0, 0, w, h);
-        const chaotic = cfg.mode === "chaos";
-        for (let k = 0; k < 12; k++) {
-          ctx.beginPath();
-          for (let i = 0; i <= 260; i++) {
-            const t = i / 260 * Math.PI * 2;
-            const x = w / 2 + Math.cos(t * (chaotic ? 3 : 1) + k * .27 + phase * .12) * w * (.27 + k * .018) + Math.sin(t * 7 + phase + k) * (15 + high * 30);
-            const y = h / 2 + Math.sin(t * (chaotic ? 4 : 2) + k * .31 + phase * .18) * h * (.24 + k * .015) + Math.cos(t * 11 - phase + k) * (12 + bass * 35);
-            if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.lineWidth = 1.5 + mid;
-          ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},0.72)`;
-          ctx.stroke();
+    const w = innerWidth, h = innerHeight;
+    const [bass, mid, high] = levels.map(v => Math.min(2, Math.max(0, v * cfg.react)));
+    const rgb = hex(cfg.color);
+    phase += dt * cfg.speed * (0.55 + bass * 2.8 * cfg.react);
+    if (prevMode !== cfg.mode) {
+      ctx.clearRect(0, 0, w, h);
+      tctx.clearRect(0, 0, w, h);
+      prevMode = cfg.mode;
+    }
+    // Apply opacity to the rendered canvas, not the UI or its controls.
+    ctx.globalAlpha = cfg.opacity;
+    if (cfg.mode === "scribbles") {
+      drawScribbles(w, h, dt, bass, mid, high, rgb);
+    } else if (cfg.mode === "loops" || cfg.mode === "chaos") {
+      ctx.clearRect(0, 0, w, h);
+      const chaotic = cfg.mode === "chaos";
+      for (let k = 0; k < 12; k++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 260; i++) {
+          const t = i / 260 * Math.PI * 2;
+          const x = w / 2 + Math.cos(t * (chaotic ? 3 : 1) + k * .27 + phase * .12) * w * (.27 + k * .018) + Math.sin(t * 7 + phase + k) * (15 + high * 30);
+          const y = h / 2 + Math.sin(t * (chaotic ? 4 : 2) + k * .31 + phase * .18) * h * (.24 + k * .015) + Math.cos(t * 11 - phase + k) * (12 + bass * 35);
+          if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-      } else {
-        ctx.clearRect(0, 0, w, h);
-        for (let k = 0; k < 9; k++) {
-          ctx.beginPath();
-          for (let i = 0; i <= 360; i++) {
-            const u = i / 360, x = w * u;
-            const y = h * (0.12 + k * 0.095) + Math.sin(u * (cfg.mode === "waves" ? 7 : 13) + phase * .65 + k * 1.8) * (22 + bass * 52) + Math.sin(u * 35 - phase * 1.3 + k * 2.1) * (12 + mid * 28) + Math.sin(u * 76 + phase * 1.9 + k) * (5 + high * 13);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.lineCap = "round"; ctx.lineJoin = "round";
-          ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.23 + bass * 0.20).toFixed(3)})`;
-          ctx.lineWidth = 3.5 + bass * 3;
-          ctx.shadowColor = `rgba(${rgb.r},${rgb.g},${rgb.b},0.55)`;
-          ctx.shadowBlur = 12 + bass * 12;
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.lineWidth = 1.5 + high * 1.2;
-          ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.65 + mid * 0.30).toFixed(3)})`;
-          ctx.stroke();
-        }
+        ctx.lineWidth = 1.5 + mid;
+        ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},0.72)`;
+        ctx.stroke();
       }
+    } else {
+      ctx.clearRect(0, 0, w, h);
+      for (let k = 0; k < 9; k++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 360; i++) {
+          const u = i / 360, x = w * u;
+          const y = h * (0.12 + k * 0.095) + Math.sin(u * (cfg.mode === "waves" ? 7 : 13) + phase * .65 + k * 1.8) * (22 + bass * 52) + Math.sin(u * 35 - phase * 1.3 + k * 2.1) * (12 + mid * 28) + Math.sin(u * 76 + phase * 1.9 + k) * (5 + high * 13);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.23 + bass * 0.20).toFixed(3)})`;
+        ctx.lineWidth = 3.5 + bass * 3;
+        ctx.shadowColor = `rgba(${rgb.r},${rgb.g},${rgb.b},0.55)`;
+        ctx.shadowBlur = 12 + bass * 12;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 1.5 + high * 1.2;
+        ctx.strokeStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${(0.65 + mid * 0.30).toFixed(3)})`;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    drawFrame = requestAnimationFrame(draw);
+  }
+
+  function startDrawLoop() {
+    if (drawFrame === null && active && cfg.enabled) {
+      drawFrame = requestAnimationFrame(draw);
+    }
+  }
+
+  function stopDrawLoop() {
+    if (drawFrame !== null) cancelAnimationFrame(drawFrame);
+    drawFrame = null;
+    if (ctx) {
       ctx.globalAlpha = 1;
-    } else if (ctx) {
       ctx.clearRect(0, 0, innerWidth, innerHeight);
     }
-    requestAnimationFrame(draw);
+    if (tctx) tctx.clearRect(0, 0, innerWidth, innerHeight);
   }
+
   if (!ctx || !tctx) {
     console.error("[visualizer] Canvas 2D context unavailable.");
     setTimeout(() => setStatus("No se pudo inicializar el canvas del visualizer", true), 0);
     return;
   }
-  requestAnimationFrame(draw);
 
   async function setActive(requested) {
     const on = !!requested && cfg.enabled && spotifyPlaying;
@@ -198,6 +213,8 @@
     active = on;
     const id = ++transitionId;
     document.body.classList.toggle("music-active", on);
+    if (on) startDrawLoop();
+    else stopDrawLoop();
     try {
       const api = window.pywebview && window.pywebview.api;
       if (api) {
@@ -206,8 +223,6 @@
       }
       if (!on) {
         levels = [0,0,0];
-        ctx.clearRect(0,0,innerWidth,innerHeight);
-        tctx.clearRect(0,0,innerWidth,innerHeight);
         if (cfg.enabled) setStatus(spotifyPlaying ? "Spotify reproduciendo" : "Esperando reproducción de Spotify");
       }
     } catch (error) {
