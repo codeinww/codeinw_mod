@@ -40,50 +40,6 @@
 <button class="btn sm" data-theme-choice="green" onclick="setTheme('green')">Green</button>
 <button class="btn sm" data-theme-choice="amber" onclick="setTheme('amber')">Amber</button>
   </div></details>
-  <section class="ambient-settings card" aria-labelledby="ambientSettingsTitle">
-    <div class="motion-card-heading">
-      <div><h3 id="ambientSettingsTitle">Iluminación ambiental</h3><p>Un halo estático y muy discreto, detrás de la interfaz. No sigue el cursor ni anima el fondo.</p></div>
-      <span class="settings-effect-mark" aria-hidden="true"></span>
-    </div>
-    <label class="switch-row ambient-enable-row"><span><strong>Iluminación ambiental</strong><small>Desactivada por defecto. Actívala solo si quieres un toque de luz de fondo.</small></span><input id="ambientEnabled" class="switch-input" type="checkbox" onchange="setAmbientEnabled(this.checked)"></label>
-    <div class="ambient-control">
-      <label for="ambientIntensity"><span>Intensidad sutil</span><output id="ambientIntensityVal" for="ambientIntensity">12%</output></label>
-      <input type="range" id="ambientIntensity" min="0" max="25" step="1" value="12" oninput="setAmbientIntensity(this.value)">
-      <small>El ajuste está limitado para conservar el aspecto OLED y evitar que la luz compita con el contenido.</small>
-    </div>
-  </section>
-
-  <section class="motion-settings card" aria-labelledby="motionSettingsTitle">
-    <div class="motion-card-heading">
-      <div><h3 id="motionSettingsTitle">Movimiento e interacciones</h3><p>Personaliza el ritmo de la interfaz sin cambiar su comportamiento ni sus funciones.</p></div>
-      <span class="settings-effect-mark motion-mark" aria-hidden="true"></span>
-    </div>
-    <label class="motion-field-label" for="motionProfile">Perfil de animación</label>
-    <select id="motionProfile" class="motion-profile-select">
-      <option value="premium">Premium · Fluido y expresivo</option>
-      <option value="balanced">Equilibrado · Sutil y rápido</option>
-      <option value="performance">Rendimiento · Mínimo movimiento</option>
-      <option value="custom">Personalizado</option>
-    </select>
-    <div class="motion-control">
-      <label for="motionIntensity"><span>Intensidad</span><output id="motionIntensityVal" for="motionIntensity">85%</output></label>
-      <input id="motionIntensity" type="range" min="0" max="100" step="5" value="85">
-      <small>Define cuánto se perciben los desplazamientos y efectos de entrada.</small>
-    </div>
-    <div class="motion-control">
-      <label for="motionSpeed"><span>Velocidad</span><output id="motionSpeedVal" for="motionSpeed">100%</output></label>
-      <input id="motionSpeed" type="range" min="60" max="150" step="5" value="100">
-      <small>Controla la duración de transiciones y respuestas visuales.</small>
-    </div>
-    <div class="motion-toggle-list">
-      <label class="switch-row"><span><strong>Transiciones de páginas</strong><small>Entrada suave al cambiar de sección</small></span><input id="motionPages" class="switch-input" type="checkbox" checked></label>
-      <label class="switch-row"><span><strong>Ventanas emergentes</strong><small>Animación de paneles, menús y diálogos</small></span><input id="motionPopups" class="switch-input" type="checkbox" checked></label>
-      <label class="switch-row"><span><strong>Interacciones</strong><small>Respuesta de botones, tarjetas y navegación</small></span><input id="motionInteractions" class="switch-input" type="checkbox" checked></label>
-      <label class="switch-row"><span><strong>Cursor de login</strong><small>Parpadeo del guion bajo del logotipo</small></span><input id="motionCaret" class="switch-input" type="checkbox" checked></label>
-    </div>
-    <div class="motion-footer"><span id="motionSettingsStatus" role="status" aria-live="polite">Preferencias guardadas localmente</span><button type="button" class="btn sm" id="motionReset">Restaurar valores</button></div>
-  </section>
-
   <label>Navegación</label>
   <select id="setLayoutMode" onchange="applyLayoutMode(this.value)">
     <option value="upbar">Upbar + panel</option>
