@@ -747,26 +747,108 @@
   font-size: 9px;
 }
 
-/* Particle canvas: visible over translucent content, below navigation and chrome.
-   It never captures input, so controls remain fully interactive. */
+/* ================================================================
+   CANVAS + SURFACE STACK — single source of truth
+   wallpaper 0 · ambient 1 · particles 2 · music visualizer 3 · app 10
+   All canvases are behind the UI and never intercept input.
+   ================================================================ */
+html body #wallpaperLayer {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+html body #ambientGlow {
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
 html body #bgCanvas {
-  z-index: 45 !important;
-  opacity: .64 !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2 !important;
+  opacity: .94 !important;
+  visibility: visible !important;
   mix-blend-mode: screen !important;
   pointer-events: none !important;
 }
+html body #musicCanvas {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 3 !important;
+  opacity: 0 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  mix-blend-mode: screen !important;
+  transition: opacity .22s ease !important;
+}
+html body.music-active #musicCanvas {
+  opacity: 1 !important;
+}
 
-/* Avoid stacking contexts that would bury the canvas below every content panel.
-   Keep high-priority chrome above it with its existing z-index layers. */
-html body .app,
+/* App is one layer above both canvases. Keep layout shells transparent so
+   particles and music lines can be seen only through deliberately translucent
+   surfaces, never painted over the controls. */
+html body .app {
+  position: relative !important;
+  z-index: 10 !important;
+  background: transparent !important;
+}
 html body .main-wrap,
-html body .workspace {
+html body .workspace,
+html body .content,
+html body #tabHost,
+html body #tabRoot {
   position: relative;
   z-index: auto !important;
+  background: transparent !important;
 }
-html body .log-dock {
-  position: relative;
-  z-index: 50 !important;
+
+/* The percentage control maps 0% to solid, 100% to transparent and 150% to
+   transparent surfaces with a softly reduced rail. It changes only surfaces,
+   never opacity on text, icons, buttons or the full card element. */
+html[data-theme] body :is(
+  .card, .hero-card, .panel, .patcher-row, .client-row,
+  .cp-user-card, .hb-row, .helly-pill
+) {
+  background:
+    linear-gradient(165deg, rgba(255,255,255,.018), transparent 58%),
+    color-mix(in srgb, var(--card, #030303) calc(var(--card-alpha, .48) * 100%), transparent) !important;
+  opacity: 1 !important;
+}
+html[data-theme] body :is(
+  .card, .hero-card, .panel, .patcher-row, .client-row,
+  .cp-user-card, .hb-row, .helly-pill
+):hover {
+  background:
+    linear-gradient(165deg, rgba(255,255,255,.024), transparent 58%),
+    color-mix(in srgb, var(--card-hover, var(--card, #030303)) calc(var(--card-alpha, .48) * 100%), transparent) !important;
+}
+
+html[data-theme] body .left-rail,
+html[data-theme] body .sidebar {
+  background: color-mix(in srgb, var(--bg, #000) calc(var(--card-alpha, .48) * 100%), transparent) !important;
+  opacity: 1 !important;
+}
+html[data-theme] body .log-dock {
+  background: color-mix(in srgb, var(--card, #030303) calc(var(--card-alpha, .48) * 100%), transparent) !important;
+  opacity: 1 !important;
+}
+
+/* The login stylesheet intentionally keeps its logo interactive while visible.
+   A hidden splash must also remove every descendant from hit-testing/focus. */
+html body #splashScreen.hidden {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body #splashScreen.hidden * {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 /* The login stylesheet intentionally keeps its logo interactive while visible.
