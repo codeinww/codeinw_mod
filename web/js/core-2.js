@@ -640,8 +640,8 @@
       return;
     }
 
-    cancelSplashAccountPositionAnimations(box);
     const snapshot = captureSplashAccountPositions(box);
+    cancelSplashAccountPositionAnimations(box);
     box.classList.add("is-closing");
     splashAccountCloseTimer = setTimeout(() => {
       if (transitionId !== splashAccountTransitionSeq) return;
@@ -720,8 +720,8 @@
       splashAccountCloseTimer = null;
     }
     ++splashAccountTransitionSeq;
-    cancelSplashAccountPositionAnimations(box);
     const snapshot = captureSplashAccountPositions(box);
+    cancelSplashAccountPositionAnimations(box);
     closeSplashAddAccount();
 
     expandedSplashSavedIdx = index;
