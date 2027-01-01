@@ -205,7 +205,6 @@ html[data-layout="upbar"] #railNav .nav-item .nav-left {
 
 html[data-layout="upbar"] #railNav .nav-item .nav-icon-svg,
 html[data-layout="classic"] #railNav .nav-item .nav-icon-svg {
-  display: block !important;
   width: 18px !important;
   height: 18px !important;
   flex: 0 0 18px !important;
