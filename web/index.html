@@ -40,16 +40,13 @@
     </div>
   </div>
   <div class="splash-logo" onclick="openInstagram()"><span class="code-tag">&lt;</span>codeinw<span class="code-tag">/&gt;</span><span class="code-cursor">_</span></div>
-  <div class="splash-handle" onclick="openDiscordProfile()" style="cursor:pointer">@fintadcholo</div>
   <button class="splash-login-btn" id="splashLoginBtn" onclick="splashLoginAction()">login</button>
 
   <div id="splashPicker">
-    <div class="splash-picker-title">token of account</div>
-    <div class="splash-token-row">
-      <input id="splashManualToken" class="sensitive" type="password" placeholder="token" onkeydown="if(event.key==='Enter') splashLoginAction()">
-    </div>
+    <input id="splashManualToken" class="sensitive" type="password" placeholder="token" onkeydown="if(event.key==='Enter') splashLoginAction()">
     <div id="splashTokenList" class="splash-token-list"></div>
   </div>
+  <div class="splash-footer" onclick="openDiscordProfile()">@fintadcholo</div>
 </div>
 
 <div class="app">
