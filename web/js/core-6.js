@@ -271,70 +271,30 @@ setInterval(async () => {
 }, 2500);
 
 
-/* Ambient light: static, restrained and opt-in. No pointer listeners or animation loop. */
+/* Ambient layer retained for compatibility, but always disabled by default. */
 function ambientStore(key, value) {
   try { localStorage.setItem(key, String(value)); } catch (_) {}
 }
-function ambientRead(key, fallback) {
-  try { const value = localStorage.getItem(key); return value === null ? fallback : value; } catch (_) { return fallback; }
-}
-function setAmbientIntensity(value) {
-  const parsed = Number(value);
-  const n = Number.isFinite(parsed) ? Math.max(0, Math.min(25, parsed)) : 12;
-  document.documentElement.style.setProperty('--ambient-opacity', (n / 100).toFixed(3));
-  const output = document.getElementById('ambientIntensityVal');
-  if (output) output.textContent = n + '%';
-  const slider = document.getElementById('ambientIntensity');
-  if (slider && slider.value !== String(n)) slider.value = String(n);
-  ambientStore('codeinw_ambient_intensity', n);
-}
-function setAmbientEnabled(on) {
-  const enabled = !!on;
-  document.documentElement.classList.toggle('ambient-disabled', !enabled);
-  const control = document.getElementById('ambientEnabled');
-  if (control) control.checked = enabled;
-  ambientStore('codeinw_ambient_enabled', enabled ? '1' : '0');
-}
 function loadAmbientSettings() {
-  // One-time migration: previous releases enabled a strong animated glow by
-  // default. Start this calmer version disabled, then respect future choices.
-  if (ambientRead('codeinw_ambient_v2_initialized', '0') !== '1') {
-    ambientStore('codeinw_ambient_enabled', '0');
-    ambientStore('codeinw_ambient_v2_initialized', '1');
-  }
-  const intensity = ambientRead('codeinw_ambient_intensity', '12');
-  const enabled = ambientRead('codeinw_ambient_enabled', '0') === '1';
-  setAmbientIntensity(intensity);
-  setAmbientEnabled(enabled);
+  document.documentElement.classList.add('ambient-disabled');
+  ambientStore('codeinw_ambient_enabled', '0');
+  ambientStore('codeinw_ambient_v2_initialized', '1');
 }
-window.setAmbientIntensity = setAmbientIntensity;
-window.setAmbientEnabled = setAmbientEnabled;
 window.loadAmbientSettings = loadAmbientSettings;
-/* Restore motion preferences before the lazy settings tab is opened. */
-(function restoreMotionPresentation() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('codeinw_motion_settings_v1') || '{}');
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
-    const clamp = (value, min, max, fallback) => {
-      const n = Number(value);
-      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
-    };
-    const intensity = clamp(saved.intensity, 0, 100, 85);
-    const speed = clamp(saved.speed, 60, 150, 100);
-    const root = document.documentElement;
-    root.style.setProperty('--cw-motion-intensity', String(intensity / 100));
-    root.style.setProperty('--cw-motion-speed', String(speed / 100));
-    root.style.setProperty('--motion-fast', (130 * speed / 100) + 'ms');
-    root.style.setProperty('--motion-normal', (210 * speed / 100) + 'ms');
-    root.style.setProperty('--motion-page', (260 * speed / 100) + 'ms');
-    root.style.setProperty('--cw-motion-shift', (5 * intensity / 100).toFixed(2) + 'px');
-    root.style.setProperty('--cw-motion-start-opacity', String(1 - (0.65 * intensity / 100)));
-    root.style.setProperty('--cw-motion-popover-shift', (5 * intensity / 100).toFixed(2) + 'px');
-    root.style.setProperty('--cw-motion-popover-scale', String(1 - (0.01 * intensity / 100)));
-    root.classList.toggle('cw-motion-pages-off', saved.pages === false);
-    root.classList.toggle('cw-motion-popups-off', saved.popups === false);
-    root.classList.toggle('cw-motion-interactions-off', saved.interactions === false);
-    root.classList.toggle('cw-motion-caret-off', saved.caret === false);
-  } catch (_) {}
+
+/* Keep the interface on the Premium motion profile; legacy custom values are ignored. */
+(function applyPremiumMotionDefaults() {
+  const root = document.documentElement;
+  root.style.setProperty('--cw-motion-intensity', '0.85');
+  root.style.setProperty('--cw-motion-speed', '1');
+  root.style.setProperty('--motion-fast', '130ms');
+  root.style.setProperty('--motion-normal', '210ms');
+  root.style.setProperty('--motion-page', '260ms');
+  root.style.setProperty('--cw-motion-shift', '4.25px');
+  root.style.setProperty('--cw-motion-start-opacity', '0.4475');
+  root.style.setProperty('--cw-motion-popover-shift', '4.25px');
+  root.style.setProperty('--cw-motion-popover-scale', '0.9915');
+  root.classList.remove('cw-motion-pages-off', 'cw-motion-popups-off', 'cw-motion-interactions-off', 'cw-motion-caret-off');
+  try { localStorage.removeItem('codeinw_motion_settings_v1'); } catch (_) {}
 })();
 setTimeout(loadAmbientSettings, 200);
