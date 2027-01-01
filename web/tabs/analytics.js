@@ -18,11 +18,12 @@
       if (!entry || typeof entry !== 'object') return;
       const stamp = Number(entry.t ?? entry.ts ?? entry.timestamp ?? entry.time);
       if (!Number.isFinite(stamp) || stamp <= 0) return;
+      const timestamp = stamp < 1000000000000 ? stamp * 1000 : stamp;
       const op = String(entry.op ?? entry.type ?? entry.action ?? 'Acción').trim().slice(0, 72) || 'Acción';
       const rawStatus = String(entry.status ?? entry.result ?? 'ok').toLowerCase();
       const status = /error|fail|exception|fall/.test(rawStatus) ? 'error' : 'ok';
       const detail = String(entry.detail ?? entry.message ?? '').slice(0, 180);
-      events.push({ t: stamp, op, status, detail });
+      events.push({ t: timestamp, op, status, detail });
     });
     return events.sort((a, b) => a.t - b.t).slice(-500);
   }
