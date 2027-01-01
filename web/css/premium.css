@@ -2480,7 +2480,7 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   position: relative !important;
   display: grid !important;
   grid-template-columns: 48px 0fr;
-  grid-template-rows: 48px;
+  grid-template-rows: 1fr;
   align-items: center !important;
   justify-content: start !important;
   justify-self: center;
@@ -2512,6 +2512,8 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
     grid-template-rows 520ms cubic-bezier(.2,.85,.25,1),
     column-gap 460ms cubic-bezier(.2,.85,.25,1),
     border-radius 520ms cubic-bezier(.2,.85,.25,1),
+    border-color 240ms ease,
+    box-shadow 340ms ease,
     opacity 240ms ease,
     transform 360ms cubic-bezier(.2,.85,.25,1) !important;
 }
@@ -2627,7 +2629,7 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   justify-self: center;
   display: grid !important;
   grid-template-columns: 72px 1fr;
-  grid-template-rows: minmax(0,1fr);
+  grid-template-rows: 1fr;
   width: min(328px, calc(100vw - 48px)) !important;
   min-width: min(328px, calc(100vw - 48px)) !important;
   max-width: min(328px, calc(100vw - 48px)) !important;
@@ -3051,7 +3053,7 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
     max-height: 46px !important;
   }
   #splashTokenList.has-expanded > .splash-saved-account.expanded {
-    grid-template-columns: 64px minmax(0,1fr);
+    grid-template-columns: 64px 1fr;
     width: min(328px, calc(100vw - 36px)) !important;
     min-width: min(328px, calc(100vw - 36px)) !important;
     max-width: min(328px, calc(100vw - 36px)) !important;
