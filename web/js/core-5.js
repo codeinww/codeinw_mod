@@ -348,14 +348,6 @@
         p.x += p.vx * sp; p.y += p.vy * sp;
         if (p.x < -10) p.x = canvas.width + 10; if (p.x > canvas.width + 10) p.x = -10;
         if (p.y < -10) p.y = canvas.height + 10; if (p.y > canvas.height + 10) p.y = -10;
-        const a = Math.min(0.82, p.alpha * g * (0.78 + 0.22 * Math.sin(t + p.phase)));
-        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
-        halo.addColorStop(0, `rgba(255,255,255,${(a * 0.28).toFixed(3)})`);
-        halo.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = halo;
-        ctx.fillRect(p.x - p.r * 3.2, p.y - p.r * 3.2, p.r * 6.4, p.r * 6.4);
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
       }
     }
 
@@ -401,6 +393,22 @@
             }
           }
         }
+      }
+    }
+
+    // Draw particle cores after the links so their endpoints remain visually crisp,
+    // matching the original constellation layering.
+    if (bgMode !== 'rain') {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const a = Math.min(0.82, p.alpha * g * (0.78 + 0.22 * Math.sin(t + p.phase)));
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+        halo.addColorStop(0, `rgba(255,255,255,${(a * 0.28).toFixed(3)})`);
+        halo.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(p.x - p.r * 3.2, p.y - p.r * 3.2, p.r * 6.4, p.r * 6.4);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
       }
     }
   }
