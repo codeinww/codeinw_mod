@@ -42,21 +42,15 @@
   </div></details>
   <section class="ambient-settings card" aria-labelledby="ambientSettingsTitle">
     <div class="motion-card-heading">
-      <div><h3 id="ambientSettingsTitle">Iluminación ambiental</h3><p>Una luz suave de pantalla completa que acompaña el cursor y toma el color del tema activo.</p></div>
+      <div><h3 id="ambientSettingsTitle">Iluminación ambiental</h3><p>Un halo estático y muy discreto, detrás de la interfaz. No sigue el cursor ni anima el fondo.</p></div>
       <span class="settings-effect-mark" aria-hidden="true"></span>
     </div>
-    <label class="switch-row ambient-enable-row"><span><strong>Iluminación activa</strong><small>Mostrar el halo ambiental detrás de la interfaz</small></span><input id="ambientEnabled" class="switch-input" type="checkbox" checked onchange="setAmbientEnabled(this.checked)"></label>
+    <label class="switch-row ambient-enable-row"><span><strong>Iluminación ambiental</strong><small>Desactivada por defecto. Actívala solo si quieres un toque de luz de fondo.</small></span><input id="ambientEnabled" class="switch-input" type="checkbox" onchange="setAmbientEnabled(this.checked)"></label>
     <div class="ambient-control">
-      <label for="ambientIntensity"><span>Intensidad</span><output id="ambientIntensityVal" for="ambientIntensity">65%</output></label>
-      <input type="range" id="ambientIntensity" min="0" max="100" value="65" oninput="setAmbientIntensity(this.value)">
-      <small>Controla la presencia de la luz sin alterar la legibilidad de las tarjetas.</small>
+      <label for="ambientIntensity"><span>Intensidad sutil</span><output id="ambientIntensityVal" for="ambientIntensity">12%</output></label>
+      <input type="range" id="ambientIntensity" min="0" max="25" step="1" value="12" oninput="setAmbientIntensity(this.value)">
+      <small>El ajuste está limitado para conservar el aspecto OLED y evitar que la luz compita con el contenido.</small>
     </div>
-    <div class="ambient-control">
-      <label for="ambientSpeed"><span>Respiración</span><output id="ambientSpeedVal" for="ambientSpeed">14 s</output></label>
-      <input type="range" id="ambientSpeed" min="6" max="24" value="14" oninput="setAmbientSpeed(this.value)">
-      <small>Regula el ritmo del movimiento ambiental. Un valor mayor produce un movimiento más lento.</small>
-    </div>
-    <label class="switch-row ambient-enable-row"><span><strong>Movimiento ambiental</strong><small>Activar la respiración sutil de la iluminación</small></span><input id="ambientMotion" class="switch-input" type="checkbox" checked onchange="setAmbientMotion(this.checked)"></label>
   </section>
 
   <section class="motion-settings card" aria-labelledby="motionSettingsTitle">
