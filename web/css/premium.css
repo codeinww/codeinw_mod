@@ -2301,7 +2301,6 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   pointer-events: none;
 }
 .ambient-center {
-  will-change: transform, opacity;
   background: radial-gradient(
     ellipse 90% 70% at var(--ambient-x, 50%) var(--ambient-y, 45%),
     var(--accent-soft, rgba(255,255,255,0.06)) 0%,
@@ -2451,3 +2450,5 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
 }
 #splashPicker .splash-token-field #splashManualToken::placeholder {
   color: #555555 !important;
+  opacity: 1;
+}
