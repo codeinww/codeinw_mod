@@ -68,7 +68,8 @@
       (railIndicatorLastTab !== tab || railIndicatorLastSection !== section);
     const motionDisabled = (railReduceMotion && railReduceMotion.matches) ||
       document.documentElement.classList.contains('micro-anim-off') ||
-      document.documentElement.classList.contains('cw-motion-interactions-off');
+      document.documentElement.classList.contains('cw-motion-interactions-off') ||
+      document.documentElement.classList.contains('no-tab-anim');
     const shouldAnimate = !!(animate && changedSelection && !motionDisabled);
 
     indicator.classList.toggle('is-moving', shouldAnimate);
