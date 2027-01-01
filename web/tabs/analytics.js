@@ -122,7 +122,7 @@
     if (!canvas || !stage || !page()) return;
 
     const rect = stage.getBoundingClientRect();
-    const width = Math.max(260, Math.round(rect.width));
+    const width = Math.max(180, Math.round(rect.width));
     const height = Math.max(200, Math.round(rect.height));
     const dpr = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
     canvas.width = Math.round(width * dpr);
