@@ -298,3 +298,59 @@ window.loadAmbientSettings = loadAmbientSettings;
   try { localStorage.removeItem('codeinw_motion_settings_v1'); } catch (_) {}
 })();
 setTimeout(loadAmbientSettings, 200);
+
+
+/* Sidebar active indicator — visual only; navigation remains owned by nav.js. */
+(function sidebarSelectionIndicator() {
+  function init() {
+    const nav = document.getElementById('railNav');
+    if (!nav || nav.querySelector('.rail-selection-indicator')) return;
+    const indicator = document.createElement('div');
+    indicator.className = 'rail-selection-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    nav.appendChild(indicator);
+    let previous = null, previousGroup = null, frame = 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function update() {
+      frame = 0;
+      const active = nav.querySelector('.nav-item.active');
+      const rect = active && active.getBoundingClientRect();
+      if (!active || !rect || !rect.width || !rect.height) {
+        indicator.classList.remove('is-visible', 'is-moving');
+        previous = previousGroup = null;
+        return;
+      }
+      const parent = nav.getBoundingClientRect();
+      const group = active.closest('.rail-nav-group') || nav;
+      const sameGroup = previous && previousGroup === group;
+      const animate = sameGroup && previous !== active && !reduce.matches &&
+        !document.documentElement.classList.contains('micro-anim-off') &&
+        !document.documentElement.classList.contains('cw-motion-interactions-off');
+      indicator.classList.toggle('is-moving', !!animate);
+      indicator.style.width = rect.width + 'px';
+      indicator.style.height = rect.height + 'px';
+      indicator.style.transform = 'translate3d(' + (rect.left - parent.left + nav.scrollLeft - nav.clientLeft) + 'px,' + (rect.top - parent.top + nav.scrollTop - nav.clientTop) + 'px,0)';
+      indicator.classList.add('is-visible');
+      nav.classList.add('has-selection-indicator');
+      previous = active;
+      previousGroup = group;
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+    // Observe only navigation changes, never our own style/class updates.
+    const observer = new MutationObserver(records => {
+      if (records.some(r => r.type === 'childList' ||
+          (r.target instanceof Element && r.target.matches('.nav-item, .rail-nav-group')))) schedule();
+    });
+    observer.observe(nav, {subtree:true, childList:true, attributes:true, attributeFilter:['class']});
+    if (typeof ResizeObserver !== 'undefined') {
+      const resize = new ResizeObserver(schedule);
+      resize.observe(nav);
+      nav.querySelectorAll('.nav-item').forEach(item => resize.observe(item));
+    }
+    window.addEventListener('resize', schedule);
+    if (reduce.addEventListener) reduce.addEventListener('change', schedule);
+    schedule();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+})();
