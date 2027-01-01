@@ -49,26 +49,21 @@
   background: transparent !important;
   box-shadow: none !important;
   cursor: pointer;
-  transform: translate3d(0,0,0);
+  transform: none !important;
+  transform-origin: 0 0 !important;
   transition:
-    width 520ms cubic-bezier(.2,.85,.25,1),
-    max-width 520ms cubic-bezier(.2,.85,.25,1),
-    height 520ms cubic-bezier(.2,.85,.25,1),
-    max-height 520ms cubic-bezier(.2,.85,.25,1),
-    grid-template-columns 520ms cubic-bezier(.2,.85,.25,1),
-    grid-template-rows 520ms cubic-bezier(.2,.85,.25,1),
-    column-gap 460ms cubic-bezier(.2,.85,.25,1),
-    border-radius 520ms cubic-bezier(.2,.85,.25,1),
-    border-color 240ms ease,
-    box-shadow 340ms ease,
+    border-radius 480ms cubic-bezier(.22,1,.36,1),
+    background-color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 300ms ease,
     opacity 240ms ease,
-    transform 360ms cubic-bezier(.2,.85,.25,1) !important;
+    filter 240ms ease !important;
 }
 #splashTokenList > .splash-saved-account:not(.expanded):hover {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  transform: translate3d(0,-2px,0) scale(1.035);
+  filter: brightness(1.08);
 }
 #splashTokenList > .splash-saved-account:focus-visible {
   outline: 2px solid #777777 !important;
@@ -98,9 +93,7 @@
   outline: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  transition:
-    width 520ms cubic-bezier(.2,.85,.25,1),
-    height 520ms cubic-bezier(.2,.85,.25,1) !important;
+  transform-origin: 0 0 !important;
 }
 #splashTokenList > .splash-saved-account .saved-account-photo {
   position: absolute !important;
@@ -174,7 +167,7 @@
   order: -1;
   grid-column: 1 / -1;
   justify-self: center;
-  will-change: width, height, grid-template-columns;
+  transform-origin: 0 0 !important;
   display: grid !important;
   grid-template-columns: 72px 1fr;
   grid-template-rows: 1fr;
@@ -194,7 +187,7 @@
     0 18px 48px rgba(0,0,0,.58),
     inset 0 1px 0 rgba(255,255,255,.045) !important;
   cursor: default;
-  transform: translate3d(0,0,0) !important;
+  transform: none !important;
 }
 #splashTokenList.has-expanded > .splash-saved-account.expanded:hover {
   border-color: #454545 !important;
@@ -534,7 +527,7 @@
 }
 #splashTokenList.has-add-open > .splash-saved-account {
   opacity: .32 !important;
-  transform: scale(.96);
+  transform: none !important;
 }
 #splashTokenList .splash-add-account-trigger:focus-visible {
   outline: 2px solid #777777;
@@ -546,9 +539,8 @@
 /* Token area collapses cleanly while a saved identity is expanded. */
 #splashPicker .splash-token-field {
   overflow: hidden;
-  transition: height 420ms cubic-bezier(.2,.85,.25,1), opacity 220ms ease,
-    margin 420ms cubic-bezier(.2,.85,.25,1), padding 420ms cubic-bezier(.2,.85,.25,1),
-    border-color 220ms ease !important;
+  transform: translate3d(0,0,0);
+  transition: opacity 190ms ease, transform 190ms ease, border-color 190ms ease !important;
 }
 #splashPicker.has-expanded .splash-token-field {
   height: 0 !important;
@@ -558,6 +550,7 @@
   padding-bottom: 0 !important;
   border-color: transparent !important;
   opacity: 0;
+  transform: translate3d(0,-5px,0);
   pointer-events: none;
 }
 #splashPicker.has-expanded .splash-token-field #splashManualToken {
@@ -638,3 +631,16 @@
   }
 }
 
+
+
+/* Login always remains OLED black, even when a colorful application theme is selected. */
+html:is([data-theme="liquid-glass"],[data-theme="neon-cyber"],[data-theme="titanium"],[data-theme="crimson"]) :is(#splashPicker.show,#splashPicker) {
+  background: #000000 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme] #splashPicker .splash-token-field,
+html[data-theme] #splashPicker .splash-token-field:focus-within,
+html[data-theme] #splashTokenList > .splash-saved-account.expanded {
+  background: #000000 !important;
+}
