@@ -152,22 +152,20 @@
     if (_bm) bgMode = _bm;
     if (!bgMode || bgMode === 'off' && localStorage.getItem('codeinw_pt_enabled') !== 'false' && !localStorage.getItem('codeinw_bg_mode')) bgMode = 'rain';
   } catch(_){}
-  // Pointer-driven card lighting is frame-batched. DOM queries are cached briefly,
-  // geometry is read together, and style writes happen once per rendered frame.
+  // Update only the card currently under the pointer. Other cards use the
+  // CSS fallback position and do not receive redundant per-frame DOM writes.
   const reactiveCardSelector = '.card, .hero-card, .patcher-row, .cp-user-card, .hb-row';
-  let reactiveCards = [];
-  let reactiveCardRects = [];
+  let activeReactiveCard = null;
   let pointerFrameId = null;
   let lastPointerRender = 0;
-  let lastCardQuery = -Infinity;
   let pendingPointerX = -9999;
   let pendingPointerY = -9999;
 
-  function refreshReactiveCardRects(now, force = false) {
-    if (!force && now - lastCardQuery < 180) return;
-    reactiveCards = Array.from(document.querySelectorAll(reactiveCardSelector));
-    reactiveCardRects = reactiveCards.map((el) => ({ el, rect: el.getBoundingClientRect() }));
-    lastCardQuery = now;
+  function clearReactiveCard() {
+    if (!activeReactiveCard) return;
+    activeReactiveCard.style.removeProperty('--mx');
+    activeReactiveCard.style.removeProperty('--my');
+    activeReactiveCard = null;
   }
 
   function flushPointerLighting() {
@@ -182,21 +180,25 @@
     window.__mouseY = pendingPointerY;
 
     if (pendingPointerX < 0 || pendingPointerY < 0) {
-      reactiveCards.forEach((el) => {
-        el.style.removeProperty('--mx');
-        el.style.removeProperty('--my');
-      });
+      clearReactiveCard();
       return;
     }
 
-    refreshReactiveCardRects(now);
-    // Read all cached geometry before writing any styles to avoid layout thrashing.
-    for (let i = 0; i < reactiveCardRects.length; i++) {
-      const item = reactiveCardRects[i];
-      const rect = item.rect;
-      item.el.style.setProperty('--mx', ((pendingPointerX - rect.left) / Math.max(1, rect.width)) * 100 + '%');
-      item.el.style.setProperty('--my', ((pendingPointerY - rect.top) / Math.max(1, rect.height)) * 100 + '%');
+    const hit = document.elementFromPoint(pendingPointerX, pendingPointerY);
+    const card = hit && hit.closest ? hit.closest(reactiveCardSelector) : null;
+    if (card !== activeReactiveCard) {
+      clearReactiveCard();
+      activeReactiveCard = card;
     }
+    if (!activeReactiveCard) return;
+
+    const rect = activeReactiveCard.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      clearReactiveCard();
+      return;
+    }
+    activeReactiveCard.style.setProperty('--mx', ((pendingPointerX - rect.left) / rect.width) * 100 + '%');
+    activeReactiveCard.style.setProperty('--my', ((pendingPointerY - rect.top) / rect.height) * 100 + '%');
   }
 
   function queuePointerLighting(x, y) {
@@ -207,6 +209,13 @@
 
   window.addEventListener('mousemove', (e) => queuePointerLighting(e.clientX, e.clientY), { passive: true });
   window.addEventListener('mouseleave', () => queuePointerLighting(-9999, -9999), { passive: true });
+  window.addEventListener('blur', () => queuePointerLighting(-9999, -9999));
+  window.addEventListener('scroll', () => {
+    if (pendingPointerX >= 0 && pendingPointerY >= 0) queuePointerLighting(pendingPointerX, pendingPointerY);
+  }, { passive: true, capture: true });
+  window.addEventListener('resize', () => {
+    if (pendingPointerX >= 0 && pendingPointerY >= 0) queuePointerLighting(pendingPointerX, pendingPointerY);
+  }, { passive: true });
 
   const canvas = document.getElementById('bgCanvas');
   const ctx = canvas.getContext('2d');
