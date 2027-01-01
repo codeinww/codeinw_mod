@@ -2,9 +2,13 @@
 (function () {
   const canvas = document.getElementById("musicCanvas") || document.getElementById("music-bg");
   if (!canvas) return;
-  const ctx = canvas.getContext("2d");
+  let ctx = null;
+  let tctx = null;
   const trail = document.createElement("canvas");
-  const tctx = trail.getContext("2d");
+  try { ctx = canvas.getContext("2d", { alpha: true, desynchronized: true }); } catch (_) {}
+  if (!ctx) { try { ctx = canvas.getContext("2d"); } catch (_) {} }
+  try { tctx = trail.getContext("2d", { alpha: true, desynchronized: true }); } catch (_) {}
+  if (!tctx) { try { tctx = trail.getContext("2d"); } catch (_) {} }
 
   let active = false, levels = [0,0,0], stereo = 0, busy = false;
   let spotifyPlaying = false, statePollBusy = false, transitionId = 0;
@@ -25,6 +29,8 @@
     const color = document.getElementById("music-color");
     const colorLabel = document.getElementById("music-color-val");
     const enabled = document.getElementById("setMusicOn");
+    const opacity = document.getElementById("music-opacity");
+    const opacityLabel = document.getElementById("music-opacity-val");
     if (speed) speed.value = Math.round(cfg.speed * 100);
     if (speedLabel) speedLabel.textContent = Math.round(cfg.speed * 100) + "%";
     if (react) react.value = Math.round(cfg.react * 100);
@@ -32,6 +38,8 @@
     if (color) color.value = cfg.color;
     if (colorLabel) colorLabel.textContent = cfg.color.toUpperCase();
     if (enabled) enabled.checked = cfg.enabled;
+    if (opacity) opacity.value = Math.round(cfg.opacity * 100);
+    if (opacityLabel) opacityLabel.textContent = Math.round(cfg.opacity * 100) + "%";
     document.querySelectorAll("[data-music]").forEach((button) => {
       const selected = button.getAttribute("data-music") === cfg.mode;
       button.classList.toggle("active", selected);
@@ -46,6 +54,7 @@
     react: Number(localStorage.getItem("codeinw_music_react") || 100) / 100,
     mode: localStorage.getItem("codeinw_music_mode") || "ink",
     color: localStorage.getItem("codeinw_music_color") || "#ffffff",
+    opacity: Math.max(0, Math.min(.75, Number(localStorage.getItem("codeinw_music_opacity") ?? .22) || 0)),
     enabled: localStorage.getItem("codeinw_music_on") === "1"
   };
   window.__musicConfig = cfg;
@@ -60,6 +69,7 @@
   const scrib = { angle: -0.62, loop: 0, seed: 1.7 };
 
   function resize() {
+    if (!ctx || !tctx) return;
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     canvas.width = w; canvas.height = h;
@@ -129,6 +139,8 @@
         tctx.clearRect(0, 0, w, h);
         prevMode = cfg.mode;
       }
+      // Apply opacity to the rendered canvas, not the UI or its controls.
+      ctx.globalAlpha = cfg.opacity;
       if (cfg.mode === "scribbles") {
         drawScribbles(w, h, dt, bass, mid, high, rgb);
       } else if (cfg.mode === "loops" || cfg.mode === "chaos") {
@@ -167,8 +179,16 @@
           ctx.stroke();
         }
       }
+      ctx.globalAlpha = 1;
+    } else if (ctx) {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
     }
     requestAnimationFrame(draw);
+  }
+  if (!ctx || !tctx) {
+    console.error("[visualizer] Canvas 2D context unavailable.");
+    setTimeout(() => setStatus("No se pudo inicializar el canvas del visualizer", true), 0);
+    return;
   }
   requestAnimationFrame(draw);
 
@@ -214,6 +234,12 @@
   window.setMusicReact = function(v) {
     cfg.react = Math.max(0, Number(v) || 0) / 100;
     localStorage.setItem("codeinw_music_react", String(Math.round(cfg.react * 100)));
+    syncMusicUi();
+  };
+  window.setMusicOpacity = function(v) {
+    const parsed = Number(v);
+    cfg.opacity = Math.max(0, Math.min(.75, Number.isFinite(parsed) ? parsed / 100 : .22));
+    localStorage.setItem("codeinw_music_opacity", String(Math.round(cfg.opacity * 100)));
     syncMusicUi();
   };
   window.toggleMusicViz = function(on) {
@@ -281,6 +307,13 @@
     } finally {
       statePollBusy = false;
     }
+  }
+  const settingsHost = document.getElementById("tab-settings");
+  if (settingsHost && typeof MutationObserver === "function") {
+    const settingsObserver = new MutationObserver(() => {
+      if (settingsHost.querySelector("#setMusicOn")) syncMusicUi();
+    });
+    settingsObserver.observe(settingsHost, { childList: true, subtree: true });
   }
   setTimeout(() => { syncMusicUi(); pollSpotifyState(); }, 350);
   setInterval(pollSpotifyState, 1000);
