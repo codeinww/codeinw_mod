@@ -118,7 +118,8 @@
       // tokens always hidden
       toggleHideToken(true);
     } catch (e) { console.error('loadPrefs', e); } finally { loadingPrefs = false; }
-    if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
+    if (typeof window.__restartParticles === 'function') window.__restartParticles(bgMode);
+    else if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
     syncParticleSettingsControl();
   }
 
