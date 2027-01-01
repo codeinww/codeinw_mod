@@ -679,6 +679,7 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   background: transparent !important;
   box-shadow: none !important;
   transform: translate3d(-50%,-50%,0) !important;
+  animation: none !important;
 }
 #splashTokenList.has-expanded {
   position: relative !important;
