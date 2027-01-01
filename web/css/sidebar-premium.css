@@ -98,6 +98,11 @@ html[data-layout="upbar"] #railNav.has-rail-indicator .nav-item.is-in-section.ac
     filter: brightness(1.055);
   }
 
+  #railNav .nav-item:not(.active):hover .nav-label,
+  html[data-layout="upbar"] #railNav .nav-item.is-in-section:not(.active):hover .nav-label {
+    color: color-mix(in srgb, var(--text) 88%, transparent) !important;
+  }
+
   #railNav .nav-item:hover .nav-icon-svg,
   html[data-layout="upbar"] #railNav .nav-item.is-in-section:hover .nav-icon-svg {
     opacity: 1;
