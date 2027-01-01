@@ -323,7 +323,8 @@ setTimeout(loadAmbientSettings, 200);
       }
       const parent = nav.getBoundingClientRect();
       const group = active.closest('.rail-nav-group') || nav;
-      const sameGroup = previous && previousGroup === group;
+      const section = window.__currentSection || 'home';
+      const sameGroup = previous && previousGroup === section;
       const animate = sameGroup && previous !== active && !reduce.matches &&
         !document.documentElement.classList.contains('micro-anim-off') &&
         !document.documentElement.classList.contains('cw-motion-interactions-off');
@@ -334,7 +335,7 @@ setTimeout(loadAmbientSettings, 200);
       indicator.classList.add('is-visible');
       nav.classList.add('has-selection-indicator');
       previous = active;
-      previousGroup = group;
+      previousGroup = section;
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(update); }
     // Observe only navigation changes, never our own style/class updates.
