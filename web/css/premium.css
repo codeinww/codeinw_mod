@@ -2452,800 +2452,451 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   color: #555555 !important;
   opacity: 1;
 }
-#splashTokenList {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  max-height: 112px !important;
-  margin: 18px 0 0 !important;
-  padding: 2px 1px 3px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-}
-#splashTokenList::-webkit-scrollbar { display: none; }
-#splashTokenList .splash-saved-account {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  box-sizing: border-box;
-  margin: 0 !important;
-  padding: 4px !important;
-  border: 1px solid #242424 !important;
-  border-radius: 50% !important;
-  background: #000000 !important;
-  box-shadow: none !important;
-  cursor: pointer;
-  transition: border-color .16s ease, transform .16s ease !important;
-}
-#splashTokenList .splash-saved-account:hover {
-  transform: translateY(-1px);
-  border-color: #777777 !important;
-  background: #000000 !important;
-}
-#splashTokenList .splash-saved-account.current-account {
-  border-color: #555555 !important;
-  background: #000000 !important;
-}
-#splashTokenList .splash-saved-account:focus-visible {
-  outline: 2px solid #777777 !important;
-  outline-offset: 3px;
-}
-#splashTokenList .saved-account-avatar {
-  position: relative;
-  display: block;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-}
-#splashTokenList .token-av {
-  display: block;
-  width: 34px !important;
-  height: 34px !important;
-  flex: 0 0 34px;
-  border: 0 !important;
-  border-radius: 50%;
-  background: #101010 !important;
-  object-fit: cover;
-}
-#splashTokenList .saved-account-status-dot {
-  right: -2px;
-  bottom: -2px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid #000000;
-  box-shadow: none;
-}
-#splashTokenList .saved-accounts-empty,
-#splashTokenList .saved-accounts-loading { display: none !important; }
-#splashScreen .splash-footer {
-  margin-top: 22px !important;
-  color: #454545 !important;
-  font-size: 10px;
-  letter-spacing: .045em;
-  text-shadow: none !important;
-}
-#splashScreen .splash-footer:hover { color: #888888 !important; }
-@media (max-width: 520px) {
-  #splashScreen { padding: 18px !important; }
-  #splashScreen .splash-logo {
-    margin-bottom: 22px !important;
-    font-size: clamp(46px, 13vw, 64px) !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #splashPicker *,
-  #splashPicker *::before,
-  #splashPicker *::after {
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-  }
-}
-
 
 /* =========================================================
-   LOGIN SAVED ACCOUNTS — in-place morph / expanded identity card
+   LOGIN — saved accounts / single source of truth
+   Avatar-first circles; one smooth grid morph into the account card.
    ========================================================= */
-#splashPicker .splash-token-field {
-  overflow: hidden;
-  transition: height .22s cubic-bezier(.2,.75,.25,1), opacity .18s ease,
-    margin .22s ease, padding .22s ease, border-color .18s ease !important;
-}
-#splashPicker.has-expanded .splash-token-field {
-  height: 0 !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  border-color: transparent !important;
-  opacity: 0;
-  pointer-events: none;
-}
-#splashPicker.has-expanded .splash-token-field #splashManualToken {
-  visibility: hidden !important;
-}
-#splashTokenList.has-expanded {
-  align-items: center;
-  align-content: center;
-  gap: 11px;
-  max-height: none !important;
-  margin-top: 0 !important;
-  padding: 2px 0 4px;
-  overflow: visible !important;
-}
-#splashTokenList .splash-saved-account {
-  position: relative;
-  display: flex !important;
-  flex: 0 0 48px !important;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  width: 48px !important;
-  min-width: 48px !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  margin: 0 !important;
-  padding: 6px !important;
-  overflow: hidden !important;
-  border: 1px solid #252525 !important;
-  border-radius: 50% !important;
-  background: #000000 !important;
-  box-shadow: 0 0 0 0 rgba(255,255,255,0) !important;
-  cursor: pointer;
-  transform: translateZ(0);
-  transition:
-    flex-basis .24s cubic-bezier(.2,.75,.25,1),
-    width .24s cubic-bezier(.2,.75,.25,1),
-    height .24s cubic-bezier(.2,.75,.25,1),
-    min-height .24s cubic-bezier(.2,.75,.25,1),
-    padding .24s cubic-bezier(.2,.75,.25,1),
-    border-radius .24s cubic-bezier(.2,.75,.25,1),
-    border-color .18s ease,
-    background .18s ease,
-    opacity .18s ease,
-    transform .24s cubic-bezier(.2,.75,.25,1) !important;
-}
-#splashTokenList .splash-saved-account:hover {
-  border-color: #777777 !important;
-  background: #000000 !important;
-  transform: translateY(-1px);
-}
-#splashTokenList .splash-saved-account .saved-account-avatar {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  transition: width .24s cubic-bezier(.2,.75,.25,1), height .24s cubic-bezier(.2,.75,.25,1), flex-basis .24s cubic-bezier(.2,.75,.25,1);
-}
-#splashTokenList .splash-saved-account .token-av {
-  width: 34px !important;
-  height: 34px !important;
-  flex-basis: 34px;
-  transition: width .24s cubic-bezier(.2,.75,.25,1), height .24s cubic-bezier(.2,.75,.25,1);
-}
-#splashTokenList .splash-saved-account.dimmed {
-  opacity: .34 !important;
-  filter: grayscale(.22);
-  transform: scale(.92);
-}
-#splashTokenList .splash-saved-account.dimmed:hover {
-  opacity: .72 !important;
-  filter: none;
-  transform: scale(.96);
-}
-#splashTokenList .splash-saved-account.expanded {
-  z-index: 2;
-  flex: 0 1 320px !important;
-  width: min(320px, 100%) !important;
-  min-width: min(320px, 100%) !important;
-  height: auto !important;
-  min-height: 218px !important;
-  padding: 16px 17px 13px !important;
-  justify-content: flex-start;
-  overflow: hidden !important;
-  border: 1px solid #343434 !important;
-  border-radius: 18px !important;
-  background: #000000 !important;
-  box-shadow: 0 16px 42px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.035) !important;
-  cursor: default;
-  transform: translateY(0) scale(1);
-}
-#splashTokenList .splash-saved-account.expanded:hover {
-  transform: translateY(0) scale(1);
-  border-color: #454545 !important;
-}
-#splashTokenList .splash-saved-account.expanded .saved-account-avatar {
-  width: 68px;
-  height: 68px;
-  flex: 0 0 68px;
-}
-#splashTokenList .splash-saved-account.expanded .token-av {
-  width: 68px !important;
-  height: 68px !important;
-  flex-basis: 68px;
-  border: 1px solid #383838 !important;
-  box-shadow: 0 0 0 4px #080808, 0 0 0 5px #292929;
-}
-#splashTokenList .splash-saved-account.expanded .saved-account-status-dot {
-  right: -1px;
-  bottom: -1px;
-  width: 12px;
-  height: 12px;
-  border-width: 3px;
-}
-#splashTokenList .splash-account-expanded {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-height: 0;
-  margin-top: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(7px);
-  pointer-events: none;
-  transition:
-    max-height .25s cubic-bezier(.2,.75,.25,1),
-    margin .24s ease,
-    opacity .18s ease,
-    transform .24s cubic-bezier(.2,.75,.25,1) !important;
-}
-#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
-  max-height: 152px;
-  margin-top: 11px;
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-#splashTokenList .splash-account-close {
-  position: absolute;
-  top: -4px;
-  right: -7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 27px;
-  height: 27px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: #646464;
-  font: 18px/1 var(--font-mono, monospace);
-  cursor: pointer;
-  transition: color .16s ease, border-color .16s ease, background .16s ease;
-}
-#splashTokenList .splash-account-close:hover {
-  color: #eeeeee;
-  border-color: #292929;
-  background: #0a0a0a;
-}
-#splashTokenList .splash-account-display {
-  max-width: calc(100% - 34px);
-  overflow: hidden;
-  color: #f2f2f2;
-  font-size: 14px;
-  font-weight: 650;
-  letter-spacing: -.025em;
-  line-height: 1.25;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#splashTokenList .splash-account-handle {
-  max-width: 100%;
-  margin-top: 3px;
-  overflow: hidden;
-  color: #777777;
-  font: 10px/1.35 var(--font-mono, monospace);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#splashTokenList .splash-account-badges {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  width: 100%;
-  max-height: 0;
-  margin-top: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: max-height .2s ease, margin .2s ease, opacity .18s ease;
-}
-#splashTokenList .splash-account-badges.has-badges {
-  max-height: 50px;
-  margin-top: 10px;
-  opacity: 1;
-}
-#splashTokenList .splash-account-badge {
-  display: block;
-  width: 19px;
-  height: 19px;
-  flex: 0 0 19px;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 3px rgba(0,0,0,.32));
-}
-#splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
-  width: 21px;
-  height: 21px;
-  flex-basis: 21px;
-}
-#splashTokenList .splash-account-last-seen {
-  margin-top: 9px;
-  color: #666666;
-  font: 9px/1.4 var(--font-mono, monospace);
-  letter-spacing: .015em;
-  text-align: center;
-}
-#splashTokenList .splash-account-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  width: 100%;
-  margin-top: 13px;
-  padding-top: 10px;
-  border-top: 1px solid #1d1d1d;
-}
-#splashTokenList .splash-account-login {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 104px;
-  height: 34px;
-  padding: 0 18px;
-  border: 1px solid #383838;
-  border-radius: 8px;
-  background: #050505;
-  color: #e8e8e8;
-  font: 600 11px/1 var(--font-mono, monospace);
-  letter-spacing: .045em;
-  cursor: pointer;
-  transition: color .16s ease, border-color .16s ease, background .16s ease, transform .16s ease;
-}
-#splashTokenList .splash-account-login span {
-  margin-left: 1px;
-  color: #aaaaaa;
-}
-#splashTokenList .splash-account-login:hover {
-  border-color: #777777;
-  background: #0c0c0c;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-#splashTokenList .splash-account-login:active { transform: translateY(0) scale(.98); }
-#splashTokenList .splash-account-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid #262626;
-  border-radius: 8px;
-  background: transparent;
-  color: #6a6a6a;
-  cursor: pointer;
-  transition: color .16s ease, border-color .16s ease, background .16s ease;
-}
-#splashTokenList .splash-account-remove svg { width: 14px; height: 14px; }
-#splashTokenList .splash-account-remove:hover {
-  color: #e3e3e3;
-  border-color: #555555;
-  background: #0b0b0b;
-}
-#splashTokenList .splash-saved-account:focus-visible {
-  outline: 2px solid #777777 !important;
-  outline-offset: 3px;
-}
-#splashTokenList .splash-account-login:focus-visible,
-#splashTokenList .splash-account-remove:focus-visible,
-#splashTokenList .splash-account-close:focus-visible {
-  outline: 2px solid #777777;
-  outline-offset: 3px;
-}
-@media (max-width: 520px) {
-  #splashTokenList .splash-saved-account.expanded {
-    flex-basis: 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #splashPicker .splash-token-field,
-  #splashTokenList .splash-saved-account,
-  #splashTokenList .splash-saved-account *,
-  #splashTokenList .splash-account-expanded {
-    transition-duration: .01ms !important;
-  }
-}
-
-
-
-
-/* =========================================================
-   LOGIN SAVED ACCOUNTS — OLED morph system
-   The avatar becomes the account card; no detached popup.
-   ========================================================= */
-#splashPicker { width: min(360px, calc(100vw - 44px)) !important; }
 #splashTokenList {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  align-content: center;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, 48px);
+  grid-auto-flow: row;
+  align-items: center;
   justify-content: center !important;
-  gap: 12px;
+  align-content: center;
+  gap: 13px 12px;
   width: 100%;
   max-height: none !important;
-  margin: 0 !important;
-  padding: 5px 1px !important;
+  margin: 18px 0 0 !important;
+  padding: 4px 2px 6px !important;
   overflow: visible !important;
   scrollbar-width: none !important;
 }
 #splashTokenList::-webkit-scrollbar { display: none !important; }
 
-/* Account circles */
-#splashTokenList .splash-saved-account {
-  position: relative;
-  display: flex !important;
-  flex: 0 0 48px !important;
-  align-items: center;
-  justify-content: center;
+/* Compact account: the avatar itself is the only visible circle.
+   The card and avatar keep the same layout model in both states. */
+#splashTokenList > .splash-saved-account {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 48px 0fr;
+  grid-template-rows: 48px;
+  align-items: center !important;
+  justify-content: start !important;
+  justify-self: center;
+  flex: none !important;
   width: 48px !important;
   min-width: 48px !important;
+  max-width: 48px !important;
   height: 48px !important;
   min-height: 48px !important;
-  box-sizing: border-box;
+  max-height: 48px !important;
+  box-sizing: border-box !important;
   margin: 0 !important;
-  padding: 6px !important;
-  overflow: hidden !important;
-  border: 1px solid #292929 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
   border-radius: 50% !important;
-  background: #000000 !important;
-  box-shadow: 0 0 0 0 rgba(255,255,255,0) !important;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
   cursor: pointer;
-  transform: translateZ(0) scale(1);
+  transform: translate3d(0,0,0);
   transition:
-    flex-basis .38s cubic-bezier(.16,1,.3,1),
-    width .38s cubic-bezier(.16,1,.3,1),
-    height .38s cubic-bezier(.16,1,.3,1),
-    min-height .38s cubic-bezier(.16,1,.3,1),
-    padding .34s cubic-bezier(.16,1,.3,1),
-    border-radius .38s cubic-bezier(.16,1,.3,1),
-    border-color .22s ease,
-    opacity .26s ease,
-    transform .38s cubic-bezier(.16,1,.3,1),
-    box-shadow .28s ease !important;
+    width 520ms cubic-bezier(.2,.85,.25,1),
+    max-width 520ms cubic-bezier(.2,.85,.25,1),
+    height 520ms cubic-bezier(.2,.85,.25,1),
+    max-height 520ms cubic-bezier(.2,.85,.25,1),
+    grid-template-columns 520ms cubic-bezier(.2,.85,.25,1),
+    grid-template-rows 520ms cubic-bezier(.2,.85,.25,1),
+    column-gap 460ms cubic-bezier(.2,.85,.25,1),
+    border-radius 520ms cubic-bezier(.2,.85,.25,1),
+    opacity 240ms ease,
+    transform 360ms cubic-bezier(.2,.85,.25,1) !important;
 }
-#splashTokenList .splash-saved-account:hover {
-  border-color: #656565 !important;
-  background: #000000 !important;
-  transform: translateY(-2px) scale(1.025);
+#splashTokenList > .splash-saved-account:not(.expanded):hover {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: translate3d(0,-2px,0) scale(1.035);
 }
-#splashTokenList .saved-account-avatar {
-  position: relative;
-  display: block;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  overflow: visible;
-  transition: width .38s cubic-bezier(.16,1,.3,1), height .38s cubic-bezier(.16,1,.3,1), flex-basis .38s cubic-bezier(.16,1,.3,1);
+#splashTokenList > .splash-saved-account:focus-visible {
+  outline: 2px solid #777777 !important;
+  outline-offset: 4px;
 }
-#splashTokenList .saved-account-photo {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #0a0a0a;
-  isolation: isolate;
+
+/* Avatar geometry never changes positioning mode: only its dimensions
+   interpolate, so it cannot snap from absolute to relative on expansion. */
+#splashTokenList > .splash-saved-account > .saved-account-avatar {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  flex: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition:
+    width 520ms cubic-bezier(.2,.85,.25,1),
+    height 520ms cubic-bezier(.2,.85,.25,1) !important;
 }
-#splashTokenList .token-av {
-  display: block;
-  position: absolute;
-  inset: 0;
+#splashTokenList > .splash-saved-account .saved-account-photo {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
   width: 100% !important;
   height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#splashTokenList > .splash-saved-account .saved-account-photo img.token-av {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
   max-width: none !important;
   max-height: none !important;
-  flex: 0 0 auto !important;
+  flex: none !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 50% !important;
   object-fit: cover !important;
-  object-position: center center !important;
-  background: #0a0a0a !important;
-  image-rendering: auto;
-  transform: translateZ(0);
+  object-position: 50% 50% !important;
+  background: transparent !important;
 }
-#splashTokenList .token-av-placeholder {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: #101010;
-  color: #a4a4a4;
-  font: 600 12px/1 var(--font-mono, monospace);
-  letter-spacing: -.02em;
+#splashTokenList > .splash-saved-account .token-av-placeholder {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #101010 !important;
+  color: #a4a4a4 !important;
+  font: 600 13px/1 var(--font-mono, monospace) !important;
 }
-#splashTokenList .token-av-placeholder[hidden] { display: none !important; }
+#splashTokenList img.token-av[hidden],
+#splashTokenList .token-av-placeholder[hidden] {
+  display: none !important;
+}
 #splashTokenList .saved-account-status-dot {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  z-index: 2;
-  width: 10px;
-  height: 10px;
-  border: 2px solid #000000;
+  position: absolute !important;
+  z-index: 3 !important;
+  right: 1px !important;
+  bottom: 1px !important;
+  width: 11px !important;
+  height: 11px !important;
+  border: 2px solid #000000 !important;
   box-shadow: none !important;
 }
-#splashTokenList .splash-saved-account.current-account:not(.expanded) { border-color: #4a4a4a !important; }
-#splashTokenList .splash-saved-account.dimmed {
-  opacity: .30 !important;
-  filter: grayscale(.18);
-  transform: scale(.91);
-}
-#splashTokenList .splash-saved-account.dimmed:hover {
-  opacity: .62 !important;
-  filter: none;
-  transform: scale(.96);
-}
 
-/* Morph: fixed end dimensions make the circle expand smoothly instead of snapping to auto height. */
-#splashTokenList .splash-saved-account.expanded {
-  z-index: 4;
-  flex: 0 0 min(318px, calc(100vw - 64px)) !important;
-  width: min(318px, calc(100vw - 64px)) !important;
-  min-width: min(318px, calc(100vw - 64px)) !important;
-  height: 174px !important;
-  min-height: 174px !important;
-  padding: 18px 18px 16px !important;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 15px;
+/* The expanded card spans one grid row. The grid row itself grows with the
+   card, so sibling accounts move beneath it without flex-wrap snapping. */
+#splashTokenList.has-expanded {
+  align-content: start;
+  row-gap: 13px;
+}
+#splashTokenList.has-expanded > .splash-saved-account.expanded {
+  order: -1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: grid !important;
+  grid-template-columns: 72px 1fr;
+  grid-template-rows: minmax(0,1fr);
+  width: min(328px, calc(100vw - 48px)) !important;
+  min-width: min(328px, calc(100vw - 48px)) !important;
+  max-width: min(328px, calc(100vw - 48px)) !important;
+  height: 180px !important;
+  min-height: 180px !important;
+  max-height: 180px !important;
+  padding: 17px 17px 15px 18px !important;
+  column-gap: 16px !important;
   overflow: hidden !important;
-  border: 1px solid #383838 !important;
+  border: 1px solid #343434 !important;
   border-radius: 20px !important;
   background: #000000 !important;
-  box-shadow: 0 18px 46px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.045) !important;
+  box-shadow:
+    0 18px 48px rgba(0,0,0,.58),
+    inset 0 1px 0 rgba(255,255,255,.045) !important;
   cursor: default;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0,0,0) !important;
 }
-#splashTokenList .splash-saved-account.expanded:hover {
+#splashTokenList.has-expanded > .splash-saved-account.expanded:hover {
   border-color: #454545 !important;
-  transform: translateY(0) scale(1);
+  background: #000000 !important;
+  box-shadow:
+    0 18px 48px rgba(0,0,0,.58),
+    inset 0 1px 0 rgba(255,255,255,.045) !important;
 }
-#splashTokenList .splash-saved-account.expanded .saved-account-avatar {
-  width: 66px;
-  height: 66px;
-  flex: 0 0 66px;
+#splashTokenList.has-expanded > .splash-saved-account.expanded > .saved-account-avatar {
+  grid-column: 1;
+  grid-row: 1;
+  width: 72px !important;
+  min-width: 72px !important;
+  max-width: 72px !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
 }
-#splashTokenList .splash-saved-account.expanded .saved-account-photo {
-  border: 1px solid #393939;
-  box-shadow: 0 0 0 4px #080808, 0 0 0 5px #292929;
+#splashTokenList.has-expanded > .splash-saved-account.expanded .saved-account-photo,
+#splashTokenList.has-expanded > .splash-saved-account.expanded .saved-account-photo img.token-av {
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
 }
-#splashTokenList .splash-saved-account.expanded .token-av-placeholder { font-size: 20px; }
-#splashTokenList .splash-saved-account.expanded .saved-account-status-dot {
-  right: -1px;
-  bottom: -1px;
-  width: 12px;
-  height: 12px;
-  border-width: 3px;
+#splashTokenList.has-expanded > .splash-saved-account.expanded .saved-account-status-dot {
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 12px !important;
+  height: 12px !important;
 }
-#splashTokenList .splash-account-expanded {
-  position: relative;
-  display: flex;
-  flex: 0 0 0;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  align-self: stretch;
-  width: 0;
-  max-width: 0;
-  min-width: 0;
-  max-height: 140px;
-  height: 100%;
-  overflow: hidden;
+
+/* Copy and controls occupy a real second grid column.
+   Opacity and transform are animated; no position or display toggles. */
+#splashTokenList > .splash-saved-account > .splash-account-expanded {
+  position: relative !important;
+  display: flex !important;
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
   opacity: 0;
-  transform: translate3d(10px,0,0) scale(.985);
+  visibility: hidden;
+  transform: translate3d(8px,0,0);
   transform-origin: left center;
   pointer-events: none;
   transition:
-    flex-basis .36s cubic-bezier(.16,1,.3,1),
-    width .36s cubic-bezier(.16,1,.3,1),
-    max-width .36s cubic-bezier(.16,1,.3,1),
-    opacity .22s ease .06s,
-    transform .38s cubic-bezier(.16,1,.3,1) .035s !important;
+    opacity 220ms ease 90ms,
+    transform 420ms cubic-bezier(.2,.85,.25,1) 35ms,
+    visibility 0s linear 520ms !important;
 }
-#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
-  flex: 1 1 auto;
-  width: auto;
-  max-width: 100%;
-  opacity: 1;
-  transform: translate3d(0,0,0) scale(1);
-  pointer-events: auto;
+#splashTokenList.has-expanded > .splash-saved-account.expanded > .splash-account-expanded {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate3d(0,0,0) !important;
+  pointer-events: auto !important;
+  transition-delay: 110ms, 35ms, 0s !important;
 }
 #splashTokenList .splash-account-close {
-  position: absolute;
-  top: -8px;
-  right: -9px;
+  position: absolute !important;
+  top: 5px !important;
+  right: 5px !important;
   z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 25px;
-  height: 25px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: #626262;
-  font: 17px/1 var(--font-mono, monospace);
+  display: grid !important;
+  place-items: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #707070 !important;
+  font: 17px/1 var(--font-mono, monospace) !important;
   cursor: pointer;
-  transition: color .16s ease, border-color .16s ease, background .16s ease;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease !important;
 }
 #splashTokenList .splash-account-close:hover {
-  color: #eeeeee;
-  border-color: #292929;
-  background: #0a0a0a;
+  border-color: #303030 !important;
+  background: #101010 !important;
+  color: #eeeeee !important;
 }
 #splashTokenList .splash-account-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding-right: 5px;
-  box-sizing: border-box;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 3px 15px 0 0 !important;
+  box-sizing: border-box !important;
 }
 #splashTokenList .splash-account-display {
-  max-width: 100%;
-  overflow: hidden;
-  color: #f2f2f2;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: -.025em;
-  line-height: 1.25;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  color: #f4f4f4 !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.035em !important;
+  text-align: left !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 #splashTokenList .splash-account-handle {
-  max-width: 100%;
-  margin-top: 3px;
-  overflow: hidden;
-  color: #777777;
-  font: 9px/1.35 var(--font-mono, monospace);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100% !important;
+  margin-top: 5px !important;
+  overflow: hidden !important;
+  color: #858585 !important;
+  font: 10px/1.35 var(--font-mono, monospace) !important;
+  letter-spacing: .015em !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 #splashTokenList .splash-account-badges {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: nowrap;
-  gap: 6px;
-  width: 100%;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  gap: 7px !important;
+  width: 100% !important;
   max-height: 0;
   margin-top: 0;
-  overflow: hidden;
+  overflow: hidden !important;
   opacity: 0;
-  transition: max-height .26s ease .04s, margin .22s ease, opacity .2s ease .05s;
+  transition: max-height 240ms ease 90ms, margin 220ms ease 90ms, opacity 200ms ease 120ms !important;
 }
 #splashTokenList .splash-account-badges.has-badges {
-  max-height: 26px;
-  margin-top: 7px;
-  opacity: 1;
+  max-height: 26px !important;
+  margin-top: 8px !important;
+  opacity: 1 !important;
 }
 #splashTokenList .splash-account-badge {
-  display: block;
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.3));
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.25));
 }
 #splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
-  width: 19px;
-  height: 19px;
-  flex-basis: 19px;
+  width: 21px !important;
+  height: 21px !important;
+  flex-basis: 21px !important;
 }
 #splashTokenList .splash-account-last-seen {
-  max-width: 100%;
-  margin-top: 7px;
-  overflow: hidden;
-  color: #626262;
-  font: 8px/1.35 var(--font-mono, monospace);
-  letter-spacing: .01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100% !important;
+  margin-top: 8px !important;
+  overflow: hidden !important;
+  color: #666666 !important;
+  font: 9px/1.35 var(--font-mono, monospace) !important;
+  text-align: left !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 #splashTokenList .splash-account-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid #1d1d1d;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-top: 9px !important;
+  border-top: 1px solid #202020 !important;
 }
 #splashTokenList .splash-account-login {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 84px;
-  height: 29px;
-  padding: 0 13px;
-  border: 1px solid #393939;
-  border-radius: 7px;
-  background: #050505;
-  color: #e8e8e8;
-  font: 600 10px/1 var(--font-mono, monospace);
-  letter-spacing: .045em;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 92px !important;
+  height: 31px !important;
+  padding: 0 15px !important;
+  border: 1px solid #414141 !important;
+  border-radius: 8px !important;
+  background: #090909 !important;
+  color: #eeeeee !important;
+  font: 600 10px/1 var(--font-mono, monospace) !important;
+  letter-spacing: .045em !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
   cursor: pointer;
-  transition: color .16s ease, border-color .16s ease, background .16s ease, transform .16s ease;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 180ms ease !important;
 }
 #splashTokenList .splash-account-login span { margin-left: 1px; color: #aaaaaa; }
 #splashTokenList .splash-account-login:hover {
-  border-color: #777777;
-  background: #0c0c0c;
-  color: #ffffff;
-  transform: translateY(-1px);
+  border-color: #707070 !important;
+  background: #111111 !important;
+  color: #ffffff !important;
 }
-#splashTokenList .splash-account-login:active { transform: translateY(0) scale(.98); }
+#splashTokenList .splash-account-login:active { transform: scale(.98); }
 #splashTokenList .splash-account-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 29px;
-  height: 29px;
-  padding: 0;
-  border: 1px solid #292929;
-  border-radius: 7px;
-  background: transparent;
-  color: #666666;
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 31px !important;
+  height: 31px !important;
+  padding: 0 !important;
+  border: 1px solid #303030 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #737373 !important;
   cursor: pointer;
-  transition: color .16s ease, border-color .16s ease, background .16s ease;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease !important;
 }
 #splashTokenList .splash-account-remove svg { width: 13px; height: 13px; }
 #splashTokenList .splash-account-remove:hover {
-  color: #e3e3e3;
-  border-color: #555555;
-  background: #0b0b0b;
+  border-color: #5a5a5a !important;
+  background: #101010 !important;
+  color: #ededed !important;
 }
 #splashTokenList .splash-account-login:focus-visible,
 #splashTokenList .splash-account-remove:focus-visible,
-#splashTokenList .splash-account-close:focus-visible,
-#splashTokenList .splash-saved-account:focus-visible {
+#splashTokenList .splash-account-close:focus-visible {
   outline: 2px solid #777777 !important;
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+#splashTokenList.has-expanded > .splash-saved-account.dimmed {
+  order: 1;
+  opacity: .38 !important;
+  filter: grayscale(.12);
+  transform: scale(.96);
+}
+#splashTokenList.has-expanded > .splash-saved-account.dimmed:hover {
+  opacity: .72 !important;
+  filter: none;
+  transform: scale(.99);
+}
+#splashTokenList.has-expanded > .splash-add-account-wrap {
+  order: 2;
 }
 
-/* Plus circle morphs into the token input only when adding an account. */
-#splashTokenList .splash-add-account-wrap {
+/* Add-account remains the only outlined circle in the compact row. */
+#splashTokenList > .splash-add-account-wrap {
   position: relative;
   display: flex;
-  flex: 0 0 48px;
   align-items: center;
+  justify-content: center;
+  justify-self: center;
+  flex: none;
+  grid-column: auto;
+  grid-row: auto;
   width: 48px;
   min-width: 48px;
   height: 48px;
@@ -3256,44 +2907,43 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   border-radius: 50%;
   background: #000000;
   transition:
-    flex-basis .38s cubic-bezier(.16,1,.3,1),
-    width .38s cubic-bezier(.16,1,.3,1),
-    border-radius .34s cubic-bezier(.16,1,.3,1),
-    border-color .2s ease,
-    background .2s ease,
-    opacity .2s ease !important;
+    width 420ms cubic-bezier(.2,.85,.25,1),
+    height 420ms cubic-bezier(.2,.85,.25,1),
+    border-radius 420ms cubic-bezier(.2,.85,.25,1),
+    border-color 180ms ease,
+    background 180ms ease !important;
 }
-#splashTokenList .splash-add-account-wrap:hover { border-color: #686868; }
+#splashTokenList > .splash-add-account-wrap:hover { border-color: #686868; }
 #splashTokenList .splash-add-account-trigger {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0 auto auto 0;
   z-index: 2;
   display: grid;
   place-items: center;
   width: 46px;
   height: 46px;
-  flex: 0 0 46px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: #8a8a8a;
   cursor: pointer;
-  transition: color .18s ease, transform .38s cubic-bezier(.16,1,.3,1), background .18s ease;
+  transition: color 180ms ease, transform 420ms cubic-bezier(.2,.85,.25,1) !important;
 }
 #splashTokenList .splash-add-account-trigger svg {
   width: 18px;
   height: 18px;
-  transition: transform .38s cubic-bezier(.16,1,.3,1);
+  transition: transform 420ms cubic-bezier(.2,.85,.25,1);
 }
 #splashTokenList .splash-add-account-trigger:hover { color: #f0f0f0; }
-#splashTokenList .splash-add-account-wrap.is-open {
-  flex: 0 1 min(318px, calc(100vw - 64px));
-  width: min(318px, calc(100vw - 64px));
-  min-width: min(318px, calc(100vw - 64px));
+#splashTokenList > .splash-add-account-wrap.is-open {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(328px, calc(100vw - 48px));
+  min-width: min(328px, calc(100vw - 48px));
+  height: 48px;
   border-color: #3a3a3a;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #000000;
 }
 #splashTokenList .splash-add-account-wrap.is-open .splash-add-account-trigger {
@@ -3302,9 +2952,9 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
 }
 #splashTokenList .splash-add-account-wrap input#splashManualToken {
   position: absolute;
-  inset: 0 10px 0 48px;
+  inset: 0 12px 0 48px;
   display: block !important;
-  width: calc(100% - 58px) !important;
+  width: calc(100% - 60px) !important;
   min-width: 0 !important;
   height: 100% !important;
   margin: 0 !important;
@@ -3320,7 +2970,7 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .18s ease .06s;
+  transition: opacity 180ms ease 50ms, visibility 0s linear 230ms !important;
 }
 #splashTokenList .splash-add-account-wrap input#splashManualToken::placeholder {
   color: #555555 !important;
@@ -3330,12 +2980,12 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition-delay: 70ms, 0s !important;
 }
-#splashTokenList.has-add-open .splash-saved-account {
+#splashTokenList.has-add-open > .splash-saved-account {
   opacity: .32 !important;
-  transform: scale(.92);
+  transform: scale(.96);
 }
-#splashTokenList .splash-add-account-wrap:focus-within { border-color: #666666; }
 #splashTokenList .splash-add-account-trigger:focus-visible {
   outline: 2px solid #777777;
   outline-offset: -4px;
@@ -3343,777 +2993,98 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
 #splashTokenList .saved-accounts-empty,
 #splashTokenList .saved-accounts-loading { display: none !important; }
 
-@media (max-width: 520px) {
-  #splashPicker { width: calc(100vw - 36px) !important; }
-  #splashTokenList .splash-saved-account.expanded {
-    flex-basis: min(318px, calc(100vw - 52px)) !important;
-    width: min(318px, calc(100vw - 52px)) !important;
-    min-width: min(318px, calc(100vw - 52px)) !important;
-  }
-  #splashTokenList .splash-add-account-wrap.is-open {
-    flex-basis: min(318px, calc(100vw - 52px));
-    width: min(318px, calc(100vw - 52px));
-    min-width: min(318px, calc(100vw - 52px));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #splashTokenList .splash-saved-account,
-  #splashTokenList .splash-saved-account *,
-  #splashTokenList .splash-add-account-wrap,
-  #splashTokenList .splash-add-account-wrap * {
-    transition-duration: .01ms !important;
-  }
-}
-
-/* LOGIN SAVED ACCOUNTS — centered selected card + full-bleed avatars */
-/* Keep the active account at the top regardless of its original index.
-   The remaining circles and the add control always flow beneath it. */
-#splashTokenList.has-expanded {
-  align-items: center !important;
-  justify-content: center !important;
-}
-#splashTokenList.has-expanded > .splash-saved-account.expanded {
-  order: -1 !important;
-}
-#splashTokenList.has-expanded > .splash-saved-account.dimmed {
-  order: 1 !important;
-}
-#splashTokenList.has-expanded > .splash-add-account-wrap {
-  order: 2 !important;
-}
-
-/* Use nearly the whole circle for the profile photo instead of leaving
-   the oversized empty ring visible in the compact account bubbles. */
-#splashTokenList .splash-saved-account:not(.expanded) {
-  padding: 2px !important;
-}
-#splashTokenList .saved-account-avatar {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  transition:
-    width .46s cubic-bezier(.2,.9,.2,1),
-    height .46s cubic-bezier(.2,.9,.2,1),
-    flex-basis .46s cubic-bezier(.2,.9,.2,1);
-}
-#splashTokenList .saved-account-photo {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  aspect-ratio: 1 / 1;
+/* Token area collapses cleanly while a saved identity is expanded. */
+#splashPicker .splash-token-field {
   overflow: hidden;
-  border-radius: 50%;
+  transition: height 420ms cubic-bezier(.2,.85,.25,1), opacity 220ms ease,
+    margin 420ms cubic-bezier(.2,.85,.25,1), padding 420ms cubic-bezier(.2,.85,.25,1),
+    border-color 220ms ease !important;
 }
-#splashTokenList img.token-av {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 100% !important;
-  min-height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: 50% 50% !important;
-}
-
-/* A slower, more deliberate morph; the account details follow the avatar
-   instead of appearing all at once. */
-#splashTokenList .splash-saved-account {
-  transition:
-    flex-basis .46s cubic-bezier(.2,.9,.2,1),
-    width .46s cubic-bezier(.2,.9,.2,1),
-    height .46s cubic-bezier(.2,.9,.2,1),
-    min-height .46s cubic-bezier(.2,.9,.2,1),
-    padding .42s cubic-bezier(.2,.9,.2,1),
-    border-radius .46s cubic-bezier(.2,.9,.2,1),
-    border-color .24s ease,
-    opacity .28s ease,
-    transform .46s cubic-bezier(.2,.9,.2,1),
-    box-shadow .32s ease !important;
-}
-#splashTokenList .splash-saved-account.expanded .saved-account-avatar {
-  width: 72px;
-  height: 72px;
-  flex-basis: 72px;
-}
-#splashTokenList .splash-saved-account.expanded .saved-account-photo {
-  border: 1px solid #393939;
-  box-shadow: 0 0 0 4px #080808, 0 0 0 5px #292929;
-}
-#splashTokenList .splash-account-expanded {
-  transition:
-    flex-basis .42s cubic-bezier(.2,.9,.2,1),
-    width .42s cubic-bezier(.2,.9,.2,1),
-    max-width .42s cubic-bezier(.2,.9,.2,1),
-    opacity .24s ease .08s,
-    transform .42s cubic-bezier(.2,.9,.2,1) .035s !important;
-}
-#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
-  opacity: 1;
-  transform: translate3d(0,0,0) scale(1);
-}
-#splashTokenList .splash-account-badges.has-badges {
-  transition: max-height .28s ease .09s, margin .24s ease .09s, opacity .22s ease .12s;
-}
-@media (prefers-reduced-motion: reduce) {
-  #splashTokenList .splash-saved-account,
-  #splashTokenList .splash-saved-account *,
-  #splashTokenList .splash-add-account-wrap,
-  #splashTokenList .splash-add-account-wrap * {
-    transition-duration: .01ms !important;
-  }
-}
-
-/* LOGIN — final avatar cascade fix + refined account identity card */
-/* The earlier account-avatar selectors are more specific and keep forcing
-   34px dimensions. Scope these final rules to the compact account itself. */
-#splashTokenList .splash-saved-account:not(.expanded) {
-  padding: 0 !important;
-}
-#splashTokenList .splash-saved-account:not(.expanded) > .saved-account-avatar {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: auto !important;
-  height: auto !important;
-  min-width: 0 !important;
+#splashPicker.has-expanded .splash-token-field {
+  height: 0 !important;
   min-height: 0 !important;
-  flex: 0 0 auto !important;
   margin: 0 !important;
-  overflow: hidden !important;
-  border-radius: 50% !important;
-}
-#splashTokenList .splash-saved-account:not(.expanded) .saved-account-photo {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  aspect-ratio: auto !important;
-  overflow: hidden !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: #090909 !important;
-}
-#splashTokenList .splash-saved-account:not(.expanded) img.token-av {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: center !important;
-}
-#splashTokenList .splash-saved-account:not(.expanded) .token-av-placeholder {
-  position: absolute !important;
-  inset: 0 !important;
-  display: grid;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-}
-
-/* Restore a deliberate horizontal composition once the avatar morphs. */
-#splashTokenList .splash-saved-account.expanded {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  flex: 0 0 min(326px, calc(100vw - 54px)) !important;
-  width: min(326px, calc(100vw - 54px)) !important;
-  min-width: min(326px, calc(100vw - 54px)) !important;
-  height: 184px !important;
-  min-height: 184px !important;
-  padding: 19px 17px 16px 19px !important;
-  gap: 17px !important;
-  overflow: hidden !important;
-  border: 1px solid #383838 !important;
-  border-radius: 21px !important;
-  background: #000000 !important;
-  box-shadow:
-    0 22px 56px rgba(0,0,0,.68),
-    inset 0 1px 0 rgba(255,255,255,.055),
-    inset 0 0 0 1px rgba(255,255,255,.012) !important;
-  transform-origin: center center;
-}
-#splashTokenList .splash-saved-account.expanded > .saved-account-avatar {
-  position: relative !important;
-  inset: auto !important;
-  display: block !important;
-  width: 74px !important;
-  height: 74px !important;
-  min-width: 74px !important;
-  min-height: 74px !important;
-  flex: 0 0 74px !important;
-  margin: 0 !important;
-  overflow: visible !important;
-  border-radius: 50% !important;
-}
-#splashTokenList .splash-saved-account.expanded .saved-account-photo {
-  position: relative !important;
-  inset: auto !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  border: 1px solid #454545 !important;
-  border-radius: 50% !important;
-  background: #090909 !important;
-  box-shadow: 0 0 0 4px #070707, 0 0 0 5px #292929 !important;
-}
-#splashTokenList .splash-saved-account.expanded img.token-av {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: center !important;
-}
-#splashTokenList .splash-saved-account.expanded .token-av-placeholder {
-  position: absolute !important;
-  inset: 0 !important;
-  display: grid;
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  font-size: 21px;
-}
-
-/* Account details: cleaner hierarchy, breathing room and a restrained action row. */
-#splashTokenList .splash-saved-account .splash-account-expanded {
-  position: relative !important;
-  display: flex !important;
-  flex: 0 0 0;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  justify-content: center !important;
-  align-self: stretch !important;
-  width: 0;
-  max-width: 0;
-  min-width: 0;
-  height: 100% !important;
-  max-height: none !important;
-  margin: 0 !important;
-  overflow: hidden !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-color: transparent !important;
   opacity: 0;
-  transform: translate3d(11px,0,0) scale(.985);
-  transform-origin: left center;
   pointer-events: none;
-  transition:
-    flex-basis .44s cubic-bezier(.2,.9,.2,1),
-    width .44s cubic-bezier(.2,.9,.2,1),
-    max-width .44s cubic-bezier(.2,.9,.2,1),
-    opacity .24s ease .09s,
-    transform .44s cubic-bezier(.2,.9,.2,1) .035s !important;
 }
-#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
-  flex: 1 1 auto !important;
-  width: auto !important;
-  max-width: 100% !important;
-  opacity: 1 !important;
-  transform: translate3d(0,0,0) scale(1) !important;
-  pointer-events: auto !important;
+#splashPicker.has-expanded .splash-token-field #splashManualToken {
+  visibility: hidden !important;
 }
-#splashTokenList .splash-account-info {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: center !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  height: 100% !important;
-  padding: 4px 15px 0 0 !important;
-  box-sizing: border-box !important;
+
+#splashScreen .splash-footer {
+  margin-top: 22px !important;
+  color: #454545 !important;
+  font-size: 10px;
+  letter-spacing: .045em;
+  text-shadow: none !important;
 }
-#splashTokenList .splash-account-display {
-  max-width: 100% !important;
-  color: #f3f3f3 !important;
-  font-size: 14px !important;
-  font-weight: 650 !important;
-  line-height: 1.2 !important;
-  letter-spacing: -.035em !important;
-  text-align: left !important;
-}
-#splashTokenList .splash-account-handle {
-  margin-top: 5px !important;
-  color: #858585 !important;
-  font-size: 10px !important;
-  line-height: 1.35 !important;
-  letter-spacing: .015em !important;
-}
-#splashTokenList .splash-account-badges {
-  justify-content: flex-start !important;
-  gap: 7px !important;
-  min-height: 0;
-  margin-top: 9px !important;
-}
-#splashTokenList .splash-account-badges.has-badges {
-  max-height: 28px !important;
-  opacity: 1 !important;
-}
-#splashTokenList .splash-account-badge {
-  width: 18px !important;
-  height: 18px !important;
-  flex: 0 0 18px !important;
-}
-#splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
-  width: 21px !important;
-  height: 21px !important;
-  flex-basis: 21px !important;
-}
-#splashTokenList .splash-account-last-seen {
-  margin-top: 8px !important;
-  color: #666666 !important;
-  font-size: 9px !important;
-  line-height: 1.35 !important;
-  text-align: left !important;
-}
-#splashTokenList .splash-account-actions {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  width: 100% !important;
-  margin-top: auto !important;
-  padding-top: 10px !important;
-  border-top: 1px solid #222222 !important;
-}
-#splashTokenList .splash-account-login {
-  min-width: 92px !important;
-  height: 31px !important;
-  padding: 0 15px !important;
-  border: 1px solid #464646 !important;
-  border-radius: 8px !important;
-  background: #0a0a0a !important;
-  color: #f0f0f0 !important;
-  font-size: 10px !important;
-  letter-spacing: .045em !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-#splashTokenList .splash-account-login:hover {
-  border-color: #777777 !important;
-  background: #121212 !important;
-  box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06) !important;
-}
-#splashTokenList .splash-account-remove {
-  width: 31px !important;
-  height: 31px !important;
-  border-radius: 8px !important;
-  border-color: #303030 !important;
-  background: #030303 !important;
-  color: #777777 !important;
-}
-#splashTokenList .splash-account-remove:hover {
-  border-color: #626262 !important;
-  background: #101010 !important;
-  color: #eeeeee !important;
-}
-#splashTokenList .splash-account-close {
-  top: 8px !important;
-  right: 8px !important;
-  width: 24px !important;
-  height: 24px !important;
-  border-radius: 7px !important;
-  color: #707070 !important;
-}
-#splashTokenList .splash-account-close:hover {
-  border-color: #333333 !important;
-  background: #111111 !important;
-  color: #f0f0f0 !important;
-}
-#splashTokenList .splash-saved-account:not(.expanded) .saved-account-status-dot {
-  z-index: 3 !important;
-  right: 1px !important;
-  bottom: 1px !important;
-}
-#splashTokenList .splash-saved-account.expanded .saved-account-status-dot {
-  z-index: 3 !important;
-  right: -1px !important;
-  bottom: -1px !important;
-  width: 12px !important;
-  height: 12px !important;
-}
+#splashScreen .splash-footer:hover { color: #888888 !important; }
 @media (max-width: 520px) {
-  #splashTokenList .splash-saved-account.expanded {
-    flex-basis: min(326px, calc(100vw - 40px)) !important;
-    width: min(326px, calc(100vw - 40px)) !important;
-    min-width: min(326px, calc(100vw - 40px)) !important;
-    height: 180px !important;
-    min-height: 180px !important;
-    padding: 17px 14px 14px 16px !important;
-    gap: 13px !important;
+  #splashScreen { padding: 18px !important; }
+  #splashScreen .splash-logo {
+    margin-bottom: 22px !important;
+    font-size: clamp(46px, 13vw, 64px) !important;
   }
-  #splashTokenList .splash-saved-account.expanded > .saved-account-avatar {
-    width: 66px !important;
-    height: 66px !important;
-    min-width: 66px !important;
-    min-height: 66px !important;
-    flex-basis: 66px !important;
+  #splashTokenList {
+    grid-template-columns: repeat(auto-fit, 46px);
+    gap: 12px 10px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  #splashTokenList .splash-saved-account,
-  #splashTokenList .splash-saved-account *,
-  #splashTokenList .splash-add-account-wrap,
-  #splashTokenList .splash-add-account-wrap * {
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
+  #splashTokenList > .splash-saved-account {
+    grid-template-columns: 46px 0fr;
+    grid-template-rows: 46px;
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
   }
-}
-
-/* LOGIN — avatar-only bubbles and seamless premium account expansion */
-/* Compact saved accounts: show the avatar itself, not a second outlined bubble.
-   The add-account control is intentionally untouched and keeps its plus ring. */
-#splashTokenList > .splash-saved-account:not(.expanded) {
-  padding: 0 !important;
-  border: 1px solid transparent !important;
-  border-color: transparent !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-  transform: translate3d(0,0,0) scale(1) !important;
-  transition:
-    flex-basis .48s cubic-bezier(.22,1,.36,1),
-    width .48s cubic-bezier(.22,1,.36,1),
-    height .48s cubic-bezier(.22,1,.36,1),
-    border-radius .48s cubic-bezier(.22,1,.36,1),
-    opacity .24s ease,
-    transform .34s cubic-bezier(.22,1,.36,1) !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded):hover {
-  border-color: transparent !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: translate3d(0,-2px,0) scale(1.035) !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) > .saved-account-avatar {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: auto !important;
-  height: auto !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  flex: none !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) .saved-account-photo {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) img.token-av {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: 50% 50% !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) .token-av-placeholder {
-  position: absolute !important;
-  inset: 0 !important;
-  display: grid !important;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) .saved-account-status-dot {
-  right: 0 !important;
-  bottom: 0 !important;
-  border: 2px solid #000000 !important;
-}
-
-/* The expanded profile is one composed surface: precise border, restrained
-   depth, stable avatar column and an information column with a clear rhythm. */
-#splashTokenList > .splash-saved-account.expanded {
-  flex: 0 0 min(328px, calc(100vw - 48px)) !important;
-  width: min(328px, calc(100vw - 48px)) !important;
-  min-width: min(328px, calc(100vw - 48px)) !important;
-  height: 180px !important;
-  min-height: 180px !important;
-  padding: 18px 17px 15px 18px !important;
-  gap: 17px !important;
-  border: 1px solid #343434 !important;
-  border-radius: 20px !important;
-  background: #000000 !important;
-  box-shadow:
-    0 20px 54px rgba(0,0,0,.62),
-    inset 0 1px 0 rgba(255,255,255,.045),
-    inset 0 0 0 1px rgba(255,255,255,.012) !important;
-  overflow: hidden !important;
-  transform: translate3d(0,0,0) scale(1) !important;
-  transition:
-    flex-basis .5s cubic-bezier(.22,1,.36,1),
-    width .5s cubic-bezier(.22,1,.36,1),
-    height .5s cubic-bezier(.22,1,.36,1),
-    min-height .5s cubic-bezier(.22,1,.36,1),
-    padding .46s cubic-bezier(.22,1,.36,1),
-    border-radius .5s cubic-bezier(.22,1,.36,1),
-    border-color .24s ease,
-    opacity .24s ease,
-    transform .5s cubic-bezier(.22,1,.36,1),
-    box-shadow .32s ease !important;
-}
-#splashTokenList > .splash-saved-account.expanded:hover {
-  border-color: #454545 !important;
-  transform: translate3d(0,0,0) scale(1) !important;
-}
-#splashTokenList > .splash-saved-account.expanded > .saved-account-avatar {
-  position: relative !important;
-  inset: auto !important;
-  display: block !important;
-  width: 72px !important;
-  height: 72px !important;
-  min-width: 72px !important;
-  min-height: 72px !important;
-  flex: 0 0 72px !important;
-  overflow: visible !important;
-}
-#splashTokenList > .splash-saved-account.expanded .saved-account-photo {
-  position: relative !important;
-  inset: auto !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  border: 1px solid #3a3a3a !important;
-  border-radius: 50% !important;
-  background: #080808 !important;
-  box-shadow: 0 0 0 3px #050505, 0 0 0 4px #262626 !important;
-}
-#splashTokenList > .splash-saved-account.expanded img.token-av {
-  position: absolute !important;
-  inset: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  object-position: 50% 50% !important;
-}
-#splashTokenList > .splash-saved-account.expanded .saved-account-status-dot {
-  right: -1px !important;
-  bottom: -1px !important;
-  width: 12px !important;
-  height: 12px !important;
-  border-width: 3px !important;
-}
-
-/* Delay the copy slightly so the card leads the motion and the details settle
-   into place instead of competing with the circle-to-card morph. */
-#splashTokenList .splash-saved-account .splash-account-expanded {
-  transition:
-    flex-basis .44s cubic-bezier(.22,1,.36,1),
-    width .44s cubic-bezier(.22,1,.36,1),
-    max-width .44s cubic-bezier(.22,1,.36,1),
-    opacity .22s ease .10s,
-    transform .44s cubic-bezier(.22,1,.36,1) .035s !important;
-}
-#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
-  opacity: 1 !important;
-  transform: translate3d(0,0,0) scale(1) !important;
-}
-#splashTokenList .splash-account-info {
-  padding: 4px 17px 0 0 !important;
-}
-#splashTokenList .splash-account-display {
-  color: #f4f4f4 !important;
-  font-size: 14px !important;
-  font-weight: 650 !important;
-  letter-spacing: -.035em !important;
-  line-height: 1.2 !important;
-}
-#splashTokenList .splash-account-handle {
-  margin-top: 5px !important;
-  color: #838383 !important;
-  font-size: 10px !important;
-}
-#splashTokenList .splash-account-badges {
-  gap: 7px !important;
-  margin-top: 9px !important;
-}
-#splashTokenList .splash-account-badges.has-badges {
-  max-height: 26px !important;
-  opacity: 1 !important;
-}
-#splashTokenList .splash-account-badge {
-  width: 18px !important;
-  height: 18px !important;
-  flex: 0 0 18px !important;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.28));
-}
-#splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
-  width: 21px !important;
-  height: 21px !important;
-  flex-basis: 21px !important;
-}
-#splashTokenList .splash-account-last-seen {
-  margin-top: 8px !important;
-  color: #666666 !important;
-  font-size: 9px !important;
-}
-#splashTokenList .splash-account-actions {
-  gap: 8px !important;
-  margin-top: auto !important;
-  padding-top: 9px !important;
-  border-top-color: #202020 !important;
-}
-#splashTokenList .splash-account-login {
-  min-width: 92px !important;
-  height: 31px !important;
-  border: 1px solid #414141 !important;
-  border-radius: 8px !important;
-  background: #090909 !important;
-  color: #eeeeee !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-#splashTokenList .splash-account-login:hover {
-  border-color: #707070 !important;
-  background: #111111 !important;
-}
-#splashTokenList .splash-account-remove {
-  width: 31px !important;
-  height: 31px !important;
-  border-radius: 8px !important;
-  border-color: #2e2e2e !important;
-  background: transparent !important;
-  color: #737373 !important;
-}
-#splashTokenList .splash-account-remove:hover {
-  border-color: #5a5a5a !important;
-  background: #101010 !important;
-  color: #ededed !important;
-}
-#splashTokenList .splash-account-close {
-  top: 7px !important;
-  right: 7px !important;
-  width: 24px !important;
-  height: 24px !important;
-  border-radius: 7px !important;
-}
-#splashTokenList .splash-saved-account.dimmed {
-  opacity: .38 !important;
-  filter: grayscale(.12);
-  transform: scale(.94) !important;
-}
-#splashTokenList .splash-saved-account.dimmed:hover {
-  opacity: .72 !important;
-  filter: none;
-  transform: scale(.98) !important;
-}
-@media (max-width: 520px) {
-  #splashTokenList > .splash-saved-account.expanded {
-    flex-basis: min(328px, calc(100vw - 36px)) !important;
+  #splashTokenList > .splash-saved-account > .saved-account-avatar {
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+  }
+  #splashTokenList.has-expanded > .splash-saved-account.expanded {
+    grid-template-columns: 64px minmax(0,1fr);
     width: min(328px, calc(100vw - 36px)) !important;
     min-width: min(328px, calc(100vw - 36px)) !important;
+    max-width: min(328px, calc(100vw - 36px)) !important;
     height: 178px !important;
     min-height: 178px !important;
+    max-height: 178px !important;
     padding: 16px 13px 13px 15px !important;
-    gap: 12px !important;
+    column-gap: 12px !important;
   }
-  #splashTokenList > .splash-saved-account.expanded > .saved-account-avatar {
+  #splashTokenList.has-expanded > .splash-saved-account.expanded > .saved-account-avatar {
     width: 64px !important;
-    height: 64px !important;
     min-width: 64px !important;
+    max-width: 64px !important;
+    height: 64px !important;
     min-height: 64px !important;
-    flex-basis: 64px !important;
+    max-height: 64px !important;
+  }
+  #splashTokenList > .splash-add-account-wrap.is-open {
+    width: min(328px, calc(100vw - 36px));
+    min-width: min(328px, calc(100vw - 36px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #splashPicker *,
+  #splashPicker *::before,
+  #splashPicker *::after,
   #splashTokenList .splash-saved-account,
   #splashTokenList .splash-saved-account *,
   #splashTokenList .splash-add-account-wrap,
-  #splashTokenList .splash-add-account-wrap * {
+  #splashTokenList .splash-add-account-wrap *,
+  #splashTokenList .splash-account-expanded {
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
   }
-}
-
-/* LOGIN — final visibility and edge cleanup for avatar-only bubbles */
-/* Remove the last pixel of the saved-account frame so only the circular
-   avatar is visible; the plus control remains independently outlined. */
-#splashTokenList > .splash-saved-account:not(.expanded) {
-  border: 0 !important;
-  border-color: transparent !important;
-  outline-offset: 4px;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) > .saved-account-avatar {
-  border: 0 !important;
-  outline: 0 !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) .saved-account-photo {
-  border: 0 !important;
-  outline: 0 !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) img.token-av[hidden],
-#splashTokenList > .splash-saved-account.expanded img.token-av[hidden] {
-  display: none !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) .token-av-placeholder[hidden],
-#splashTokenList > .splash-saved-account.expanded .token-av-placeholder[hidden] {
-  display: none !important;
-}
-#splashTokenList > .splash-saved-account:not(.expanded) img.token-av:not([hidden]) {
-  display: block !important;
 }
 
