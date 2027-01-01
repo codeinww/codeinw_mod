@@ -2549,3 +2549,323 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
     animation-duration: .01ms !important;
   }
 }
+
+
+/* =========================================================
+   LOGIN SAVED ACCOUNTS — in-place morph / expanded identity card
+   ========================================================= */
+#splashPicker .splash-token-field {
+  overflow: hidden;
+  transition: height .22s cubic-bezier(.2,.75,.25,1), opacity .18s ease,
+    margin .22s ease, padding .22s ease, border-color .18s ease !important;
+}
+#splashPicker.has-expanded .splash-token-field {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-color: transparent !important;
+  opacity: 0;
+  pointer-events: none;
+}
+#splashPicker.has-expanded .splash-token-field #splashManualToken {
+  visibility: hidden !important;
+}
+#splashTokenList.has-expanded {
+  align-items: center;
+  align-content: center;
+  gap: 11px;
+  max-height: none !important;
+  margin-top: 0 !important;
+  padding: 2px 0 4px;
+  overflow: visible !important;
+}
+#splashTokenList .splash-saved-account {
+  position: relative;
+  display: flex !important;
+  flex: 0 0 48px !important;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+  border: 1px solid #252525 !important;
+  border-radius: 50% !important;
+  background: #000000 !important;
+  box-shadow: 0 0 0 0 rgba(255,255,255,0) !important;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition:
+    flex-basis .24s cubic-bezier(.2,.75,.25,1),
+    width .24s cubic-bezier(.2,.75,.25,1),
+    height .24s cubic-bezier(.2,.75,.25,1),
+    min-height .24s cubic-bezier(.2,.75,.25,1),
+    padding .24s cubic-bezier(.2,.75,.25,1),
+    border-radius .24s cubic-bezier(.2,.75,.25,1),
+    border-color .18s ease,
+    background .18s ease,
+    opacity .18s ease,
+    transform .24s cubic-bezier(.2,.75,.25,1) !important;
+}
+#splashTokenList .splash-saved-account:hover {
+  border-color: #777777 !important;
+  background: #000000 !important;
+  transform: translateY(-1px);
+}
+#splashTokenList .splash-saved-account .saved-account-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  transition: width .24s cubic-bezier(.2,.75,.25,1), height .24s cubic-bezier(.2,.75,.25,1), flex-basis .24s cubic-bezier(.2,.75,.25,1);
+}
+#splashTokenList .splash-saved-account .token-av {
+  width: 34px !important;
+  height: 34px !important;
+  flex-basis: 34px;
+  transition: width .24s cubic-bezier(.2,.75,.25,1), height .24s cubic-bezier(.2,.75,.25,1);
+}
+#splashTokenList .splash-saved-account.dimmed {
+  opacity: .34 !important;
+  filter: grayscale(.22);
+  transform: scale(.92);
+}
+#splashTokenList .splash-saved-account.dimmed:hover {
+  opacity: .72 !important;
+  filter: none;
+  transform: scale(.96);
+}
+#splashTokenList .splash-saved-account.expanded {
+  z-index: 2;
+  flex: 0 1 320px !important;
+  width: min(320px, 100%) !important;
+  min-width: min(320px, 100%) !important;
+  height: auto !important;
+  min-height: 218px !important;
+  padding: 16px 17px 13px !important;
+  justify-content: flex-start;
+  overflow: hidden !important;
+  border: 1px solid #343434 !important;
+  border-radius: 18px !important;
+  background: #000000 !important;
+  box-shadow: 0 16px 42px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.035) !important;
+  cursor: default;
+  transform: translateY(0) scale(1);
+}
+#splashTokenList .splash-saved-account.expanded:hover {
+  transform: translateY(0) scale(1);
+  border-color: #454545 !important;
+}
+#splashTokenList .splash-saved-account.expanded .saved-account-avatar {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+}
+#splashTokenList .splash-saved-account.expanded .token-av {
+  width: 68px !important;
+  height: 68px !important;
+  flex-basis: 68px;
+  border: 1px solid #383838 !important;
+  box-shadow: 0 0 0 4px #080808, 0 0 0 5px #292929;
+}
+#splashTokenList .splash-saved-account.expanded .saved-account-status-dot {
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-width: 3px;
+}
+#splashTokenList .splash-account-expanded {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(7px);
+  pointer-events: none;
+  transition:
+    max-height .25s cubic-bezier(.2,.75,.25,1),
+    margin .24s ease,
+    opacity .18s ease,
+    transform .24s cubic-bezier(.2,.75,.25,1) !important;
+}
+#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
+  max-height: 152px;
+  margin-top: 11px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+#splashTokenList .splash-account-close {
+  position: absolute;
+  top: -4px;
+  right: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #646464;
+  font: 18px/1 var(--font-mono, monospace);
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+#splashTokenList .splash-account-close:hover {
+  color: #eeeeee;
+  border-color: #292929;
+  background: #0a0a0a;
+}
+#splashTokenList .splash-account-display {
+  max-width: calc(100% - 34px);
+  overflow: hidden;
+  color: #f2f2f2;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#splashTokenList .splash-account-handle {
+  max-width: 100%;
+  margin-top: 3px;
+  overflow: hidden;
+  color: #777777;
+  font: 10px/1.35 var(--font-mono, monospace);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#splashTokenList .splash-account-badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: 100%;
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height .2s ease, margin .2s ease, opacity .18s ease;
+}
+#splashTokenList .splash-account-badges.has-badges {
+  max-height: 50px;
+  margin-top: 10px;
+  opacity: 1;
+}
+#splashTokenList .splash-account-badge {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,.32));
+}
+#splashTokenList .splash-account-badge[data-badge-kind="nitro"] {
+  width: 21px;
+  height: 21px;
+  flex-basis: 21px;
+}
+#splashTokenList .splash-account-last-seen {
+  margin-top: 9px;
+  color: #666666;
+  font: 9px/1.4 var(--font-mono, monospace);
+  letter-spacing: .015em;
+  text-align: center;
+}
+#splashTokenList .splash-account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid #1d1d1d;
+}
+#splashTokenList .splash-account-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 104px;
+  height: 34px;
+  padding: 0 18px;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  background: #050505;
+  color: #e8e8e8;
+  font: 600 11px/1 var(--font-mono, monospace);
+  letter-spacing: .045em;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease, transform .16s ease;
+}
+#splashTokenList .splash-account-login span {
+  margin-left: 1px;
+  color: #aaaaaa;
+}
+#splashTokenList .splash-account-login:hover {
+  border-color: #777777;
+  background: #0c0c0c;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+#splashTokenList .splash-account-login:active { transform: translateY(0) scale(.98); }
+#splashTokenList .splash-account-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  background: transparent;
+  color: #6a6a6a;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+#splashTokenList .splash-account-remove svg { width: 14px; height: 14px; }
+#splashTokenList .splash-account-remove:hover {
+  color: #e3e3e3;
+  border-color: #555555;
+  background: #0b0b0b;
+}
+#splashTokenList .splash-saved-account:focus-visible {
+  outline: 2px solid #777777 !important;
+  outline-offset: 3px;
+}
+#splashTokenList .splash-account-login:focus-visible,
+#splashTokenList .splash-account-remove:focus-visible,
+#splashTokenList .splash-account-close:focus-visible {
+  outline: 2px solid #777777;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  #splashTokenList .splash-saved-account.expanded {
+    flex-basis: 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #splashPicker .splash-token-field,
+  #splashTokenList .splash-saved-account,
+  #splashTokenList .splash-saved-account *,
+  #splashTokenList .splash-account-expanded {
+    transition-duration: .01ms !important;
+  }
+}
