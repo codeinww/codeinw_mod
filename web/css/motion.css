@@ -458,3 +458,20 @@ html.ambient-disabled #ambientGlow { opacity: 0 !important; visibility: hidden; 
   transform: none !important;
 }
 #ambientGlow .ambient-vignette { display: none !important; }
+
+/* Splash login refinements must win over theme-wide sensitive-field rules.
+   Keep the token visually integrated into its single composed field. */
+#splashPicker .splash-token-field #splashManualToken {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+#splashScreen #splashLoginBtn {
+  animation: none !important;
+}
+#splashScreen #splashLoginBtn:focus-visible {
+  outline: 2px solid var(--cw-focus, #fff) !important;
+  outline-offset: 3px;
+}
