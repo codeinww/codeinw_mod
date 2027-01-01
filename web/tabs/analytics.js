@@ -400,5 +400,15 @@
     if (event.key === STORAGE_KEY) render();
   });
 
+  // Recalculate once the lazy-loaded tab becomes visible again. This keeps the
+  // canvas dimensions correct even when events arrive while Analytics is hidden.
+  const analyticsHost = document.getElementById('tab-analytics');
+  if (analyticsHost && typeof MutationObserver !== 'undefined') {
+    const visibilityObserver = new MutationObserver(() => {
+      if (analyticsHost.classList.contains('active')) render();
+    });
+    visibilityObserver.observe(analyticsHost, { attributes: true, attributeFilter: ['class'] });
+  }
+
   requestAnimationFrame(render);
 })();
