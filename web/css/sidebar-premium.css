@@ -160,3 +160,157 @@ html.no-tab-anim #railNav .rail-nav-group.is-in-section {
     animation: none !important;
   }
 }
+
+
+/* STEP 3 — Icon rhythm, typography and sidebar spacing.
+   Keep the existing DOM, navigation order and account dock untouched. */
+#railNav .rail-nav-group {
+  gap: 3px;
+}
+
+html[data-layout="upbar"] #railNav .rail-nav-group + .rail-nav-group {
+  margin-top: 8px;
+}
+
+html[data-layout="upbar"] #railNav .rail-nav-group-label {
+  padding: 12px 10px 6px;
+  margin: 0 3px 2px;
+  color: color-mix(in srgb, var(--text) 37%, transparent);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .155em;
+  line-height: 1.2;
+}
+
+html[data-layout="upbar"] #railNav .rail-nav-group:first-of-type .rail-nav-group-label {
+  padding-top: 4px;
+}
+
+html[data-layout="upbar"] #railNav .rail-nav-group .nav-item.is-in-section {
+  min-height: 40px !important;
+  padding: 7px 11px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+}
+
+html[data-layout="upbar"] #railNav .nav-item .nav-left {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start;
+  gap: 11px !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 20px;
+}
+
+html[data-layout="upbar"] #railNav .nav-item .nav-icon-svg,
+html[data-layout="classic"] #railNav .nav-item .nav-icon-svg {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  color: currentColor;
+}
+
+html[data-layout="upbar"] #railNav .nav-item .nav-label {
+  min-width: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--text) 73%, transparent) !important;
+  font-size: 12.25px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.012em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-layout="upbar"] #railNav .nav-item.active .nav-label {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+}
+
+html[data-layout="upbar"] #railNav .nav-item:not(.active) .nav-icon-svg {
+  opacity: .74;
+}
+
+html[data-layout="upbar"] #railNav .nav-item.active .nav-icon-svg {
+  opacity: .98;
+}
+
+/* A compact icon rail keeps a real, centered hit target and hides group captions. */
+html[data-sidebar-mode="icons"] #railNav .rail-nav-group {
+  align-items: center;
+  width: 100%;
+}
+
+html[data-sidebar-mode="icons"] #railNav .rail-nav-group-label {
+  display: none !important;
+}
+
+html[data-sidebar-mode="icons"] #railNav .nav-item,
+html[data-layout="upbar"][data-sidebar-mode="icons"] #railNav .nav-item.is-in-section {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  justify-content: center !important;
+}
+
+html[data-sidebar-mode="icons"] #railNav .nav-item .nav-left {
+  width: 100%;
+  justify-content: center !important;
+  gap: 0 !important;
+}
+
+html[data-sidebar-mode="icons"] #railNav .nav-item .nav-icon-svg {
+  margin: 0;
+}
+
+html[data-layout="classic"] #railNav .nav-item .nav-left {
+  align-items: center;
+  gap: 11px;
+}
+
+/* STEP 4 — One restrained page entrance; older tabIn/cw-page-enter rules
+   are intentionally superseded here, after all legacy motion styles. */
+.content > .tab.active {
+  animation: codeinw-page-transition-in 205ms cubic-bezier(.2, .76, .24, 1) both !important;
+  transform-origin: 50% 0;
+}
+
+@keyframes codeinw-page-transition-in {
+  from {
+    opacity: .76;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* The outgoing panel stays in flow for its short fade and cannot receive clicks.
+   nav.js performs the hand-off only after that fade completes. */
+.content > .tab.is-leaving {
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+
+html.micro-anim-off .content > .tab.active,
+html.no-tab-anim .content > .tab.active,
+html.cw-motion-pages-off .content > .tab.active {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content > .tab.active {
+    animation: none !important;
+  }
+}
