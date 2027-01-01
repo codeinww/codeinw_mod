@@ -125,6 +125,12 @@
     <span id="music-color-val" style="font-family:var(--font-mono);font-size:12px;color:#999">#FFFFFF</span>
   </div>
 
+  <label>Transparencia del visualizer</label>
+  <div class="row" style="align-items:center;gap:10px">
+    <input id="music-opacity" type="range" min="0" max="75" step="5" value="20" oninput="setMusicOpacity(this.value)" style="flex:1;padding:0;accent-color:#fff">
+    <span id="music-opacity-val" style="font-family:var(--font-mono);font-size:12px;color:#999;min-width:42px">20%</span>
+  </div>
+
   <label>Velocidad</label>
   <div class="row" style="align-items:center;gap:10px">
     <input id="music-speed" type="range" min="0" max="250" value="100" oninput="setMusicSpeed(this.value)" style="flex:1;padding:0;accent-color:#fff">
