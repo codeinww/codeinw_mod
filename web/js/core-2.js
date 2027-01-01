@@ -62,9 +62,34 @@
   /* ---- Analytics (localStorage) ---- */
   const ANALYTICS_KEY = 'codeinw_analytics';
   function loadAnalytics() {
-    try { return JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '{"events":[]}'); } catch (e) { return { events: [] }; }
+    try {
+      const raw = JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '{"events":[]}');
+      const source = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.events) ? raw.events : []);
+      const events = source.map((entry) => {
+        if (!entry || typeof entry !== 'object') return null;
+        let t = Number(entry.t ?? entry.ts ?? entry.timestamp ?? entry.time);
+        if (!Number.isFinite(t) || t <= 0) return null;
+        if (t < 1000000000000) t *= 1000;
+        const statusValue = String(entry.status ?? entry.result ?? 'ok').toLowerCase();
+        return {
+          t,
+          op: String(entry.op ?? entry.type ?? entry.action ?? 'event').slice(0, 72),
+          status: /error|fail|exception|fall/.test(statusValue) ? 'error' : 'ok',
+          detail: String(entry.detail ?? entry.message ?? '').slice(0, 180)
+        };
+      }).filter(Boolean).slice(-500);
+      if (Array.isArray(raw) || !raw || !Array.isArray(raw.events)) {
+        try { localStorage.setItem(ANALYTICS_KEY, JSON.stringify({ events })); } catch (_) {}
+      }
+      return { events };
+    } catch (e) {
+      return { events: [] };
+    }
   }
-  function saveAnalytics(data) { localStorage.setItem(ANALYTICS_KEY, JSON.stringify(data)); }
+  function saveAnalytics(data) {
+    try { localStorage.setItem(ANALYTICS_KEY, JSON.stringify(data)); }
+    catch (e) { console.warn('[analytics] unable to persist activity:', e); }
+  }
   function trackAnalytics(op, status, detail) {
     const data = loadAnalytics();
     data.events = data.events || [];
