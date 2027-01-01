@@ -437,6 +437,7 @@ html.ambient-motion-off .ambient-vignette {
 html.ambient-disabled #ambientGlow { opacity: 0 !important; visibility: hidden; }
 #ambientGlow .ambient-layer { position: absolute; inset: 0; pointer-events: none; }
 #ambientGlow .ambient-center {
+  opacity: var(--ambient-opacity, .12) !important;
   background: radial-gradient(ellipse 58% 48% at 50% 42%,
     color-mix(in srgb, var(--accent) 5%, transparent) 0%,
     color-mix(in srgb, var(--accent) 2.5%, transparent) 42%,
@@ -446,6 +447,7 @@ html.ambient-disabled #ambientGlow { opacity: 0 !important; visibility: hidden; 
   transform: none !important;
 }
 #ambientGlow .ambient-edges {
+  opacity: var(--ambient-opacity, .12) !important;
   background:
     radial-gradient(ellipse 30% 22% at 0% 0%, color-mix(in srgb, var(--accent) 2.5%, transparent), transparent 74%),
     radial-gradient(ellipse 30% 22% at 100% 0%, color-mix(in srgb, var(--accent) 2.5%, transparent), transparent 74%),
