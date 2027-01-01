@@ -313,6 +313,7 @@ setTimeout(loadAmbientSettings, 200);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     function update() {
       frame = 0;
+      if (!nav.contains(indicator)) nav.appendChild(indicator);
       const active = nav.querySelector('.nav-item.active');
       const rect = active && active.getBoundingClientRect();
       if (!active || !rect || !rect.width || !rect.height) {
