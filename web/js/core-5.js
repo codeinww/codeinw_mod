@@ -150,7 +150,7 @@
   try {
     const _bm = localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode');
     if (_bm) bgMode = _bm;
-    if (!bgMode || bgMode === 'off' && localStorage.getItem('codeinw_pt_enabled') !== 'false' && !localStorage.getItem('codeinw_bg_mode')) bgMode = 'rain';
+    if (!bgMode) bgMode = 'off';
   } catch(_){}
   // Update only the card currently under the pointer. Other cards use the
   // CSS fallback position and do not receive redundant per-frame DOM writes.
