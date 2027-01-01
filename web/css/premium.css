@@ -2496,7 +2496,7 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   padding: 0 !important;
   gap: 0 !important;
   overflow: visible !important;
-  border: 0 !important;
+  border: 1px solid transparent !important;
   border-radius: 50% !important;
   outline: 0;
   background: transparent !important;
@@ -2600,8 +2600,8 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   color: #a4a4a4 !important;
   font: 600 13px/1 var(--font-mono, monospace) !important;
 }
-#splashTokenList img.token-av[hidden],
-#splashTokenList .token-av-placeholder[hidden] {
+#splashTokenList > .splash-saved-account .saved-account-photo img.token-av[hidden],
+#splashTokenList > .splash-saved-account .saved-account-photo .token-av-placeholder[hidden] {
   display: none !important;
 }
 #splashTokenList .saved-account-status-dot {
