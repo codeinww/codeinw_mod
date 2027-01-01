@@ -531,147 +531,48 @@
   }
   window.toggleSplashAddAccount = toggleSplashAddAccount;
 
-  const splashAccountFlipAnimations = new WeakMap();
-
-  function captureSplashSavedAccountLayout(box) {
-    const snapshot = new Map();
-    if (!box) return snapshot;
-    box.querySelectorAll(".splash-saved-account, .splash-add-account-wrap").forEach(element => {
-      const rect = element.getBoundingClientRect();
-      const avatar = element.querySelector(".saved-account-avatar");
-      const avatarRect = avatar ? avatar.getBoundingClientRect() : null;
-      snapshot.set(element, {
-        rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-        avatarRect: avatarRect ? {
-          left: avatarRect.left, top: avatarRect.top,
-          width: avatarRect.width, height: avatarRect.height
-        } : null
-      });
-    });
-    return snapshot;
-  }
-
-  function clearSplashFlipAnimation(element) {
-    const entry = splashAccountFlipAnimations.get(element);
-    if (!entry) return;
-    splashAccountFlipAnimations.delete(element);
-    try { entry.animation.cancel(); } catch (_) {}
-    element.style.willChange = entry.previousWillChange;
-    element.style.transformOrigin = entry.previousTransformOrigin;
-  }
-
-  function cancelSplashSavedAccountAnimations(box) {
-    if (!box) return;
-    box.querySelectorAll(".splash-saved-account, .splash-saved-account .saved-account-avatar, .splash-add-account-wrap")
-      .forEach(clearSplashFlipAnimation);
-  }
-
-  function animateSplashFlipElement(element, fromTransform, toTransform, duration) {
-    if (!element || typeof element.animate !== "function") return;
-    clearSplashFlipAnimation(element);
-    const previousWillChange = element.style.willChange;
-    const previousTransformOrigin = element.style.transformOrigin;
-    element.style.willChange = "transform";
-    element.style.transformOrigin = "0 0";
-    try {
-      const animation = element.animate(
-        [{ transform: fromTransform }, { transform: toTransform }],
-        { duration, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" }
-      );
-      const entry = { animation, previousWillChange, previousTransformOrigin };
-      splashAccountFlipAnimations.set(element, entry);
-      const cleanup = () => {
-        if (splashAccountFlipAnimations.get(element) !== entry) return;
-        splashAccountFlipAnimations.delete(element);
-        element.style.willChange = previousWillChange;
-        element.style.transformOrigin = previousTransformOrigin;
-      };
-      animation.addEventListener("finish", () => {
-        cleanup();
-        try { animation.cancel(); } catch (_) {}
-      }, { once: true });
-      animation.addEventListener("cancel", cleanup, { once: true });
-    } catch (_) {
-      element.style.willChange = previousWillChange;
-      element.style.transformOrigin = previousTransformOrigin;
-    }
-  }
-
-  function playSplashSavedAccountLayout(snapshot, box) {
-    if (!snapshot || !snapshot.size || !box || !box.isConnected) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const Matrix = window.DOMMatrix || window.WebKitCSSMatrix;
-    if (typeof Matrix !== "function" || typeof Element.prototype.animate !== "function") return;
-
-    requestAnimationFrame(() => {
-      if (!box.isConnected) return;
-      const elements = [...box.querySelectorAll(".splash-saved-account, .splash-add-account-wrap")];
-      const current = new Map();
-
-      // Read every final rect first, before starting an animation or causing another layout.
-      elements.forEach(element => {
-        const rect = element.getBoundingClientRect();
-        const avatar = element.querySelector(".saved-account-avatar");
-        const avatarRect = avatar ? avatar.getBoundingClientRect() : null;
-        current.set(element, {
-          rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-          avatarRect: avatarRect ? {
-            left: avatarRect.left, top: avatarRect.top,
-            width: avatarRect.width, height: avatarRect.height
-          } : null
-        });
-      });
-
-      elements.forEach(element => {
-        const before = snapshot.get(element);
-        const after = current.get(element);
-        if (!before || !after || before.rect.width < 1 || before.rect.height < 1 ||
-            after.rect.width < 1 || after.rect.height < 1) return;
-
-        const dx = before.rect.left - after.rect.left;
-        const dy = before.rect.top - after.rect.top;
-        // The plus control has its own width transition; FLIP only moves it.
-        const isAddControl = element.classList.contains("splash-add-account-wrap");
-        const sx = isAddControl ? 1 : before.rect.width / after.rect.width;
-        const sy = isAddControl ? 1 : before.rect.height / after.rect.height;
-        if (![dx, dy, sx, sy].every(Number.isFinite)) return;
-        if (Math.abs(dx) < .5 && Math.abs(dy) < .5 &&
-            Math.abs(sx - 1) < .005 && Math.abs(sy - 1) < .005) return;
-
-        const transformValue = getComputedStyle(element).transform;
-        const endMatrix = transformValue === "none" ? new Matrix() : new Matrix(transformValue);
-        const inverseMatrix = new Matrix().translate(dx, dy).scale(sx, sy).multiply(endMatrix);
-        animateSplashFlipElement(element, inverseMatrix.toString(), endMatrix.toString(), 520);
-
-        // Counter-scale the avatar so it retains its natural circle size while its card morphs.
-        const avatar = element.querySelector(".saved-account-avatar");
-        const oldAvatar = before.avatarRect;
-        const newAvatar = after.avatarRect;
-        if (!avatar || !oldAvatar || !newAvatar || oldAvatar.width < 1 || oldAvatar.height < 1 ||
-            newAvatar.width < 1 || newAvatar.height < 1 || sx < .01 || sy < .01) return;
-
-        const parentScreenLeft = before.rect.left + sx * (newAvatar.left - after.rect.left);
-        const parentScreenTop = before.rect.top + sy * (newAvatar.top - after.rect.top);
-        const localX = (oldAvatar.left - parentScreenLeft) / sx;
-        const localY = (oldAvatar.top - parentScreenTop) / sy;
-        const localScaleX = oldAvatar.width / (newAvatar.width * sx);
-        const localScaleY = oldAvatar.height / (newAvatar.height * sy);
-        if (![localX, localY, localScaleX, localScaleY].every(Number.isFinite)) return;
-        const avatarInverse = new Matrix().translate(localX, localY).scale(localScaleX, localScaleY);
-        animateSplashFlipElement(avatar, avatarInverse.toString(), new Matrix().toString(), 520);
-      });
-    });
-  }
+  let splashAccountCloseTimer = null;
+  let splashAccountTransitionSeq = 0;
 
   function closeSplashSavedAccount(animate = true) {
     const picker = document.getElementById("splashPicker");
+    const screen = document.getElementById("splashScreen");
     const box = document.getElementById("splashTokenList");
-    const snapshot = animate && expandedSplashSavedIdx !== null
-      ? captureSplashSavedAccountLayout(box) : null;
-    if (box) cancelSplashSavedAccountAnimations(box);
-    expandedSplashSavedIdx = null;
-    if (picker) picker.classList.remove("has-expanded");
-    if (box) {
+
+    if (splashAccountCloseTimer) {
+      clearTimeout(splashAccountCloseTimer);
+      splashAccountCloseTimer = null;
+    }
+
+    const transitionId = ++splashAccountTransitionSeq;
+    const reset = () => {
+      expandedSplashSavedIdx = null;
+      if (picker) picker.classList.remove("has-expanded");
+      if (screen) screen.classList.remove("has-account-expanded");
+      if (box) {
+        box.classList.remove("has-expanded", "is-closing");
+        box.querySelectorAll(".splash-saved-account").forEach(card => {
+          card.classList.remove("expanded", "dimmed");
+          card.setAttribute("aria-expanded", "false");
+          const details = card.querySelector(".splash-account-expanded");
+          if (details) details.setAttribute("aria-hidden", "true");
+        });
+      }
+    };
+
+    if (!animate || expandedSplashSavedIdx === null || !box) {
+      reset();
+      return;
+    }
+    if (box.classList.contains("is-closing")) return;
+
+    // Fade the focused card out before restoring the compact account row.
+    box.classList.add("is-closing");
+    splashAccountCloseTimer = setTimeout(() => {
+      if (transitionId !== splashAccountTransitionSeq) return;
+      expandedSplashSavedIdx = null;
+      if (picker) picker.classList.remove("has-expanded");
+      if (screen) screen.classList.remove("has-account-expanded");
       box.classList.remove("has-expanded");
       box.querySelectorAll(".splash-saved-account").forEach(card => {
         card.classList.remove("expanded", "dimmed");
@@ -679,8 +580,12 @@
         const details = card.querySelector(".splash-account-expanded");
         if (details) details.setAttribute("aria-hidden", "true");
       });
-      if (snapshot) playSplashSavedAccountLayout(snapshot, box);
-    }
+      requestAnimationFrame(() => {
+        if (transitionId !== splashAccountTransitionSeq) return;
+        box.classList.remove("is-closing");
+        splashAccountCloseTimer = null;
+      });
+    }, 190);
   }
   window.closeSplashSavedAccount = closeSplashSavedAccount;
 
@@ -737,29 +642,33 @@
   function toggleSplashSavedAccount(idx) {
     const index = Number(idx);
     const account = cachedSavedAccounts[index];
-    if (!account) return;
-    if (expandedSplashSavedIdx === index) { closeSplashSavedAccount(); return; }
-
-    closeSplashAddAccount();
     const picker = document.getElementById("splashPicker");
+    const screen = document.getElementById("splashScreen");
     const box = document.getElementById("splashTokenList");
-    const snapshot = captureSplashSavedAccountLayout(box);
-    if (box) cancelSplashSavedAccountAnimations(box);
+    if (!account || !box) return;
+
+    if (expandedSplashSavedIdx === index && !box.classList.contains("is-closing")) {
+      closeSplashSavedAccount();
+      return;
+    }
+
+    // A new selection always starts from a clean state, even during a close.
+    if (box.classList.contains("is-closing")) closeSplashSavedAccount(false);
+    closeSplashAddAccount();
 
     expandedSplashSavedIdx = index;
     if (picker) picker.classList.add("has-expanded");
-    if (box) {
-      box.classList.add("has-expanded");
-      box.querySelectorAll(".splash-saved-account").forEach(card => {
-        const active = Number(card.dataset.idx) === index;
-        card.classList.toggle("expanded", active);
-        card.classList.toggle("dimmed", !active);
-        card.setAttribute("aria-expanded", active ? "true" : "false");
-        const details = card.querySelector(".splash-account-expanded");
-        if (details) details.setAttribute("aria-hidden", active ? "false" : "true");
-      });
-      playSplashSavedAccountLayout(snapshot, box);
-    }
+    if (screen) screen.classList.add("has-account-expanded");
+    box.classList.remove("is-closing");
+    box.classList.add("has-expanded");
+    box.querySelectorAll(".splash-saved-account").forEach(card => {
+      const active = Number(card.dataset.idx) === index;
+      card.classList.toggle("expanded", active);
+      card.classList.toggle("dimmed", !active);
+      card.setAttribute("aria-expanded", active ? "true" : "false");
+      const details = card.querySelector(".splash-account-expanded");
+      if (details) details.setAttribute("aria-hidden", active ? "false" : "true");
+    });
 
     const id = String(account.id || "");
     const cached = accountProfileCache[id];
