@@ -263,19 +263,20 @@
     try { localStorage.setItem('codeinw_theme', 'oled'); } catch (_) {}
     applyThemePalette('oled'); document.documentElement.setAttribute('data-font', 'inter'); document.documentElement.setAttribute('data-icons', 'svg'); document.documentElement.setAttribute('data-sidebar-mode', 'full'); document.documentElement.setAttribute('data-card-style', 'bordered'); document.documentElement.setAttribute('data-shadows', 'soft'); document.documentElement.setAttribute('data-log-pos', 'bottom'); document.documentElement.classList.remove('micro-anim-off'); applyWallpaper(''); document.documentElement.removeAttribute('data-density');
     document.documentElement.style.setProperty('--bg', '#000000'); document.documentElement.style.setProperty('--accent', '#F5F5F5'); document.documentElement.style.setProperty('--accent-soft', 'rgba(255,255,255,0.08)'); document.documentElement.style.setProperty('--glow-opacity', '0.18'); document.documentElement.style.setProperty('--radius', '18px'); document.documentElement.style.setProperty('--sidebar-w', '64px'); document.documentElement.style.setProperty('--log-h', '158px');
-    bgMode = 'rain';
-    window.__particlesEnabled = true;
+    bgMode = 'off';
+    window.__particlesEnabled = false;
     try {
+      // Keep rain as the next selectable effect, but do not run it by default.
       localStorage.setItem('codeinw_pt_mode', 'rain');
-      localStorage.setItem('codeinw_bg_mode', 'rain');
-      localStorage.setItem('codeinw_particles_on', '1');
-      localStorage.setItem('codeinw_pt_enabled', 'true');
+      localStorage.setItem('codeinw_bg_mode', 'off');
+      localStorage.setItem('codeinw_particles_on', '0');
+      localStorage.setItem('codeinw_pt_enabled', 'false');
     } catch (_) {}
-    if (window.__restartParticles) window.__restartParticles('rain');
+    if (window.__restartParticles) window.__restartParticles('off');
     setCardTransparency(52, false);
     const particleSwitch = document.getElementById('setParticles');
-    if (particleSwitch) particleSwitch.checked = true;
-    const ids = { setTheme: 'oled', setCardStyle: 'bordered', setFont: 'inter', setBgColor: '#000000', setAccent: '#F5F5F5', setGlow: '0.18', setBgMode: 'rain', setDensity: 'normal', setRadius: '18', setSidebarW: '64', setLogH: '158', setAvatarSize: '34', setWallpaperBlur: '0', setWallpaperOpacity: '0.35', setShadows: 'soft', setLogPos: 'bottom' };
+    if (particleSwitch) particleSwitch.checked = false;
+    const ids = { setTheme: 'oled', setCardStyle: 'bordered', setFont: 'inter', setBgColor: '#000000', setAccent: '#F5F5F5', setGlow: '0.18', setBgMode: 'off', setDensity: 'normal', setRadius: '18', setSidebarW: '64', setLogH: '158', setAvatarSize: '34', setWallpaperBlur: '0', setWallpaperOpacity: '0.35', setShadows: 'soft', setLogPos: 'bottom' };
     Object.entries(ids).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
     ['setSounds','setToasts','setIconsSvg','setSidebarIconsOnly','setFocusGlow','setTabAnim'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = true; });
     const lp = document.getElementById('setLowParticles'); if (lp) lp.checked = false;
