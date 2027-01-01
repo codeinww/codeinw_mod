@@ -348,6 +348,8 @@ setTimeout(loadAmbientSettings, 200);
       resize.observe(nav);
       nav.querySelectorAll('.nav-item').forEach(item => resize.observe(item));
     }
+    // Group entrance can briefly translate the rows; remeasure at its end.
+    nav.addEventListener('animationend', schedule);
     window.addEventListener('resize', schedule);
     if (reduce.addEventListener) reduce.addEventListener('change', schedule);
     schedule();
