@@ -13,8 +13,33 @@
     loadPrefs();
   }
   function syncParticleSettingsControl() {
-    const particleSwitch = document.getElementById('setParticles');
-    if (particleSwitch) particleSwitch.checked = window.__particlesEnabled === true;
+    const enabled = window.__particlesEnabled === true;
+    const set = (id, value) => { const el = document.getElementById(id); if (el && value !== undefined) el.value = String(value); };
+    const label = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    const toggle = document.getElementById('setParticles');
+    if (toggle) toggle.checked = enabled;
+    set('setRainDensity', window.__particleDensity || 1);
+    set('setPtSpeed', window.__ptSpeed || .65);
+    set('setPtGlow', window.__ptGlow || .65);
+    const densityLabel = document.getElementById('setRainDensityVal');
+    if (densityLabel) densityLabel.textContent = Number(window.__particleDensity || 1).toFixed(1) + 'x';
+    const speedLabel = document.getElementById('setPtSpeedVal');
+    if (speedLabel) speedLabel.textContent = Number(window.__ptSpeed || .65).toFixed(2) + 'x';
+    const glowLabel = document.getElementById('setPtGlowVal');
+    if (glowLabel) glowLabel.textContent = Math.round(Number(window.__ptGlow || .65) * 100) + '%';
+    const low = document.getElementById('setLowParticles');
+    if (low) low.checked = !!window.__lowParticles;
+    const style = window.__particleStyle || 'rain';
+    document.querySelectorAll('[data-particle-style]').forEach((button) => {
+      const active = button.getAttribute('data-particle-style') === style;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const status = document.getElementById('particleStatus');
+    if (status) status.textContent = !enabled ? 'Desactivadas · en pausa'
+      : document.hidden ? 'Pausadas en segundo plano'
+      : window.__particleReducedMotion ? 'Pausadas por movimiento reducido'
+      : 'Activas · frecuencia limitada para ahorrar recursos';
   }
   window.__syncParticleSettingsControl = syncParticleSettingsControl;
 
@@ -61,13 +86,22 @@
       if (p.wallpaper) { const el = document.getElementById('setWallpaper'); if (el) el.value = p.wallpaper; applyWallpaper(p.wallpaper); }
       if (typeof p.wallpaperBlur !== 'undefined') { const el = document.getElementById('setWallpaperBlur'); if (el) el.value = p.wallpaperBlur; applyWallpaperBlur(p.wallpaperBlur); }
       if (typeof p.wallpaperOpacity !== 'undefined') { const el = document.getElementById('setWallpaperOpacity'); if (el) el.value = p.wallpaperOpacity; applyWallpaperOpacity(p.wallpaperOpacity); }
-      if (p.bgMode) { bgMode = p.bgMode; window.__particlesEnabled = p.bgMode !== 'off'; const el = document.getElementById('setBgMode'); if (el) el.value = p.bgMode; }
+      if (p.particleStyle || (p.bgMode && p.bgMode !== 'off')) {
+        const style = String(p.particleStyle || p.bgMode).toLowerCase();
+        window.__particleStyle = PARTICLE_STYLE_OPTIONS.includes(style) ? style : 'rain';
+        try { localStorage.setItem('codeinw_pt_mode', window.__particleStyle); } catch (_) {}
+      }
+      if (p.bgMode) {
+        bgMode = p.bgMode === 'off' ? 'off' : (PARTICLE_STYLE_OPTIONS.includes(p.bgMode) ? p.bgMode : window.__particleStyle);
+        const modeControl = document.getElementById('setBgMode');
+        if (modeControl) modeControl.value = bgMode;
+      }
       if (typeof p.particlesOn === 'boolean') {
         window.__particlesEnabled = p.particlesOn;
         if (!p.particlesOn) bgMode = 'off';
-        else if (bgMode === 'off') {
-          try { bgMode = localStorage.getItem('codeinw_pt_mode') || 'rain'; } catch (_) { bgMode = 'rain'; }
-        }
+        else if (bgMode === 'off') bgMode = window.__particleStyle || 'rain';
+      } else {
+        window.__particlesEnabled = bgMode !== 'off';
       }
       if (p.ptSpeed) { window.__ptSpeed = Number(p.ptSpeed) || 0.5; const el = document.getElementById('setPtSpeed'); if (el) el.value = window.__ptSpeed; const lab = document.getElementById('setPtSpeedVal'); if (lab) lab.textContent = window.__ptSpeed.toFixed(1) + 'x'; }
       if (p.ptGlow) { window.__ptGlow = Number(p.ptGlow) || 0.65; const el = document.getElementById('setPtGlow'); if (el) el.value = window.__ptGlow; const lab = document.getElementById('setPtGlowVal'); if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%'; }
@@ -147,20 +181,22 @@
   document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); } if (e.key === 'Escape') closeCmdPalette(); });
 
     
-  window.__mouseX = -9999; window.__mouseY = -9999;
-  window.__particleDensity = Number(localStorage.getItem('codeinw_rain_density') || '1') || 1;
-  window.__ptSpeed = parseFloat(localStorage.getItem('codeinw_pt_speed') || '0.5') || 0.5;
-  window.__ptGlow = parseFloat(localStorage.getItem('codeinw_pt_glow') || localStorage.getItem('codeinw_glow') || '0.65') || 0.65;
-  window.__particlesEnabled = localStorage.getItem('codeinw_pt_enabled') === 'true' || localStorage.getItem('codeinw_particles_on') === '1';
+  window.__mouseX = -9999;
+  window.__mouseY = -9999;
+  window.__particleDensity = Math.max(.4, Math.min(1.4, Number(localStorage.getItem('codeinw_rain_density') || '1') || 1));
+  window.__ptSpeed = Math.max(.25, Math.min(1.5, Number(localStorage.getItem('codeinw_pt_speed') || '.65') || .65));
+  window.__ptGlow = Math.max(.25, Math.min(1.2, Number(localStorage.getItem('codeinw_pt_glow') || '.65') || .65));
+  const PARTICLE_STYLE_OPTIONS = ['rain', 'snow', 'drift', 'constellation', 'embers'];
+  let savedParticleStyle = 'rain';
+  try { savedParticleStyle = localStorage.getItem('codeinw_pt_mode') || 'rain'; } catch (_) {}
+  window.__particleStyle = PARTICLE_STYLE_OPTIONS.includes(savedParticleStyle) ? savedParticleStyle : 'rain';
   try {
-    const _bm = localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode');
-    if (_bm) bgMode = _bm;
-    if (!bgMode) bgMode = 'off';
-    // Keep an explicitly enabled legacy setup working when its mode key is absent.
-    if (window.__particlesEnabled && bgMode === 'off') {
-      bgMode = localStorage.getItem('codeinw_pt_mode') || 'rain';
-    }
-  } catch(_) { if (window.__particlesEnabled && bgMode === 'off') bgMode = 'rain'; }
+    const explicitEnabled = localStorage.getItem('codeinw_pt_enabled');
+    window.__particlesEnabled = explicitEnabled !== null
+      ? explicitEnabled === 'true'
+      : localStorage.getItem('codeinw_particles_on') === '1';
+  } catch (_) { window.__particlesEnabled = false; }
+  bgMode = window.__particlesEnabled ? window.__particleStyle : 'off';
   // Update only the card currently under the pointer. Other cards use the
   // CSS fallback position and do not receive redundant per-frame DOM writes.
   const reactiveCardSelector = '.card, .hero-card, .patcher-row, .cp-user-card, .hb-row';
@@ -227,95 +263,92 @@
   }, { passive: true });
 
   const canvas = document.getElementById('bgCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && canvas.getContext ? canvas.getContext('2d', { alpha: true, desynchronized: true }) : null;
   const particles = [];
   const constellationGrid = new Map();
   const constellationBuckets = [];
-  // Cache halo gradients as tiny sprites; intensity remains animated per particle.
-  const particleHaloSprites = new Map();
-  function getParticleHalo(radius) {
-    const bucketRadius = Math.round(radius * 4) / 4;
-    let sprite = particleHaloSprites.get(bucketRadius);
-    if (sprite) return sprite;
-    const extent = bucketRadius * 3.2;
-    const size = Math.max(2, Math.ceil(extent * 2));
-    const haloCanvas = document.createElement('canvas');
-    haloCanvas.width = size;
-    haloCanvas.height = size;
-    const haloCtx = haloCanvas.getContext('2d');
-    if (!haloCtx) return null;
-    const gradient = haloCtx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, extent);
-    gradient.addColorStop(0, 'rgba(255,255,255,0.28)');
-    gradient.addColorStop(1, 'rgba(255,255,255,0)');
-    haloCtx.fillStyle = gradient;
-    haloCtx.fillRect(0, 0, size, size);
-    sprite = { canvas: haloCanvas, extent };
-    particleHaloSprites.set(bucketRadius, sprite);
-    return sprite;
+  const particleStyles = ['rain', 'snow', 'drift', 'constellation', 'embers'];
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  let particleLoopId = null, resizeFrame = 0, lastParticleFrame = 0, frameInterval = 1000 / 30;
+
+  function validParticleStyle(value) {
+    const style = String(value || 'rain').toLowerCase();
+    return particleStyles.includes(style) ? style : 'rain';
   }
+
   function seedParticles() {
+    if (!canvas) return;
     particles.length = 0;
-    const count = Math.max(28, Math.round(85 * (window.__lowParticles ? 0.45 : 1) * Math.max(0.5, Math.min(2.2, Number(window.__particleDensity) || 1))));
-    for (let i = 0; i < count; i++) {
-      const depth = Math.random() * 0.75 + 0.25;
+    const cores = Number(navigator.hardwareConcurrency || 8);
+    const lowPower = cores <= 4 || Number(navigator.deviceMemory || 8) <= 4 || window.__lowParticles === true;
+    const areaFactor = Math.max(.68, Math.min(1.12, Math.sqrt((canvas.width * canvas.height) / (1920 * 1080))));
+    const density = Math.max(.4, Math.min(1.4, Number(window.__particleDensity) || 1));
+    const style = validParticleStyle(window.__particleStyle || (bgMode !== 'off' ? bgMode : 'rain'));
+    const base = style === 'constellation' ? 54 : style === 'rain' ? 62 : 68;
+    const count = Math.max(18, Math.min(lowPower ? 68 : 96, Math.round(base * density * areaFactor * (lowPower ? .72 : 1))));
+    window.__particleCount = count;
+    for (let index = 0; index < count; index++) {
+      const depth = Math.random() * .72 + .28;
       particles.push({
-        x: Math.random() * (canvas.width || innerWidth),
-        y: Math.random() * (canvas.height || innerHeight),
-        vx: (Math.random() - 0.5) * 0.26 * depth,
-        vy: (Math.random() - 0.5) * 0.26 * depth,
-        r: 1.0 + depth * 1.65,
-        alpha: 0.35 + depth * 0.45,
-        phase: Math.random() * Math.PI * 2,
-        depth,
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        vx: (Math.random() - .5) * (.18 + depth * .16),
+        vy: (Math.random() - .5) * (.18 + depth * .16),
+        radius: .65 + depth * 1.15,
+        alpha: .26 + depth * .42,
+        depth, phase: Math.random() * Math.PI * 2
       });
     }
   }
-  window.applyParticleDensity = function(v) {
-    window.__particleDensity = Math.max(0.3, Math.min(2.5, Number(v) || 1));
-    try { localStorage.setItem('codeinw_rain_density', String(window.__particleDensity)); } catch(_){}
-    const el = document.getElementById('setRainDensity');
-    if (el) el.value = window.__particleDensity;
-    const lab = document.getElementById('setRainDensityVal');
-    if (lab) lab.textContent = window.__particleDensity.toFixed(1) + 'x';
+
+  window.applyParticleDensity = function(value) {
+    const parsed = Number(value);
+    window.__particleDensity = Math.max(.4, Math.min(1.4, Number.isFinite(parsed) ? parsed : 1));
+    try { localStorage.setItem('codeinw_rain_density', String(window.__particleDensity)); } catch (_) {}
     seedParticles();
-    savePrefs();
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
+    if (typeof savePrefs === 'function') savePrefs();
   };
-  let canvasResizeFrame = null;
-  function applyCanvasSize() {
-    if (!canvas) return;
-    const width = Math.max(1, Math.round(window.innerWidth));
-    const height = Math.max(1, Math.round(window.innerHeight));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-  }
+
   function resizeCanvas() {
-    if (!canvas || canvasResizeFrame !== null) return;
-    canvasResizeFrame = requestAnimationFrame(() => {
-      canvasResizeFrame = null;
-      applyCanvasSize();
+    if (!canvas || resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      const width = Math.max(1, Math.round(window.innerWidth));
+      const height = Math.max(1, Math.round(window.innerHeight));
+      const changed = canvas.width !== width || canvas.height !== height;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      if (changed) seedParticles();
+      if (particlesCanRun()) window.__syncParticleLoop();
     });
   }
-  applyCanvasSize();
-  window.addEventListener('resize', resizeCanvas, { passive: true });
+  if (canvas) {
+    canvas.width = Math.max(1, Math.round(window.innerWidth));
+    canvas.height = Math.max(1, Math.round(window.innerHeight));
+  }
   seedParticles();
+  window.addEventListener('resize', resizeCanvas, { passive: true });
 
-  let particleLoopId = null;
-  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function particlesCanRun() {
     return !!ctx && !!canvas && !document.hidden && !reducedMotionQuery.matches &&
       window.__particlesEnabled === true && bgMode !== 'off';
   }
+
   function startParticleLoop() {
-    if (particleLoopId === null && particlesCanRun()) {
-      particleLoopId = requestAnimationFrame(drawBg);
-    }
+    if (particleLoopId !== null || !particlesCanRun()) return;
+    const lowPower = Number(navigator.hardwareConcurrency || 8) <= 4 ||
+      Number(navigator.deviceMemory || 8) <= 4 || window.__lowParticles === true;
+    frameInterval = 1000 / (lowPower ? 24 : 30);
+    particleLoopId = requestAnimationFrame(drawBg);
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
   }
+
   function stopParticleLoop() {
-    if (particleLoopId !== null) {
-      cancelAnimationFrame(particleLoopId);
-      particleLoopId = null;
-    }
+    if (particleLoopId !== null) cancelAnimationFrame(particleLoopId);
+    particleLoopId = null;
+    lastParticleFrame = 0;
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
   }
 
   window.__syncParticleLoop = function() {
@@ -324,25 +357,91 @@
   };
 
   window.__restartParticles = function(mode) {
-    if (mode) bgMode = mode;
+    if (mode === 'off') bgMode = 'off';
+    else if (mode) {
+      bgMode = validParticleStyle(mode);
+      window.__particleStyle = bgMode;
+    }
     seedParticles();
     window.__syncParticleLoop();
   };
 
+  window.__particleReducedMotion = !!reducedMotionQuery.matches;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopParticleLoop();
-    else startParticleLoop();
+    else window.__syncParticleLoop();
   });
-  if (typeof reducedMotionQuery.addEventListener === 'function') {
-    reducedMotionQuery.addEventListener('change', () => {
-      if (reducedMotionQuery.matches) stopParticleLoop();
-      else startParticleLoop();
+  window.addEventListener('focus', () => window.__syncParticleLoop());
+  const onReducedMotion = (event) => {
+    window.__particleReducedMotion = !!event.matches;
+    window.__syncParticleLoop();
+  };
+  if (typeof reducedMotionQuery.addEventListener === 'function') reducedMotionQuery.addEventListener('change', onReducedMotion);
+  else if (typeof reducedMotionQuery.addListener === 'function') reducedMotionQuery.addListener(onReducedMotion);
+
+  function wrapParticle(particle) {
+    if (particle.x < -12) particle.x = canvas.width + 12;
+    else if (particle.x > canvas.width + 12) particle.x = -12;
+    if (particle.y < -12) particle.y = canvas.height + 12;
+    else if (particle.y > canvas.height + 12) particle.y = -12;
+  }
+
+  function dot(particle, alpha, color = '245,247,250') {
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(' + color + ',' + Math.max(0, Math.min(.8, alpha)).toFixed(3) + ')';
+    ctx.fill();
+  }
+
+  function drawConstellation(speed, glow, dt) {
+    const cell = 105, columns = Math.max(2, Math.ceil(canvas.width / cell) + 2);
+    constellationGrid.clear();
+    for (let index = 0; index < constellationBuckets.length; index++) constellationBuckets[index].length = 0;
+    let cursor = 0;
+    particles.forEach((particle, index) => {
+      particle.x += particle.vx * speed * dt;
+      particle.y += particle.vy * speed * dt;
+      wrapParticle(particle);
+      const cx = Math.floor(particle.x / cell) + 1;
+      const cy = Math.floor(particle.y / cell) + 1;
+      const key = cy * columns + cx;
+      let bucket = constellationGrid.get(key);
+      if (!bucket) {
+        bucket = constellationBuckets[cursor] || (constellationBuckets[cursor] = []);
+        bucket.length = 0;
+        cursor++;
+        constellationGrid.set(key, bucket);
+      }
+      bucket.push(index);
     });
-  } else if (typeof reducedMotionQuery.addListener === 'function') {
-    reducedMotionQuery.addListener((event) => {
-      if (event.matches) stopParticleLoop();
-      else startParticleLoop();
-    });
+    const maxDistance = cell * cell;
+    for (let index = 0; index < particles.length; index++) {
+      const point = particles[index];
+      const cx = Math.floor(point.x / cell) + 1, cy = Math.floor(point.y / cell) + 1;
+      let links = 0;
+      for (let oy = -1; oy <= 1 && links < 2; oy++) for (let ox = -1; ox <= 1 && links < 2; ox++) {
+        const bucket = constellationGrid.get((cy + oy) * columns + cx + ox);
+        if (!bucket) continue;
+        for (const otherIndex of bucket) {
+          if (otherIndex <= index) continue;
+          const other = particles[otherIndex];
+          const dx = point.x - other.x, dy = point.y - other.y;
+          const distanceSquared = dx * dx + dy * dy;
+          if (distanceSquared >= maxDistance) continue;
+          const alpha = (1 - Math.sqrt(distanceSquared) / cell) * .18 * glow;
+          if (alpha <= .008) continue;
+          ctx.beginPath();
+          ctx.moveTo(point.x, point.y);
+          ctx.lineTo(other.x, other.y);
+          ctx.strokeStyle = 'rgba(238,242,248,' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = .8;
+          ctx.stroke();
+          if (++links >= 2) break;
+        }
+      }
+    }
+    const pulse = performance.now() * .00035;
+    particles.forEach((particle) => dot(particle, particle.alpha * glow * (.82 + .18 * Math.sin(pulse + particle.phase))));
   }
 
   function drawBg(now = performance.now()) {
@@ -352,117 +451,70 @@
       return;
     }
     particleLoopId = requestAnimationFrame(drawBg);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const t = now * 0.0013;
-    const sp = window.__ptSpeed || 0.5;
-    const g = Math.min(1.8, Math.max(0.25, window.__ptGlow || 0.65));
-    const mouseX = window.__mouseX, mouseY = window.__mouseY;
+    if (now - lastParticleFrame < frameInterval) return;
+    const dt = lastParticleFrame ? Math.min(2.4, Math.max(.35, (now - lastParticleFrame) / 16.67)) : 1;
+    lastParticleFrame = now;
+    const style = validParticleStyle(bgMode);
+    const speed = Math.max(.25, Math.min(1.5, Number(window.__ptSpeed) || .65));
+    const glow = Math.max(.25, Math.min(1.2, Number(window.__ptGlow) || .65));
+    const time = now * .001;
+    const mouseX = Number(window.__mouseX), mouseY = Number(window.__mouseY);
     const hasPointer = mouseX >= 0 && mouseY >= 0;
-    const mouseRadius = bgMode === 'rain' ? 95 : 120;
-    const mouseRadiusSq = mouseRadius * mouseRadius;
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      const dx = hasPointer ? p.x - mouseX : 0;
-      const dy = hasPointer ? p.y - mouseY : 0;
-      const distanceSq = hasPointer ? dx * dx + dy * dy : Infinity;
-      const nearPointer = distanceSq > 0.0001 && distanceSq < mouseRadiusSq;
-      const dist = nearPointer ? Math.sqrt(distanceSq) : 0;
-
-      if (bgMode === 'rain') {
-        p.y += (2.4 * p.depth + 1.1) * sp;
-        p.x += (0.45 * p.depth) * sp;
-        if (nearPointer) p.x += (dx / dist) * 1.4;
-        if (p.y > canvas.height + 16) { p.y = -16; p.x = Math.random() * canvas.width; }
-        if (p.x > canvas.width + 16) p.x = -16;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - 2.2 * p.depth, p.y - 12 * p.depth);
-        ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.75, p.alpha * 1.1 * g).toFixed(3)})`;
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-      } else {
-        if (nearPointer) {
-          const force = (1 - dist / mouseRadius) * 0.14 * p.depth;
-          p.vx += (dx / dist) * force; p.vy += (dy / dist) * force;
-        }
-        p.vx *= 0.985; p.vy *= 0.985;
-        p.x += p.vx * sp; p.y += p.vy * sp;
-        if (p.x < -10) p.x = canvas.width + 10; if (p.x > canvas.width + 10) p.x = -10;
-        if (p.y < -10) p.y = canvas.height + 10; if (p.y > canvas.height + 10) p.y = -10;
-      }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = 'round';
+    if (style === 'constellation') {
+      drawConstellation(speed, glow, dt);
+      return;
     }
-
-    // Spatial hash: inspect only the current and adjacent 110px cells instead
-    // of comparing every particle with every other particle.
-    if (bgMode === 'constellation') {
-      const cellSize = 110;
-      // Reuse the hash map and bucket arrays to avoid per-frame allocations.
-      const columns = Math.max(3, Math.ceil(canvas.width / cellSize) + 3);
-      constellationGrid.clear();
-      for (let i = 0; i < constellationBuckets.length; i++) constellationBuckets[i].length = 0;
-      let bucketCursor = 0;
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const cellX = Math.floor(p.x / cellSize) + 1;
-        const cellY = Math.floor(p.y / cellSize) + 1;
-        const key = cellY * columns + cellX;
-        let bucket = constellationGrid.get(key);
-        if (!bucket) {
-          bucket = constellationBuckets[bucketCursor];
-          if (!bucket) bucket = constellationBuckets[bucketCursor] = [];
-          bucket.length = 0;
-          bucketCursor++;
-          constellationGrid.set(key, bucket);
-        }
-        bucket.push(i);
-      }
-
-      const maxDistanceSq = cellSize * cellSize;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const cellX = Math.floor(p.x / cellSize) + 1;
-        const cellY = Math.floor(p.y / cellSize) + 1;
-        for (let offsetY = -1; offsetY <= 1; offsetY++) {
-          for (let offsetX = -1; offsetX <= 1; offsetX++) {
-            const bucket = constellationGrid.get((cellY + offsetY) * columns + cellX + offsetX);
-            if (!bucket) continue;
-            for (let k = 0; k < bucket.length; k++) {
-              const j = bucket[k];
-              if (j <= i) continue;
-              const q = particles[j];
-              const dx = p.x - q.x;
-              const dy = p.y - q.y;
-              const distanceSq = dx * dx + dy * dy;
-              if (distanceSq >= maxDistanceSq) continue;
-              const distance = Math.sqrt(distanceSq);
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.48, (1 - distance / cellSize) * 0.32 * g).toFixed(3)})`;
-              ctx.lineWidth = 0.9;
-              ctx.stroke();
-            }
+    for (const particle of particles) {
+      const alpha = particle.alpha * glow * (.82 + .18 * Math.sin(time * .8 + particle.phase));
+      if (style === 'rain') {
+        particle.y += (1.45 + particle.depth * 2.2) * speed * dt;
+        particle.x += (.12 + particle.depth * .22) * speed * dt;
+        if (particle.y > canvas.height + 16) { particle.y = -16; particle.x = Math.random() * canvas.width; }
+        if (particle.x > canvas.width + 16) particle.x = -16;
+        ctx.beginPath();
+        ctx.moveTo(particle.x, particle.y);
+        ctx.lineTo(particle.x - 1.8 * particle.depth, particle.y - (7 + 7 * particle.depth));
+        ctx.strokeStyle = 'rgba(245,247,250,' + Math.min(.62, alpha).toFixed(3) + ')';
+        ctx.lineWidth = .7 + particle.depth * .65;
+        ctx.stroke();
+      } else if (style === 'snow') {
+        particle.phase += .012 * dt;
+        particle.x += (particle.vx * .55 + Math.sin(particle.phase) * .34) * speed * dt;
+        particle.y += (.28 + particle.depth * .72) * speed * dt;
+        if (particle.y > canvas.height + 8) { particle.y = -8; particle.x = Math.random() * canvas.width; }
+        wrapParticle(particle);
+        dot(particle, alpha * .82);
+      } else if (style === 'embers') {
+        particle.phase += .018 * dt;
+        particle.x += (particle.vx * .45 + Math.sin(time * .7 + particle.phase) * .2) * speed * dt;
+        particle.y -= (.38 + particle.depth * .82) * speed * dt;
+        if (particle.y < -12) { particle.y = canvas.height + 12; particle.x = Math.random() * canvas.width; }
+        wrapParticle(particle);
+        ctx.beginPath();
+        ctx.moveTo(particle.x, particle.y + 4 * particle.depth);
+        ctx.lineTo(particle.x - Math.sin(particle.phase) * 1.5, particle.y - 2.5 * particle.depth);
+        ctx.strokeStyle = 'rgba(226,190,146,' + Math.min(.42, alpha * .7).toFixed(3) + ')';
+        ctx.lineWidth = .7 + particle.depth * .6;
+        ctx.stroke();
+        dot(particle, alpha * .82, '238,204,164');
+      } else {
+        particle.phase += .008 * dt;
+        particle.x += (particle.vx * .32 + Math.sin(time * .38 + particle.phase) * .12) * speed * dt;
+        particle.y += (particle.vy * .28 + Math.cos(time * .31 + particle.phase) * .1) * speed * dt;
+        if (hasPointer) {
+          const dx = particle.x - mouseX, dy = particle.y - mouseY;
+          const distanceSquared = dx * dx + dy * dy;
+          if (distanceSquared < 8100 && distanceSquared > 1) {
+            const distance = Math.sqrt(distanceSquared);
+            const push = (1 - distance / 90) * .035 * particle.depth * dt;
+            particle.x += dx / distance * push;
+            particle.y += dy / distance * push;
           }
         }
-      }
-    }
-
-    // Draw particle cores after the links so their endpoints remain visually crisp,
-    // matching the original constellation layering.
-    if (bgMode !== 'rain') {
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const a = Math.min(0.82, p.alpha * g * (0.78 + 0.22 * Math.sin(t + p.phase)));
-        const halo = getParticleHalo(p.r);
-        if (halo) {
-          ctx.globalAlpha = a;
-          ctx.drawImage(halo.canvas, p.x - halo.extent, p.y - halo.extent, halo.extent * 2, halo.extent * 2);
-          ctx.globalAlpha = 1;
-        }
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
+        wrapParticle(particle);
+        dot(particle, alpha * .68);
       }
     }
   }
