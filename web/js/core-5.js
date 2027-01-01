@@ -12,6 +12,12 @@
     try { localStorage.setItem('codeinw_prefs', JSON.stringify({ ...(JSON.parse(localStorage.getItem('codeinw_prefs') || '{}')), ...p })); } catch (_) {}
     loadPrefs();
   }
+  function syncParticleSettingsControl() {
+    const particleSwitch = document.getElementById('setParticles');
+    if (particleSwitch) particleSwitch.checked = window.__particlesEnabled === true;
+  }
+  window.__syncParticleSettingsControl = syncParticleSettingsControl;
+
   function loadPrefs() {
     loadingPrefs = true;
     try {
@@ -63,8 +69,7 @@
           try { bgMode = localStorage.getItem('codeinw_pt_mode') || 'rain'; } catch (_) { bgMode = 'rain'; }
         }
       }
-      const particleSwitch = document.getElementById('setParticles');
-      if (particleSwitch) particleSwitch.checked = window.__particlesEnabled !== false;
+      syncParticleSettingsControl();
       if (p.ptSpeed) { window.__ptSpeed = Number(p.ptSpeed) || 0.5; const el = document.getElementById('setPtSpeed'); if (el) el.value = window.__ptSpeed; const lab = document.getElementById('setPtSpeedVal'); if (lab) lab.textContent = window.__ptSpeed.toFixed(1) + 'x'; }
       if (p.ptGlow) { window.__ptGlow = Number(p.ptGlow) || 0.65; const el = document.getElementById('setPtGlow'); if (el) el.value = window.__ptGlow; const lab = document.getElementById('setPtGlowVal'); if (lab) lab.textContent = Math.round(window.__ptGlow * 100) + '%'; }
       if (typeof p.sounds === 'boolean') { const el = document.getElementById('setSounds'); if (el) el.checked = p.sounds; }
@@ -81,6 +86,7 @@
       toggleHideToken(true);
     } catch (e) { console.error('loadPrefs', e); } finally { loadingPrefs = false; }
     if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
+    syncParticleSettingsControl();
   }
 
   (function initLogResizer() {
@@ -151,7 +157,11 @@
     const _bm = localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode');
     if (_bm) bgMode = _bm;
     if (!bgMode) bgMode = 'off';
-  } catch(_){}
+    // Keep an explicitly enabled legacy setup working when its mode key is absent.
+    if (window.__particlesEnabled && bgMode === 'off') {
+      bgMode = localStorage.getItem('codeinw_pt_mode') || 'rain';
+    }
+  } catch(_) { if (window.__particlesEnabled && bgMode === 'off') bgMode = 'rain'; }
   // Update only the card currently under the pointer. Other cards use the
   // CSS fallback position and do not receive redundant per-frame DOM writes.
   const reactiveCardSelector = '.card, .hero-card, .patcher-row, .cp-user-card, .hb-row';
