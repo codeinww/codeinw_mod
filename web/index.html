@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="oled" data-layout="upbar" data-font="inter" data-icons="svg" data-sidebar-mode="full" data-card-style="bordered" data-shadows="soft">
+<html lang="es" class="ambient-disabled" data-theme="oled" data-layout="upbar" data-font="inter" data-icons="svg" data-sidebar-mode="full" data-card-style="bordered" data-shadows="soft">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,7 +42,7 @@
   <div class="splash-logo" onclick="openInstagram()"><span class="code-tag">&lt;</span>codeinw<span class="code-tag">/&gt;</span><span class="code-cursor">_</span></div>
   <section id="splashPicker" aria-label="Inicio de sesión">
     <div class="splash-token-field">
-      <input id="splashManualToken" class="sensitive" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega tu token..." aria-label="Token de acceso" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();splashLoginAction();}">
+      <input id="splashManualToken" class="sensitive" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="token" aria-label="Token de acceso" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();splashLoginAction();}">
     </div>
     <div id="splashTokenList" class="splash-token-list" aria-label="Cuentas guardadas"></div>
   </section>
