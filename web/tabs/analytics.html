@@ -1,32 +1,93 @@
-<div class="page-title">Analytics</div>
-<div class="page-sub">Métricas de uso • se guardan en este equipo.</div>
-
-<div class="grid grid-4" style="margin-bottom:16px">
-  <div class="card"><h3>Acciones</h3><div id="anTotal" style="font-size:22px;font-weight:800">0</div></div>
-  <div class="card"><h3>Tiempo</h3><div id="anTime" style="font-size:22px;font-weight:800">0m</div></div>
-  <div class="card"><h3>Mensajes</h3><div id="anMsgs" style="font-size:22px;font-weight:800">0</div></div>
-  <div class="card"><h3>Hoy</h3><div id="anToday" style="font-size:22px;font-weight:800">0</div></div>
-</div>
-
-<div class="card" style="margin-bottom:16px">
-  <h3 style="display:flex;justify-content:space-between;align-items:center">
-    Actividad (14 días)
-    <div style="display:flex;gap:4px">
-      <button class="btn sm" id="anChartBar" onclick="setChartType('bar')">Barras</button>
-      <button class="btn sm" id="anChartLine" onclick="setChartType('line')">Línea</button>
+<section id="analyticsPage" class="analytics-page">
+  <header class="an-page-heading">
+    <div>
+      <div class="an-eyebrow">ACTIVITY OVERVIEW</div>
+      <div class="page-title">Analytics</div>
+      <div class="page-sub">Un resumen claro de la actividad registrada en esta instalación.</div>
     </div>
-  </h3>
-  <div class="chart-wrap" style="height:180px"><canvas id="anChart"></canvas></div>
-</div>
+    <div class="an-live-state"><span class="an-live-dot"></span><span>Registro local</span></div>
+  </header>
 
-<div class="card" style="margin-bottom:16px">
-  <h3>Distribución por herramienta</h3>
-  <div id="anTools" class="grid grid-4" style="gap:8px;margin-top:12px"></div>
-</div>
+  <div class="an-metrics-grid">
+    <article class="an-metric-card">
+      <div class="an-metric-top"><span class="an-metric-label">Acciones totales</span><span class="an-metric-glyph">↗</span></div>
+      <div class="an-metric-value" id="anTotal">0</div>
+      <div class="an-metric-foot">Eventos guardados</div>
+    </article>
+    <article class="an-metric-card">
+      <div class="an-metric-top"><span class="an-metric-label">Completadas</span><span class="an-metric-glyph">✓</span></div>
+      <div class="an-metric-value" id="anDone">0</div>
+      <div class="an-metric-foot">Sin error registrado</div>
+    </article>
+    <article class="an-metric-card">
+      <div class="an-metric-top"><span class="an-metric-label">Errores</span><span class="an-metric-glyph">!</span></div>
+      <div class="an-metric-value" id="anErr">0</div>
+      <div class="an-metric-foot">Eventos marcados con error</div>
+    </article>
+    <article class="an-metric-card">
+      <div class="an-metric-top"><span class="an-metric-label">Hoy</span><span class="an-metric-glyph">◷</span></div>
+      <div class="an-metric-value" id="anToday">0</div>
+      <div class="an-metric-foot">Desde el inicio del día</div>
+    </article>
+  </div>
 
-<div class="card">
-  <h3 style="display:flex;justify-content:space-between;align-items:center">Historial
-    <button class="btn sm danger" onclick="clearAnalytics()">Limpiar</button>
-  </h3>
-  <div id="anHistory" class="recent-list" style="max-height:240px"></div>
-</div>
+  <section class="an-panel an-chart-panel">
+    <div class="an-panel-heading">
+      <div>
+        <div class="an-eyebrow">TENDENCIA</div>
+        <h3>Actividad a lo largo del tiempo</h3>
+        <p id="anChartCaption">Acciones registradas por día</p>
+      </div>
+      <div class="an-chart-controls">
+        <div class="an-segment" role="group" aria-label="Tipo de gráfica">
+          <button type="button" id="anChartLine" class="is-active" onclick="setChartType('line')" aria-pressed="true">Línea</button>
+          <button type="button" id="anChartBar" onclick="setChartType('bar')" aria-pressed="false">Barras</button>
+        </div>
+        <div class="an-range-control" role="group" aria-label="Rango de actividad">
+          <button type="button" data-range="7" onclick="setAnalyticsRange(7)">7D</button>
+          <button type="button" data-range="14" class="is-active" onclick="setAnalyticsRange(14)" aria-pressed="true">14D</button>
+          <button type="button" data-range="30" onclick="setAnalyticsRange(30)">30D</button>
+        </div>
+      </div>
+    </div>
+    <div class="an-chart-summary">
+      <div><strong id="anChartTotal">0</strong><span>acciones en el periodo</span></div>
+      <span id="anChartPeak">Sin actividad registrada</span>
+    </div>
+    <div class="an-chart-stage" id="anChartStage">
+      <canvas id="anChart" role="img" aria-label="Gráfica de actividad por día"></canvas>
+      <div id="anChartEmpty" class="an-chart-empty">
+        <span class="an-empty-mark">⌁</span>
+        <strong>Esperando actividad</strong>
+        <span>Cuando se registren acciones, la tendencia aparecerá aquí.</span>
+      </div>
+      <div id="anChartTooltip" class="an-chart-tooltip" aria-hidden="true"></div>
+    </div>
+    <div class="an-chart-footer">
+      <span><i class="an-legend-dot"></i>Acciones registradas</span>
+      <span id="anChartRangeLabel">Últimos 14 días</span>
+    </div>
+  </section>
+
+  <div class="an-lower-grid">
+    <section class="an-panel an-tools-panel">
+      <div class="an-panel-heading an-panel-heading-compact">
+        <div><div class="an-eyebrow">DISTRIBUCIÓN</div><h3>Uso por herramienta</h3></div>
+        <span class="an-count-pill" id="anToolCount">0 herramientas</span>
+      </div>
+      <div id="anTools" class="an-tool-list">
+        <div class="an-inline-empty">Todavía no hay herramientas registradas.</div>
+      </div>
+    </section>
+
+    <section class="an-panel an-history-panel">
+      <div class="an-panel-heading an-panel-heading-compact">
+        <div><div class="an-eyebrow">ÚLTIMOS EVENTOS</div><h3>Actividad reciente</h3></div>
+        <button type="button" class="an-clear-button" onclick="clearAnalytics()">Limpiar historial</button>
+      </div>
+      <div id="anHistory" class="an-history-list">
+        <div class="an-inline-empty">Todavía no hay actividad.</div>
+      </div>
+    </section>
+  </div>
+</section>
