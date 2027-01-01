@@ -468,10 +468,3 @@ html.ambient-disabled #ambientGlow { opacity: 0 !important; visibility: hidden; 
   box-shadow: none !important;
   outline: 0 !important;
 }
-#splashScreen #splashLoginBtn {
-  animation: none !important;
-}
-#splashScreen #splashLoginBtn:focus-visible {
-  outline: 2px solid var(--cw-focus, #fff) !important;
-  outline-offset: 3px;
-}
