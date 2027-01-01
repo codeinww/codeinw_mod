@@ -115,15 +115,10 @@ html[data-layout="upbar"] #railNav.has-rail-indicator .nav-item.is-in-section.ac
   opacity: .68;
 }
 
-/* A tactile press response contained to the row's contents. */
+/* The shared motion layer already compresses the whole nav row on press.
+   Keep only a filter transition here to avoid double-scaling its contents. */
 #railNav .nav-left {
-  transform-origin: center;
-  transition: transform 105ms cubic-bezier(.2, .7, .25, 1), filter 160ms ease;
-}
-
-#railNav .nav-item:active .nav-left {
-  transform: scale(.985);
-  transition-duration: 75ms;
+  transition: filter 160ms ease;
 }
 
 /* Keep group arrival in sync with the indicator: fade only, no vertical drift. */
