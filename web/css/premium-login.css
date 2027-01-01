@@ -714,9 +714,9 @@ html[data-theme] #splashTokenList > .splash-saved-account.expanded {
   min-height: 180px !important;
   max-height: 180px !important;
   margin: 0 !important;
-  transform: translate3d(0,0,0) scale(1) !important;
+  transform: translate3d(0,0,0) scale(1);
   transform-origin: center center !important;
-  opacity: 1 !important;
+  opacity: 1;
   visibility: visible !important;
   z-index: 2 !important;
   animation: splashAccountFocusIn 360ms cubic-bezier(.18,.86,.24,1) both !important;
