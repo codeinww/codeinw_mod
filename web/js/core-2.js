@@ -106,6 +106,10 @@
     }
     drawAnalyticsCharts(ev);
     renderHeatmapAndCal();
+    // The detailed Analytics tab owns its own native canvas dashboard.
+    if (typeof window.__renderAnalyticsDashboard === 'function') {
+      window.__renderAnalyticsDashboard(ev);
+    }
   }
   function drawLineChart(canvas, points, color) {
     if (!canvas) return;
