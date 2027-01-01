@@ -271,37 +271,22 @@ setInterval(async () => {
 }, 2500);
 
 
-/* Ambient light controller: event-driven RAF, no permanent render loop. */
-let ambientMouse = { x: 50, y: 45 };
-let ambientTarget = { x: 50, y: 45 };
-let ambientFrame = 0;
-let ambientInitialized = false;
-
+/* Ambient light: static, restrained and opt-in. No pointer listeners or animation loop. */
 function ambientStore(key, value) {
   try { localStorage.setItem(key, String(value)); } catch (_) {}
 }
 function ambientRead(key, fallback) {
   try { const value = localStorage.getItem(key); return value === null ? fallback : value; } catch (_) { return fallback; }
 }
-function setAmbientIntensity(v) {
-  const parsed = Number(v);
-  const n = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 65;
-  document.documentElement.style.setProperty('--ambient-opacity', (n / 100 * 0.56).toFixed(3));
-  const el = document.getElementById('ambientIntensityVal');
-  if (el) el.textContent = n + '%';
+function setAmbientIntensity(value) {
+  const parsed = Number(value);
+  const n = Number.isFinite(parsed) ? Math.max(0, Math.min(25, parsed)) : 12;
+  document.documentElement.style.setProperty('--ambient-opacity', (n / 100).toFixed(3));
+  const output = document.getElementById('ambientIntensityVal');
+  if (output) output.textContent = n + '%';
   const slider = document.getElementById('ambientIntensity');
   if (slider && slider.value !== String(n)) slider.value = String(n);
   ambientStore('codeinw_ambient_intensity', n);
-}
-function setAmbientSpeed(v) {
-  const parsed = Number(v);
-  const n = Number.isFinite(parsed) ? Math.max(6, Math.min(24, parsed)) : 14;
-  document.documentElement.style.setProperty('--ambient-speed', n + 's');
-  const el = document.getElementById('ambientSpeedVal');
-  if (el) el.textContent = n + ' s';
-  const slider = document.getElementById('ambientSpeed');
-  if (slider && slider.value !== String(n)) slider.value = String(n);
-  ambientStore('codeinw_ambient_speed', n);
 }
 function setAmbientEnabled(on) {
   const enabled = !!on;
@@ -310,72 +295,21 @@ function setAmbientEnabled(on) {
   if (control) control.checked = enabled;
   ambientStore('codeinw_ambient_enabled', enabled ? '1' : '0');
 }
-function setAmbientMotion(on) {
-  const enabled = !!on;
-  document.documentElement.classList.toggle('ambient-motion-off', !enabled);
-  const control = document.getElementById('ambientMotion');
-  if (control) control.checked = enabled;
-  ambientStore('codeinw_ambient_motion', enabled ? '1' : '0');
-}
-function scheduleAmbientFrame() {
-  if (ambientFrame || document.hidden) return;
-  ambientFrame = requestAnimationFrame(animateAmbient);
-}
-function updateAmbientPointer(e) {
-  const width = Math.max(1, window.innerWidth);
-  const height = Math.max(1, window.innerHeight);
-  ambientTarget.x = Math.max(0, Math.min(100, e.clientX / width * 100));
-  ambientTarget.y = Math.max(0, Math.min(100, e.clientY / height * 100));
-  scheduleAmbientFrame();
-}
-function animateAmbient() {
-  ambientFrame = 0;
-  const dx = ambientTarget.x - ambientMouse.x;
-  const dy = ambientTarget.y - ambientMouse.y;
-  ambientMouse.x += dx * 0.085;
-  ambientMouse.y += dy * 0.085;
-  document.documentElement.style.setProperty('--ambient-x', ambientMouse.x.toFixed(2) + '%');
-  document.documentElement.style.setProperty('--ambient-y', ambientMouse.y.toFixed(2) + '%');
-  if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) scheduleAmbientFrame();
-}
 function loadAmbientSettings() {
-  let intensity = ambientRead('codeinw_ambient_intensity', '65');
-  const speed = ambientRead('codeinw_ambient_speed', '14');
-  // Older builds persisted 0% as their implicit default. Promote that legacy
-  // default once so the new full-screen ambient feature is visible on upgrade.
-  if (ambientRead('codeinw_ambient_enabled', null) === null && intensity === '0') {
-    intensity = '65';
-    ambientStore('codeinw_ambient_intensity', intensity);
+  // One-time migration: previous releases enabled a strong animated glow by
+  // default. Start this calmer version disabled, then respect future choices.
+  if (ambientRead('codeinw_ambient_v2_initialized', '0') !== '1') {
+    ambientStore('codeinw_ambient_enabled', '0');
+    ambientStore('codeinw_ambient_v2_initialized', '1');
   }
-  const enabled = ambientRead('codeinw_ambient_enabled', '1') !== '0';
-  const motion = ambientRead('codeinw_ambient_motion', '1') !== '0';
+  const intensity = ambientRead('codeinw_ambient_intensity', '12');
+  const enabled = ambientRead('codeinw_ambient_enabled', '0') === '1';
   setAmbientIntensity(intensity);
-  setAmbientSpeed(speed);
   setAmbientEnabled(enabled);
-  setAmbientMotion(motion);
-  if (!ambientInitialized) {
-    ambientInitialized = true;
-    window.addEventListener('pointermove', updateAmbientPointer, { passive: true });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && ambientFrame) { cancelAnimationFrame(ambientFrame); ambientFrame = 0; }
-      else if (!document.hidden) scheduleAmbientFrame();
-    });
-  }
-  const intensitySlider = document.getElementById('ambientIntensity');
-  const speedSlider = document.getElementById('ambientSpeed');
-  if (intensitySlider) intensitySlider.value = intensity;
-  if (speedSlider) speedSlider.value = speed;
-  const enabledControl = document.getElementById('ambientEnabled');
-  const motionControl = document.getElementById('ambientMotion');
-  if (enabledControl) enabledControl.checked = enabled;
-  if (motionControl) motionControl.checked = motion;
 }
 window.setAmbientIntensity = setAmbientIntensity;
-window.setAmbientSpeed = setAmbientSpeed;
 window.setAmbientEnabled = setAmbientEnabled;
-window.setAmbientMotion = setAmbientMotion;
 window.loadAmbientSettings = loadAmbientSettings;
-
 /* Restore motion preferences before the lazy settings tab is opened. */
 (function restoreMotionPresentation() {
   try {
