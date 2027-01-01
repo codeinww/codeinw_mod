@@ -269,12 +269,20 @@
     document.documentElement.style.setProperty('--bg', '#000000'); document.documentElement.style.setProperty('--accent', '#F5F5F5'); document.documentElement.style.setProperty('--accent-soft', 'rgba(255,255,255,0.08)'); document.documentElement.style.setProperty('--glow-opacity', '0.18'); document.documentElement.style.setProperty('--radius', '18px'); document.documentElement.style.setProperty('--sidebar-w', '64px'); document.documentElement.style.setProperty('--log-h', '158px');
     bgMode = 'off';
     window.__particlesEnabled = false;
+    window.__particleStyle = 'rain';
+    window.__particleDensity = 1;
+    window.__ptSpeed = .65;
+    window.__ptGlow = .65;
+    window.__lowParticles = false;
     try {
-      // Keep rain as the next selectable effect, but do not run it by default.
+      // Keep Rain selected for the next activation, but start with effects off.
       localStorage.setItem('codeinw_pt_mode', 'rain');
       localStorage.setItem('codeinw_bg_mode', 'off');
       localStorage.setItem('codeinw_particles_on', '0');
       localStorage.setItem('codeinw_pt_enabled', 'false');
+      localStorage.setItem('codeinw_rain_density', '1');
+      localStorage.setItem('codeinw_pt_speed', '.65');
+      localStorage.setItem('codeinw_pt_glow', '.65');
     } catch (_) {}
     if (window.__restartParticles) window.__restartParticles('off');
     setCardTransparency(52, false);
@@ -284,6 +292,7 @@
     Object.entries(ids).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
     ['setSounds','setToasts','setIconsSvg','setSidebarIconsOnly','setFocusGlow','setTabAnim'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = true; });
     const lp = document.getElementById('setLowParticles'); if (lp) lp.checked = false;
+    if (typeof window.__syncParticleSettingsControl === 'function') window.__syncParticleSettingsControl();
     applyAvatarSize('34'); applyWallpaperBlur('0'); applyWallpaperOpacity('0.35'); applyShadows('soft'); applyLogPos('bottom');
     showToast('Diseño', 'Preferencias restablecidas a OLED True Black', 'success'); savePrefs();
   }
