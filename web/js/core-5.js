@@ -151,15 +151,61 @@
     if (_bm) bgMode = _bm;
     if (!bgMode || bgMode === 'off' && localStorage.getItem('codeinw_pt_enabled') !== 'false' && !localStorage.getItem('codeinw_bg_mode')) bgMode = 'rain';
   } catch(_){}
-  window.addEventListener('mousemove', (e) => {
-    window.__mouseX = e.clientX; window.__mouseY = e.clientY;
-    document.querySelectorAll('.card, .hero-card, .patcher-row, .cp-user-card, .hb-row').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', ((e.clientX - r.left) / Math.max(1, r.width)) * 100 + '%');
-      el.style.setProperty('--my', ((e.clientY - r.top) / Math.max(1, r.height)) * 100 + '%');
-    });
-  }, { passive: true });
-  window.addEventListener('mouseleave', () => { window.__mouseX = -9999; window.__mouseY = -9999; });
+  // Pointer-driven card lighting is frame-batched. DOM queries are cached briefly,
+  // geometry is read together, and style writes happen once per rendered frame.
+  const reactiveCardSelector = '.card, .hero-card, .patcher-row, .cp-user-card, .hb-row';
+  let reactiveCards = [];
+  let reactiveCardRects = [];
+  let pointerFrameId = null;
+  let lastPointerRender = 0;
+  let lastCardQuery = 0;
+  let pendingPointerX = -9999;
+  let pendingPointerY = -9999;
+
+  function refreshReactiveCardRects(now, force = false) {
+    if (!force && now - lastCardQuery < 180) return;
+    reactiveCards = Array.from(document.querySelectorAll(reactiveCardSelector));
+    reactiveCardRects = reactiveCards.map((el) => ({ el, rect: el.getBoundingClientRect() }));
+    lastCardQuery = now;
+  }
+
+  function flushPointerLighting() {
+    pointerFrameId = null;
+    const now = performance.now();
+    if (now - lastPointerRender < 32) {
+      pointerFrameId = requestAnimationFrame(flushPointerLighting);
+      return;
+    }
+    lastPointerRender = now;
+    window.__mouseX = pendingPointerX;
+    window.__mouseY = pendingPointerY;
+
+    if (pendingPointerX < 0 || pendingPointerY < 0) {
+      reactiveCards.forEach((el) => {
+        el.style.removeProperty('--mx');
+        el.style.removeProperty('--my');
+      });
+      return;
+    }
+
+    refreshReactiveCardRects(now);
+    // Read all cached geometry before writing any styles to avoid layout thrashing.
+    for (let i = 0; i < reactiveCardRects.length; i++) {
+      const item = reactiveCardRects[i];
+      const rect = item.rect;
+      item.el.style.setProperty('--mx', ((pendingPointerX - rect.left) / Math.max(1, rect.width)) * 100 + '%');
+      item.el.style.setProperty('--my', ((pendingPointerY - rect.top) / Math.max(1, rect.height)) * 100 + '%');
+    }
+  }
+
+  function queuePointerLighting(x, y) {
+    pendingPointerX = x;
+    pendingPointerY = y;
+    if (pointerFrameId === null) pointerFrameId = requestAnimationFrame(flushPointerLighting);
+  }
+
+  window.addEventListener('mousemove', (e) => queuePointerLighting(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('mouseleave', () => queuePointerLighting(-9999, -9999), { passive: true });
 
   const canvas = document.getElementById('bgCanvas');
   const ctx = canvas.getContext('2d');
@@ -191,29 +237,71 @@
     seedParticles();
     savePrefs();
   };
-  function resizeCanvas() {
+  let canvasResizeFrame = null;
+  function applyCanvasSize() {
     if (!canvas) return;
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const width = Math.max(1, Math.round(window.innerWidth));
+    const height = Math.max(1, Math.round(window.innerHeight));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
   }
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
+  function resizeCanvas() {
+    if (!canvas || canvasResizeFrame !== null) return;
+    canvasResizeFrame = requestAnimationFrame(() => {
+      canvasResizeFrame = null;
+      applyCanvasSize();
+    });
+  }
+  applyCanvasSize();
+  window.addEventListener('resize', resizeCanvas, { passive: true });
   seedParticles();
+
+  let particleLoopId = null;
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function particlesCanRun() {
+    return !!ctx && !!canvas && !document.hidden && !reducedMotionQuery.matches &&
+      window.__particlesEnabled === true && bgMode !== 'off';
+  }
+  function startParticleLoop() {
+    if (particleLoopId === null && particlesCanRun()) {
+      particleLoopId = requestAnimationFrame(drawBg);
+    }
+  }
+  function stopParticleLoop() {
+    if (particleLoopId !== null) {
+      cancelAnimationFrame(particleLoopId);
+      particleLoopId = null;
+    }
+    if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
 
   window.__restartParticles = function(mode) {
     if (mode) bgMode = mode;
     seedParticles();
-    if (window.__particlesEnabled && bgMode !== 'off' && !particleLoopId) {
-      particleLoopId = requestAnimationFrame(drawBg);
-    }
+    if (particlesCanRun()) startParticleLoop();
+    else stopParticleLoop();
   };
 
-  let particleLoopId = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopParticleLoop();
+    else startParticleLoop();
+  });
+  if (typeof reducedMotionQuery.addEventListener === 'function') {
+    reducedMotionQuery.addEventListener('change', () => {
+      if (reducedMotionQuery.matches) stopParticleLoop();
+      else startParticleLoop();
+    });
+  } else if (typeof reducedMotionQuery.addListener === 'function') {
+    reducedMotionQuery.addListener((event) => {
+      if (event.matches) stopParticleLoop();
+      else startParticleLoop();
+    });
+  }
+
   function drawBg(now = performance.now()) {
-    if (!ctx || !canvas) return;
-    if (document.hidden || bgMode === 'off' || window.__particlesEnabled === false) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particleLoopId = null;
+    particleLoopId = null;
+    if (!particlesCanRun()) {
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
     particleLoopId = requestAnimationFrame(drawBg);
@@ -222,13 +310,22 @@
     const sp = window.__ptSpeed || 0.5;
     const g = Math.min(1.8, Math.max(0.25, window.__ptGlow || 0.65));
     const mouseX = window.__mouseX, mouseY = window.__mouseY;
+    const hasPointer = mouseX >= 0 && mouseY >= 0;
+    const mouseRadius = bgMode === 'rain' ? 95 : 120;
+    const mouseRadiusSq = mouseRadius * mouseRadius;
+
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      const dx = p.x - mouseX, dy = p.y - mouseY, dist = Math.hypot(dx, dy);
+      const dx = hasPointer ? p.x - mouseX : 0;
+      const dy = hasPointer ? p.y - mouseY : 0;
+      const distanceSq = hasPointer ? dx * dx + dy * dy : Infinity;
+      const nearPointer = distanceSq > 0.0001 && distanceSq < mouseRadiusSq;
+      const dist = nearPointer ? Math.sqrt(distanceSq) : 0;
+
       if (bgMode === 'rain') {
         p.y += (2.4 * p.depth + 1.1) * sp;
         p.x += (0.45 * p.depth) * sp;
-        if (dist > 0.01 && dist < 95) p.x += (dx / dist) * 1.4;
+        if (nearPointer) p.x += (dx / dist) * 1.4;
         if (p.y > canvas.height + 16) { p.y = -16; p.x = Math.random() * canvas.width; }
         if (p.x > canvas.width + 16) p.x = -16;
         ctx.beginPath();
@@ -238,8 +335,8 @@
         ctx.lineWidth = 1.3;
         ctx.stroke();
       } else {
-        if (dist > 0.01 && dist < 120) {
-          const force = (1 - dist / 120) * 0.14 * p.depth;
+        if (nearPointer) {
+          const force = (1 - dist / mouseRadius) * 0.14 * p.depth;
           p.vx += (dx / dist) * force; p.vy += (dy / dist) * force;
         }
         p.vx *= 0.985; p.vy *= 0.985;
@@ -254,14 +351,48 @@
         ctx.fillRect(p.x - p.r * 3.2, p.y - p.r * 3.2, p.r * 6.4, p.r * 6.4);
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
-        if (bgMode === 'constellation') {
-          for (let j = i + 1; j < particles.length; j++) {
-            const q = particles[j];
-            const d = Math.hypot(p.x - q.x, p.y - q.y);
-            if (d < 110) {
-              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.48, (1 - d / 110) * 0.32 * g).toFixed(3)})`;
-              ctx.lineWidth = 0.9; ctx.stroke();
+      }
+    }
+
+    // Spatial hash: inspect only the current and adjacent 110px cells instead
+    // of comparing every particle with every other particle.
+    if (bgMode === 'constellation') {
+      const cellSize = 110;
+      const grid = new Map();
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const cellX = Math.floor(p.x / cellSize);
+        const cellY = Math.floor(p.y / cellSize);
+        const key = cellX + ',' + cellY;
+        let bucket = grid.get(key);
+        if (!bucket) grid.set(key, bucket = []);
+        bucket.push(i);
+      }
+
+      const maxDistanceSq = cellSize * cellSize;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const cellX = Math.floor(p.x / cellSize);
+        const cellY = Math.floor(p.y / cellSize);
+        for (let offsetY = -1; offsetY <= 1; offsetY++) {
+          for (let offsetX = -1; offsetX <= 1; offsetX++) {
+            const bucket = grid.get((cellX + offsetX) + ',' + (cellY + offsetY));
+            if (!bucket) continue;
+            for (let k = 0; k < bucket.length; k++) {
+              const j = bucket[k];
+              if (j <= i) continue;
+              const q = particles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const distanceSq = dx * dx + dy * dy;
+              if (distanceSq >= maxDistanceSq) continue;
+              const distance = Math.sqrt(distanceSq);
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.48, (1 - distance / cellSize) * 0.32 * g).toFixed(3)})`;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
             }
           }
         }
@@ -284,7 +415,7 @@
     document.querySelectorAll('#dashEmail, #dashPhone, .streamer-blur').forEach(el => el.classList.add('always-blur', 'streamer-blur'));
     const ht = document.getElementById('setHideToken'); if (ht) { ht.checked = true; }
     if (typeof toggleHideToken === 'function') toggleHideToken(true);
-    if (typeof drawBg === 'function') drawBg();
+    if (typeof startParticleLoop === 'function') startParticleLoop();
     pyApi('load_preferences').then((disk) => {
       if (disk && typeof disk === 'object' && Object.keys(disk).length) applyDiskPrefs(disk);
     }).catch(() => {});
