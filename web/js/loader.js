@@ -21,6 +21,9 @@ async function loadTab(rawName) {
       if (!host.isConnected) return false;
       host.innerHTML = markup;
       host.dataset.loaded = "1";
+      if (name === "settings" && typeof window.__syncParticleSettingsControl === "function") {
+        window.__syncParticleSettingsControl();
+      }
 
       script = document.querySelector('script[data-tab-js="' + name + '"]');
       // Only a script that completed loading is reusable. Remove stale nodes left
