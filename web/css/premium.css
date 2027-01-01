@@ -2354,3 +2354,25 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
 #ambientGlow { mix-blend-mode: normal !important; }
 #ambientGlow .ambient-center,
 #ambientGlow .ambient-edges { animation: none !important; filter: none !important; }
+
+/* Splash logo glow */
+.splash-logo {
+  text-shadow: 0 0 20px rgba(255,255,255,0.15), 0 0 40px rgba(255,255,255,0.08);
+  animation: logoGlow 4s ease-in-out infinite;
+}
+@keyframes logoGlow {
+  0%, 100% { text-shadow: 0 0 20px rgba(255,255,255,0.12), 0 0 40px rgba(255,255,255,0.06); }
+  50% { text-shadow: 0 0 30px rgba(255,255,255,0.2), 0 0 60px rgba(255,255,255,0.1); }
+}
+
+/* Splash footer */
+.splash-footer {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  font-size: 11px;
+  color: #444;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.splash-footer:hover { color: #888; }
