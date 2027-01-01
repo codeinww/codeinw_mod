@@ -533,63 +533,125 @@
 
   let splashAccountCloseTimer = null;
   let splashAccountTransitionSeq = 0;
+  const splashAccountPositionAnimations = new WeakMap();
 
-  function closeSplashSavedAccount(animate = true) {
-    const picker = document.getElementById("splashPicker");
-    const screen = document.getElementById("splashScreen");
-    const box = document.getElementById("splashTokenList");
+  function clearSplashAccountPositionAnimation(element) {
+    const entry = splashAccountPositionAnimations.get(element);
+    if (!entry) return;
+    splashAccountPositionAnimations.delete(element);
+    try { entry.animation.cancel(); } catch (_) {}
+    element.style.willChange = entry.previousWillChange;
+    element.style.transformOrigin = entry.previousTransformOrigin;
+  }
 
-    // Do not cancel the active close timer when another outside click arrives.
-    if (animate && box && box.classList.contains("is-closing")) return;
-    if (splashAccountCloseTimer) {
-      clearTimeout(splashAccountCloseTimer);
-      splashAccountCloseTimer = null;
-    }
+  function cancelSplashAccountPositionAnimations(box) {
+    if (!box) return;
+    box.querySelectorAll(".splash-saved-account, .splash-add-account-wrap")
+      .forEach(clearSplashAccountPositionAnimation);
+  }
 
-    const transitionId = ++splashAccountTransitionSeq;
-    const reset = () => {
-      expandedSplashSavedIdx = null;
-      if (picker) picker.classList.remove("has-expanded");
-      if (screen) screen.classList.remove("has-account-expanded");
-      if (box) {
-        box.classList.remove("has-expanded", "is-closing");
-        box.querySelectorAll(".splash-saved-account").forEach(card => {
-          card.classList.remove("expanded", "dimmed");
-          card.setAttribute("aria-expanded", "false");
-          const details = card.querySelector(".splash-account-expanded");
-          if (details) details.setAttribute("aria-hidden", "true");
-        });
-      }
-    };
+  function captureSplashAccountPositions(box) {
+    const snapshot = new Map();
+    if (!box) return snapshot;
+    box.querySelectorAll(":scope > .splash-saved-account, :scope > .splash-add-account-wrap").forEach(element => {
+      const rect = element.getBoundingClientRect();
+      snapshot.set(element, {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2
+      });
+    });
+    return snapshot;
+  }
 
-    if (!animate || expandedSplashSavedIdx === null || !box) {
-      reset();
-      return;
-    }
-    if (box.classList.contains("is-closing")) return;
+  function animateSplashAccountPositions(snapshot, box) {
+    if (!snapshot || !snapshot.size || !box || !box.isConnected) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    requestAnimationFrame(() => {
+      if (!box.isConnected) return;
+      box.querySelectorAll(":scope > .splash-saved-account, :scope > .splash-add-account-wrap").forEach(element => {
+        const before = snapshot.get(element);
+        if (!before || typeof element.animate !== "function") return;
+        const rect = element.getBoundingClientRect();
+        const dx = before.x - (rect.left + rect.width / 2);
+        const dy = before.y - (rect.top + rect.height / 2);
+        if (!Number.isFinite(dx) || !Number.isFinite(dy) || (Math.abs(dx) < .5 && Math.abs(dy) < .5)) return;
 
-    // Fade the focused card out before restoring the compact account row.
-    box.classList.add("is-closing");
-    splashAccountCloseTimer = setTimeout(() => {
-      if (transitionId !== splashAccountTransitionSeq) return;
-      expandedSplashSavedIdx = null;
-      if (picker) picker.classList.remove("has-expanded");
-      if (screen) screen.classList.remove("has-account-expanded");
-      box.classList.remove("has-expanded");
+        clearSplashAccountPositionAnimation(element);
+        const previousWillChange = element.style.willChange;
+        const previousTransformOrigin = element.style.transformOrigin;
+        element.style.willChange = "transform";
+        element.style.transformOrigin = "50% 50%";
+        try {
+          const animation = element.animate(
+            [
+              { transform: "translate3d(" + dx + "px," + dy + "px,0)" },
+              { transform: "translate3d(0,0,0)" }
+            ],
+            { duration: 390, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }
+          );
+          const entry = { animation, previousWillChange, previousTransformOrigin };
+          splashAccountPositionAnimations.set(element, entry);
+          const cleanup = () => {
+            if (splashAccountPositionAnimations.get(element) !== entry) return;
+            splashAccountPositionAnimations.delete(element);
+            element.style.willChange = previousWillChange;
+            element.style.transformOrigin = previousTransformOrigin;
+          };
+          animation.addEventListener("finish", () => {
+            cleanup();
+            try { animation.cancel(); } catch (_) {}
+          }, { once: true });
+          animation.addEventListener("cancel", cleanup, { once: true });
+        } catch (_) {
+          element.style.willChange = previousWillChange;
+          element.style.transformOrigin = previousTransformOrigin;
+        }
+      });
+    });
+  }
+
+  function resetSplashSavedAccountState(picker, box) {
+    expandedSplashSavedIdx = null;
+    if (picker) picker.classList.remove("has-expanded");
+    if (box) {
+      box.classList.remove("has-expanded", "is-closing");
       box.querySelectorAll(".splash-saved-account").forEach(card => {
         card.classList.remove("expanded", "dimmed");
         card.setAttribute("aria-expanded", "false");
         const details = card.querySelector(".splash-account-expanded");
         if (details) details.setAttribute("aria-hidden", "true");
       });
-      requestAnimationFrame(() => {
-        if (transitionId !== splashAccountTransitionSeq) return;
-        box.classList.remove("is-closing");
-        splashAccountCloseTimer = null;
-      });
-    }, window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 190);
+    }
+  }
+
+  function closeSplashSavedAccount(animate = true) {
+    const picker = document.getElementById("splashPicker");
+    const box = document.getElementById("splashTokenList");
+    if (animate && box && box.classList.contains("is-closing")) return;
+    if (splashAccountCloseTimer) {
+      clearTimeout(splashAccountCloseTimer);
+      splashAccountCloseTimer = null;
+    }
+    const transitionId = ++splashAccountTransitionSeq;
+
+    if (!animate || expandedSplashSavedIdx === null || !box) {
+      if (box) cancelSplashAccountPositionAnimations(box);
+      resetSplashSavedAccountState(picker, box);
+      return;
+    }
+
+    cancelSplashAccountPositionAnimations(box);
+    const snapshot = captureSplashAccountPositions(box);
+    box.classList.add("is-closing");
+    splashAccountCloseTimer = setTimeout(() => {
+      if (transitionId !== splashAccountTransitionSeq) return;
+      resetSplashSavedAccountState(picker, box);
+      animateSplashAccountPositions(snapshot, box);
+      splashAccountCloseTimer = null;
+    }, window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150);
   }
   window.closeSplashSavedAccount = closeSplashSavedAccount;
+
 
   function syncSplashSavedAccountProfile(account, profile) {
     if (!account || !profile || !profile.ok) return;
@@ -645,7 +707,6 @@
     const index = Number(idx);
     const account = cachedSavedAccounts[index];
     const picker = document.getElementById("splashPicker");
-    const screen = document.getElementById("splashScreen");
     const box = document.getElementById("splashTokenList");
     if (!account || !box) return;
 
@@ -654,13 +715,17 @@
       return;
     }
 
-    // A new selection always starts from a clean state, even during a close.
-    if (box.classList.contains("is-closing")) closeSplashSavedAccount(false);
+    if (splashAccountCloseTimer) {
+      clearTimeout(splashAccountCloseTimer);
+      splashAccountCloseTimer = null;
+    }
+    ++splashAccountTransitionSeq;
+    cancelSplashAccountPositionAnimations(box);
+    const snapshot = captureSplashAccountPositions(box);
     closeSplashAddAccount();
 
     expandedSplashSavedIdx = index;
     if (picker) picker.classList.add("has-expanded");
-    if (screen) screen.classList.add("has-account-expanded");
     box.classList.remove("is-closing");
     box.classList.add("has-expanded");
     box.querySelectorAll(".splash-saved-account").forEach(card => {
@@ -671,6 +736,7 @@
       const details = card.querySelector(".splash-account-expanded");
       if (details) details.setAttribute("aria-hidden", active ? "false" : "true");
     });
+    animateSplashAccountPositions(snapshot, box);
 
     const id = String(account.id || "");
     const cached = accountProfileCache[id];
