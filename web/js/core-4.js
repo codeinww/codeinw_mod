@@ -308,7 +308,8 @@
       localStorage.setItem('codeinw_pt_enabled', String(window.__particlesEnabled));
     } catch(_){}
     const el = document.getElementById('setBgMode'); if (el) el.value = bgMode;
-    if (!window.__particlesEnabled && ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
+    else if (!window.__particlesEnabled && ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
     savePrefs();
   }
   window.applyPtSpeed = function(v) {
