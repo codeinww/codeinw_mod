@@ -553,12 +553,18 @@
     const id = String(account.id || profile.id || "");
     if (!id) return;
     const avatarUrl = String(profile.avatar || "").trim();
-    if (/^https:\/\//i.test(avatarUrl)) account.avatar_url = avatarUrl;
+    account.avatar_url = /^https:\/\//i.test(avatarUrl) ? avatarUrl : "";
     const box = document.getElementById("splashTokenList");
     if (!box) return;
     box.querySelectorAll(".splash-saved-account").forEach(card => {
       if (String(card.dataset.accountId || "") !== id) return;
       const photo = card.querySelector(".saved-account-photo");
+      if (photo && !/^https:\/\//i.test(avatarUrl)) {
+        const oldImage = photo.querySelector("img.token-av");
+        if (oldImage) oldImage.remove();
+        const placeholder = photo.querySelector(".token-av-placeholder");
+        if (placeholder) placeholder.hidden = false;
+      }
       if (photo && /^https:\/\//i.test(avatarUrl)) {
         let image = photo.querySelector("img.token-av");
         let fallback = photo.querySelector(".token-av-placeholder");
@@ -653,7 +659,7 @@
       const avatarUrl = String((cached && cached.avatar) || account.avatar_url || "").trim();
       const initial = escapeHtml((displayName || username || "·").charAt(0).toUpperCase());
       const imageMarkup = /^https:\/\//i.test(avatarUrl) ?
-        '<img class="token-av" src="' + escapeHtml(avatarUrl) + '" alt="" loading="lazy" decoding="async">' : "";
+        '<img class="token-av" src="' + escapeHtml(avatarUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true;var f=this.parentElement.querySelector(\'.token-av-placeholder\');if(f)f.hidden=false;">' : "";
       const avatar = '<span class="saved-account-photo">' + imageMarkup +
         '<span class="token-av-placeholder"' + (imageMarkup ? ' hidden' : '') + ' aria-hidden="true">' + initial + '</span></span>';
       const presenceState = normalizeAccountPresence(window.__accountPresenceState || "unknown");
