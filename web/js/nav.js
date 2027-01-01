@@ -14,7 +14,6 @@
   let railIndicatorLastTab = '';
   let railIndicatorLastSection = '';
   let railIndicatorResizeObserver = null;
-  const railObservedItems = new WeakSet();
   const railReduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   function ensureRailIndicator(rail) {
@@ -35,13 +34,6 @@
     if (!railIndicatorResizeObserver && typeof ResizeObserver !== 'undefined') {
       railIndicatorResizeObserver = new ResizeObserver(() => scheduleRailIndicator(false));
       railIndicatorResizeObserver.observe(rail);
-    }
-    if (railIndicatorResizeObserver) {
-      rail.querySelectorAll('.nav-item[data-tab]').forEach((item) => {
-        if (railObservedItems.has(item)) return;
-        railObservedItems.add(item);
-        railIndicatorResizeObserver.observe(item);
-      });
     }
     if (!rail.dataset.indicatorScrollBound) {
       rail.addEventListener('scroll', () => scheduleRailIndicator(false), { passive: true });
