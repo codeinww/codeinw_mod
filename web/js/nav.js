@@ -234,30 +234,40 @@
     // Fade the outgoing view very briefly before handing the content area over.
     // The sidebar selection updates immediately and never joins this animation.
     if (previous && host && pageMotionEnabled() && typeof previous.animate === 'function') {
-      const computed = window.getComputedStyle(previous);
-      const opacity = Number.parseFloat(computed.opacity);
-      const transform = computed.transform === 'none'
-        ? 'translate3d(0, 0, 0)'
-        : computed.transform;
-      previous.classList.add('is-leaving');
-      const exit = previous.animate([
-        { opacity: Number.isFinite(opacity) ? opacity : 1, transform },
-        { opacity: .78, transform: 'translate3d(0, -2px, 0)' }
-      ], {
-        duration: 92,
-        easing: 'cubic-bezier(.42, 0, .78, .28)',
-        fill: 'forwards'
-      });
-      pendingTabExitAnimation = exit;
-      pendingTabExitElement = previous;
-      try { await exit.finished; } catch (_) {}
-      if (sequence !== tabSwitchSequence) return false;
-      if (pendingTabExitAnimation === exit) {
-        pendingTabExitAnimation = null;
-        pendingTabExitElement = null;
+      let exit = null;
+      try {
+        const computed = window.getComputedStyle(previous);
+        const opacity = Number.parseFloat(computed.opacity);
+        const transform = computed.transform === 'none'
+          ? 'translate3d(0, 0, 0)'
+          : computed.transform;
+        previous.classList.add('is-leaving');
+        exit = previous.animate([
+          { opacity: Number.isFinite(opacity) ? opacity : 1, transform },
+          { opacity: .78, transform: 'translate3d(0, -2px, 0)' }
+        ], {
+          duration: 92,
+          easing: 'cubic-bezier(.42, 0, .78, .28)',
+          fill: 'forwards'
+        });
+      } catch (error) {
+        previous.classList.remove('is-leaving');
+        console.warn('[navigation] outgoing transition skipped:', error);
       }
-      previous.classList.remove('is-leaving', 'active');
-      try { exit.cancel(); } catch (_) {}
+      if (exit) {
+        pendingTabExitAnimation = exit;
+        pendingTabExitElement = previous;
+        try { await exit.finished; } catch (_) {}
+        if (sequence !== tabSwitchSequence) return false;
+        if (pendingTabExitAnimation === exit) {
+          pendingTabExitAnimation = null;
+          pendingTabExitElement = null;
+        }
+        previous.classList.remove('is-leaving', 'active');
+        try { exit.cancel(); } catch (_) {}
+      } else {
+        previous.classList.remove('is-leaving', 'active');
+      }
     } else if (previous) {
       previous.classList.remove('is-leaving', 'active');
     }
