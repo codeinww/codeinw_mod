@@ -747,15 +747,39 @@
   font-size: 9px;
 }
 
-/* Keep particles visible behind the application instead of painting over controls. */
+/* Particle canvas: visible over translucent content, below navigation and chrome.
+   It never captures input, so controls remain fully interactive. */
 html body #bgCanvas {
-  z-index: 1 !important;
+  z-index: 45 !important;
+  opacity: .64 !important;
+  mix-blend-mode: screen !important;
   pointer-events: none !important;
 }
 
-html body .app {
+/* Avoid stacking contexts that would bury the canvas below every content panel.
+   Keep high-priority chrome above it with its existing z-index layers. */
+html body .app,
+html body .main-wrap,
+html body .workspace {
   position: relative;
-  z-index: 2 !important;
+  z-index: auto !important;
+}
+html body .log-dock {
+  position: relative;
+  z-index: 50 !important;
+}
+
+/* The login stylesheet intentionally keeps its logo interactive while visible.
+   A hidden splash must also remove every descendant from hit-testing/focus. */
+html body #splashScreen.hidden {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body #splashScreen.hidden * {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 /* ------------------------------ Responsive ---------------------------- */
