@@ -261,6 +261,7 @@
     if (typeof window.__restartParticles === 'function') window.__restartParticles(bgMode);
     savePrefs();
   }
+  window.toggleLowParticles = toggleLowParticles;
   function resetPrefs() {
     if (typeof window.resetRailAppearance === 'function') window.resetRailAppearance();
     localStorage.removeItem('codeine_prefs'); localStorage.removeItem('codeinw_prefs');
