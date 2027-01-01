@@ -2347,3 +2347,9 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
   z-index: 1;
   pointer-events: none;
 }
+
+
+/* Ambient v2 overrides legacy animated glow. */
+#ambientGlow { mix-blend-mode: normal !important; }
+#ambientGlow .ambient-center,
+#ambientGlow .ambient-edges { animation: none !important; filter: none !important; }
