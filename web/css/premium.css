@@ -3364,3 +3364,110 @@ html[data-layout="upbar"] .account-dock #dockDot.dock-status-dot svg { width: 10
     transition-duration: .01ms !important;
   }
 }
+
+/* LOGIN SAVED ACCOUNTS — centered selected card + full-bleed avatars */
+/* Keep the active account at the top regardless of its original index.
+   The remaining circles and the add control always flow beneath it. */
+#splashTokenList.has-expanded {
+  align-items: center !important;
+  justify-content: center !important;
+}
+#splashTokenList.has-expanded > .splash-saved-account.expanded {
+  order: -1 !important;
+}
+#splashTokenList.has-expanded > .splash-saved-account.dimmed {
+  order: 1 !important;
+}
+#splashTokenList.has-expanded > .splash-add-account-wrap {
+  order: 2 !important;
+}
+
+/* Use nearly the whole circle for the profile photo instead of leaving
+   the oversized empty ring visible in the compact account bubbles. */
+#splashTokenList .splash-saved-account:not(.expanded) {
+  padding: 2px !important;
+}
+#splashTokenList .saved-account-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  transition:
+    width .46s cubic-bezier(.2,.9,.2,1),
+    height .46s cubic-bezier(.2,.9,.2,1),
+    flex-basis .46s cubic-bezier(.2,.9,.2,1);
+}
+#splashTokenList .saved-account-photo {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#splashTokenList img.token-av {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: 50% 50% !important;
+}
+
+/* A slower, more deliberate morph; the account details follow the avatar
+   instead of appearing all at once. */
+#splashTokenList .splash-saved-account {
+  transition:
+    flex-basis .46s cubic-bezier(.2,.9,.2,1),
+    width .46s cubic-bezier(.2,.9,.2,1),
+    height .46s cubic-bezier(.2,.9,.2,1),
+    min-height .46s cubic-bezier(.2,.9,.2,1),
+    padding .42s cubic-bezier(.2,.9,.2,1),
+    border-radius .46s cubic-bezier(.2,.9,.2,1),
+    border-color .24s ease,
+    opacity .28s ease,
+    transform .46s cubic-bezier(.2,.9,.2,1),
+    box-shadow .32s ease !important;
+}
+#splashTokenList .splash-saved-account.expanded .saved-account-avatar {
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+}
+#splashTokenList .splash-saved-account.expanded .saved-account-photo {
+  border: 1px solid #393939;
+  box-shadow: 0 0 0 4px #080808, 0 0 0 5px #292929;
+}
+#splashTokenList .splash-account-expanded {
+  transition:
+    flex-basis .42s cubic-bezier(.2,.9,.2,1),
+    width .42s cubic-bezier(.2,.9,.2,1),
+    max-width .42s cubic-bezier(.2,.9,.2,1),
+    opacity .24s ease .08s,
+    transform .42s cubic-bezier(.2,.9,.2,1) .035s !important;
+}
+#splashTokenList .splash-saved-account.expanded .splash-account-expanded {
+  opacity: 1;
+  transform: translate3d(0,0,0) scale(1);
+}
+#splashTokenList .splash-account-badges.has-badges {
+  transition: max-height .28s ease .09s, margin .24s ease .09s, opacity .22s ease .12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #splashTokenList .splash-saved-account,
+  #splashTokenList .splash-saved-account *,
+  #splashTokenList .splash-add-account-wrap,
+  #splashTokenList .splash-add-account-wrap * {
+    transition-duration: .01ms !important;
+  }
+}
+
