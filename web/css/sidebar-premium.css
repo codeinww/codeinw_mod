@@ -98,7 +98,8 @@ html[data-layout="upbar"] #railNav.has-rail-indicator .nav-item.is-in-section.ac
     filter: brightness(1.055);
   }
 
-  #railNav .nav-item:hover .nav-icon-svg {
+  #railNav .nav-item:hover .nav-icon-svg,
+  html[data-layout="upbar"] #railNav .nav-item.is-in-section:hover .nav-icon-svg {
     opacity: 1;
     transform: translateX(1px);
   }
