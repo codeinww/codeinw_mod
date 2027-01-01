@@ -2,7 +2,7 @@
   const val = (id) => (document.getElementById(id)?.value || '').trim();
   let ghostCount = 0, cpUsers = [], stalkerUsers = [], cachedSavedAccounts = [], hbMode = 'api', hbActiveLive = false;
   let lastSpotifyText = '';
-  let bgMode = localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode') || 'rain';
+  let bgMode = localStorage.getItem('codeinw_pt_mode') || localStorage.getItem('codeinw_bg_mode') || 'off';
   const previewTimers = {}, userCache = {};
 
   const hbDotsEl = document.getElementById('hbDots');
