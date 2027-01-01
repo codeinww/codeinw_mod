@@ -211,6 +211,30 @@
   const canvas = document.getElementById('bgCanvas');
   const ctx = canvas.getContext('2d');
   const particles = [];
+  const constellationGrid = new Map();
+  const constellationBuckets = [];
+  // Cache halo gradients as tiny sprites; intensity remains animated per particle.
+  const particleHaloSprites = new Map();
+  function getParticleHalo(radius) {
+    const bucketRadius = Math.round(radius * 4) / 4;
+    let sprite = particleHaloSprites.get(bucketRadius);
+    if (sprite) return sprite;
+    const extent = bucketRadius * 3.2;
+    const size = Math.max(2, Math.ceil(extent * 2));
+    const haloCanvas = document.createElement('canvas');
+    haloCanvas.width = size;
+    haloCanvas.height = size;
+    const haloCtx = haloCanvas.getContext('2d');
+    if (!haloCtx) return null;
+    const gradient = haloCtx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, extent);
+    gradient.addColorStop(0, 'rgba(255,255,255,0.28)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    haloCtx.fillStyle = gradient;
+    haloCtx.fillRect(0, 0, size, size);
+    sprite = { canvas: haloCanvas, extent };
+    particleHaloSprites.set(bucketRadius, sprite);
+    return sprite;
+  }
   function seedParticles() {
     particles.length = 0;
     const count = Math.max(28, Math.round(85 * (window.__lowParticles ? 0.45 : 1) * Math.max(0.5, Math.min(2.2, Number(window.__particleDensity) || 1))));
@@ -355,25 +379,36 @@
     // of comparing every particle with every other particle.
     if (bgMode === 'constellation') {
       const cellSize = 110;
-      const grid = new Map();
+      // Reuse the hash map and bucket arrays to avoid per-frame allocations.
+      const columns = Math.max(3, Math.ceil(canvas.width / cellSize) + 3);
+      constellationGrid.clear();
+      for (let i = 0; i < constellationBuckets.length; i++) constellationBuckets[i].length = 0;
+      let bucketCursor = 0;
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const cellX = Math.floor(p.x / cellSize);
-        const cellY = Math.floor(p.y / cellSize);
-        const key = cellX + ',' + cellY;
-        let bucket = grid.get(key);
-        if (!bucket) grid.set(key, bucket = []);
+        const cellX = Math.floor(p.x / cellSize) + 1;
+        const cellY = Math.floor(p.y / cellSize) + 1;
+        const key = cellY * columns + cellX;
+        let bucket = constellationGrid.get(key);
+        if (!bucket) {
+          bucket = constellationBuckets[bucketCursor];
+          if (!bucket) bucket = constellationBuckets[bucketCursor] = [];
+          bucket.length = 0;
+          bucketCursor++;
+          constellationGrid.set(key, bucket);
+        }
         bucket.push(i);
       }
 
       const maxDistanceSq = cellSize * cellSize;
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const cellX = Math.floor(p.x / cellSize);
-        const cellY = Math.floor(p.y / cellSize);
+        const cellX = Math.floor(p.x / cellSize) + 1;
+        const cellY = Math.floor(p.y / cellSize) + 1;
         for (let offsetY = -1; offsetY <= 1; offsetY++) {
           for (let offsetX = -1; offsetX <= 1; offsetX++) {
-            const bucket = grid.get((cellX + offsetX) + ',' + (cellY + offsetY));
+            const bucket = constellationGrid.get((cellY + offsetY) * columns + cellX + offsetX);
             if (!bucket) continue;
             for (let k = 0; k < bucket.length; k++) {
               const j = bucket[k];
@@ -402,11 +437,12 @@
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         const a = Math.min(0.82, p.alpha * g * (0.78 + 0.22 * Math.sin(t + p.phase)));
-        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
-        halo.addColorStop(0, `rgba(255,255,255,${(a * 0.28).toFixed(3)})`);
-        halo.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = halo;
-        ctx.fillRect(p.x - p.r * 3.2, p.y - p.r * 3.2, p.r * 6.4, p.r * 6.4);
+        const halo = getParticleHalo(p.r);
+        if (halo) {
+          ctx.globalAlpha = a;
+          ctx.drawImage(halo.canvas, p.x - halo.extent, p.y - halo.extent, halo.extent * 2, halo.extent * 2);
+          ctx.globalAlpha = 1;
+        }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
       }
