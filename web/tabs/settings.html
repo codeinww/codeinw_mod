@@ -63,6 +63,48 @@
     </div>
   </div>
   <label class="switch-row"><span>Partículas</span><input id="setParticles" class="switch-input" type="checkbox" onchange="toggleParticles&&toggleParticles(this.checked)"></label>
+  <div id="particleStatus" class="particle-status" role="status" aria-live="polite">Desactivadas · en pausa</div>
+
+  <div class="particle-settings">
+    <div class="particle-settings-heading">
+      <div><span class="settings-eyebrow">AMBIENTE</span><strong>Estilo de partículas</strong></div>
+      <span class="particle-settings-note">Canvas · bajo consumo</span>
+    </div>
+    <div class="particle-style-grid" role="group" aria-label="Estilo de partículas">
+      <button type="button" class="particle-style-option is-active" data-particle-style="rain" onclick="setParticleStyle('rain')" aria-pressed="true">
+        <span class="particle-style-art art-rain"><i></i><i></i><i></i></span><span><strong>Rain</strong><small>Lluvia fina</small></span>
+      </button>
+      <button type="button" class="particle-style-option" data-particle-style="snow" onclick="setParticleStyle('snow')" aria-pressed="false">
+        <span class="particle-style-art art-snow"><i></i><i></i><i></i></span><span><strong>Snow</strong><small>Nieve ligera</small></span>
+      </button>
+      <button type="button" class="particle-style-option" data-particle-style="drift" onclick="setParticleStyle('drift')" aria-pressed="false">
+        <span class="particle-style-art art-drift"><i></i><i></i><i></i></span><span><strong>Drift</strong><small>Polvo flotante</small></span>
+      </button>
+      <button type="button" class="particle-style-option" data-particle-style="constellation" onclick="setParticleStyle('constellation')" aria-pressed="false">
+        <span class="particle-style-art art-constellation"><i></i><i></i><i></i></span><span><strong>Constellation</strong><small>Conexiones sutiles</small></span>
+      </button>
+      <button type="button" class="particle-style-option" data-particle-style="embers" onclick="setParticleStyle('embers')" aria-pressed="false">
+        <span class="particle-style-art art-embers"><i></i><i></i><i></i></span><span><strong>Embers</strong><small>Ascenso cálido</small></span>
+      </button>
+    </div>
+
+    <div class="particle-range-grid">
+      <label class="particle-range-control" for="setRainDensity">
+        <span><strong>Densidad</strong><em id="setRainDensityVal">1.0x</em></span>
+        <input id="setRainDensity" type="range" min="0.4" max="1.4" step="0.1" value="1" oninput="applyParticleDensity(this.value)">
+      </label>
+      <label class="particle-range-control" for="setPtSpeed">
+        <span><strong>Velocidad</strong><em id="setPtSpeedVal">0.65x</em></span>
+        <input id="setPtSpeed" type="range" min="0.25" max="1.5" step="0.05" value="0.65" oninput="applyPtSpeed(this.value)">
+      </label>
+      <label class="particle-range-control" for="setPtGlow">
+        <span><strong>Intensidad</strong><em id="setPtGlowVal">65%</em></span>
+        <input id="setPtGlow" type="range" min="0.25" max="1.2" step="0.05" value="0.65" oninput="applyPtGlow(this.value)">
+      </label>
+    </div>
+    <label class="particle-low-row"><span><strong>Modo ligero</strong><small>Menos partículas y 24 FPS para equipos modestos.</small></span><input id="setLowParticles" type="checkbox" class="switch-input" onchange="toggleLowParticles(this.checked)"></label>
+  </div>
+
   <label class="switch-row"><span>Visualizer automático</span><input id="setMusicOn" class="switch-input" type="checkbox" onchange="toggleMusicViz(this.checked)"></label>
   <div id="musicVizStatus" role="status" aria-live="polite" style="font-size:11px;color:#888;margin-top:5px">Esperando Spotify…</div>
 </div>
