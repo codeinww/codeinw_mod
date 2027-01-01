@@ -80,6 +80,7 @@
       // tokens always hidden
       toggleHideToken(true);
     } catch (e) { console.error('loadPrefs', e); } finally { loadingPrefs = false; }
+    if (typeof window.__syncParticleLoop === 'function') window.__syncParticleLoop();
   }
 
   (function initLogResizer() {
@@ -158,7 +159,7 @@
   let reactiveCardRects = [];
   let pointerFrameId = null;
   let lastPointerRender = 0;
-  let lastCardQuery = 0;
+  let lastCardQuery = -Infinity;
   let pendingPointerX = -9999;
   let pendingPointerY = -9999;
 
@@ -275,11 +276,15 @@
     if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
+  window.__syncParticleLoop = function() {
+    if (particlesCanRun()) startParticleLoop();
+    else stopParticleLoop();
+  };
+
   window.__restartParticles = function(mode) {
     if (mode) bgMode = mode;
     seedParticles();
-    if (particlesCanRun()) startParticleLoop();
-    else stopParticleLoop();
+    window.__syncParticleLoop();
   };
 
   document.addEventListener('visibilitychange', () => {
