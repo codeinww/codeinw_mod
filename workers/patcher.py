@@ -55,6 +55,29 @@ def _paths():
     }
 
 
+
+HELLYEAH_URL = "https://github.com/codeinww/codeinw_mod/releases/download/hellyeah/hellyeah.zip"
+
+def download_hellyeah() -> dict:
+    """Download hellyeah package if not found locally."""
+    import urllib.request
+    import zipfile
+    import tempfile
+    p = _paths()
+    dest = p["config"] / "hellyeah"
+    if dest.is_dir() and any(dest.rglob("discord_voice.node")):
+        return resolve_hellyeah()
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+        zip_path = p["temp"] / "hellyeah.zip"
+        urllib.request.urlretrieve(HELLYEAH_URL, zip_path)
+        with zipfile.ZipFile(zip_path, "r") as z:
+            z.extractall(dest)
+        zip_path.unlink(missing_ok=True)
+        return resolve_hellyeah()
+    except Exception as e:
+        return {"root": None, "source": None, "files": 0, "valid": False, "hasNode": False, "error": str(e)}
+
 def parse_version_key(app_dir_name: str):
     ver_part = re.sub(r"^app-", "", app_dir_name)
     parts = []
@@ -268,8 +291,11 @@ def detect_clients() -> list:
 
 def get_state() -> dict:
     p = _paths()
+    helly = resolve_hellyeah()
+    if not helly.get("valid"):
+        helly = download_hellyeah()
     return {
-        "helly": resolve_hellyeah(),
+        "helly": helly,
         "clients": detect_clients(),
         "backupRoot": str(p["backup_root"]),
     }
