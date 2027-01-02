@@ -255,28 +255,32 @@ import urllib.parse
 import urllib.error
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path as _Path
+from core.paths import app_data_dir, roaming_root, spotify_token_file
+from core.secure_store import load_protected_json, save_protected_json
 
 SPOTIFY_CLIENT_ID = "6b566a2181484e4a8c2d581e7bd4b5c4"
 SPOTIFY_REDIRECT = "http://127.0.0.1:8765/callback"
 
 def _spotify_config_dir():
-    base = _Path(os.environ.get("APPDATA", _Path.home() / "AppData/Roaming")) / "DiscordVoiceManager"
-    base.mkdir(parents=True, exist_ok=True)
-    return base
+    return app_data_dir()
+
 
 class SpotifyWeb:
     def __init__(self):
-        self.path = _spotify_config_dir() / "spotify_oauth.json"
+        self.path = spotify_token_file()
         self.lock = threading.RLock()
         self.token = {}
         self.status = "Desconectado"
         self.connecting = False
         self.cached = None
         self.next_poll = 0
+        legacy_path = roaming_root() / "DiscordVoiceManager" / "spotify_oauth.json"
         try:
-            self.token = json.loads(self.path.read_text(encoding="utf-8"))
+            loaded = load_protected_json(self.path, default={}, legacy_paths=[legacy_path])
+            self.token = loaded if isinstance(loaded, dict) else {}
         except Exception:
-            pass
+            # A failed DPAPI decrypt must never overwrite the original protected file.
+            self.token = {}
 
     def request(self, url, data=None, token=None):
         headers = {"User-Agent": "codeinw/1.0"}
@@ -290,7 +294,7 @@ class SpotifyWeb:
     def save(self, data):
         self.token.update(data)
         self.token["expires_at"] = time.time() + int(data.get("expires_in", 3600)) - 60
-        self.path.write_text(json.dumps(self.token), encoding="utf-8")
+        save_protected_json(self.path, self.token)
 
     def connect(self):
         with self.lock:
