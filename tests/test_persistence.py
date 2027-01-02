@@ -25,6 +25,21 @@ class StoragePathTests(unittest.TestCase):
                 self.assertEqual(paths.backups_dir(), roaming / "codeinw" / "backups")
                 self.assertEqual(paths.scraped_dir(), roaming / "codeinw" / "scraped")
 
+    def test_legacy_directory_migration_does_not_overwrite_newer_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "old" / "backups"
+            target = root / "Roaming" / "codeinw" / "backups"
+            source.mkdir(parents=True)
+            target.mkdir(parents=True)
+            (source / "same.json").write_text("old", encoding="utf-8")
+            (source / "new.json").write_text("copied", encoding="utf-8")
+            (target / "same.json").write_text("newer", encoding="utf-8")
+
+            self.assertEqual(paths.migrate_legacy_directory(target, [source]), 1)
+            self.assertEqual((target / "same.json").read_text(encoding="utf-8"), "newer")
+            self.assertEqual((target / "new.json").read_text(encoding="utf-8"), "copied")
+
 
 @unittest.skipUnless(os.name == "nt", "DPAPI solo puede probarse en Windows")
 class DpapiStorageTests(unittest.TestCase):
