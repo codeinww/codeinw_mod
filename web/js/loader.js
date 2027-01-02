@@ -2,6 +2,34 @@
 const _loadedTabs = new Set();
 const _tabLoads = new Map();
 
+function createTabLoadingPanel() {
+  const panel = document.createElement("div");
+  panel.className = "tab-loading-state";
+  panel.setAttribute("role", "status");
+  panel.setAttribute("aria-live", "polite");
+
+  const spinner = document.createElement("span");
+  spinner.className = "tab-loading-spinner";
+  spinner.setAttribute("aria-hidden", "true");
+
+  const title = document.createElement("strong");
+  title.textContent = "Preparando sección";
+  const detail = document.createElement("span");
+  detail.textContent = "Cargando contenido y componentes…";
+
+  const copy = document.createElement("div");
+  copy.className = "tab-loading-copy";
+  copy.append(title, detail);
+
+  const skeleton = document.createElement("div");
+  skeleton.className = "tab-loading-skeleton";
+  skeleton.setAttribute("aria-hidden", "true");
+  skeleton.innerHTML = '<i></i><i></i><i></i>';
+
+  panel.append(spinner, copy, skeleton);
+  return panel;
+}
+
 async function loadTab(rawName) {
   const name = String(rawName || "");
   if (!/^[a-z0-9_-]+$/i.test(name)) return false;
@@ -13,6 +41,9 @@ async function loadTab(rawName) {
 
   const task = (async () => {
     let script = null;
+    host.classList.add("tab-is-loading");
+    host.setAttribute("aria-busy", "true");
+    host.replaceChildren(createTabLoadingPanel());
     try {
       const controller = typeof AbortController === "function" ? new AbortController() : null;
       const fetchTimer = setTimeout(() => {
@@ -103,6 +134,8 @@ async function loadTab(rawName) {
       }
       return false;
     } finally {
+      host.classList.remove("tab-is-loading");
+      host.removeAttribute("aria-busy");
       _tabLoads.delete(name);
     }
   })();
