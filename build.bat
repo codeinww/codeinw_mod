@@ -30,7 +30,9 @@ echo.
 echo [2/4] Validando el codigo...
 python validate_bundle.py
 if errorlevel 1 goto :error
-python -m compileall -q app.py core workers tools_extra.py updater.py validate_bundle.py setup.py
+python -m unittest discover -s tests -v
+if errorlevel 1 goto :error
+python -m compileall -q app.py core workers tools_extra.py updater.py validate_bundle.py setup.py installer_support.py tests
 if errorlevel 1 goto :error
 
 echo.
