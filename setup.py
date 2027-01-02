@@ -263,17 +263,19 @@ def unregister_install():
         pass
 
 
-def remove_shortcuts(install_dir):
-    programs = roaming_root() / "Microsoft" / "Windows" / "Start Menu" / "Programs"
-    menu_dir = programs / START_MENU_DIR
-    desktop_link = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop" / "codeinw.lnk"
-    desktop_owned = False
+def installed_desktop_shortcut_owned(install_dir):
     try:
         state_path = Path(install_dir) / INSTALL_STATE
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        desktop_owned = bool(state.get("desktop_shortcut"))
+        return bool(state.get("desktop_shortcut"))
     except (OSError, ValueError, TypeError):
-        pass
+        return False
+
+
+def remove_shortcuts(desktop_owned=False):
+    programs = roaming_root() / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+    menu_dir = programs / START_MENU_DIR
+    desktop_link = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop" / "codeinw.lnk"
     try:
         shutil.rmtree(menu_dir, ignore_errors=True)
     except OSError:
@@ -360,9 +362,10 @@ def run_uninstall_worker(install_dir, result_file):
             roaming_root() / APP_NAME,
             local_root() / APP_NAME,
         )
-        remove_shortcuts(install_dir)
+        desktop_owned = installed_desktop_shortcut_owned(install_dir)
         try:
             shutil.rmtree(install_dir)
+            remove_shortcuts(desktop_owned)
             unregister_install()
             result = {
                 "ok": True,
@@ -377,6 +380,7 @@ def run_uninstall_worker(install_dir, result_file):
                 if schedule_delete(install_dir):
                     scheduled += 1
             if scheduled:
+                remove_shortcuts(desktop_owned)
                 unregister_install()
                 result = {
                     "ok": True,
