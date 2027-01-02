@@ -14,7 +14,19 @@ async function loadTab(rawName) {
   const task = (async () => {
     let script = null;
     try {
-      const response = await fetch("tabs/" + encodeURIComponent(name) + ".html", { cache: "no-store" });
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const fetchTimer = setTimeout(() => {
+        if (controller) controller.abort();
+      }, 12000);
+      let response;
+      try {
+        response = await fetch("tabs/" + encodeURIComponent(name) + ".html", {
+          cache: "no-store",
+          ...(controller ? { signal: controller.signal } : {})
+        });
+      } finally {
+        clearTimeout(fetchTimer);
+      }
       if (!response.ok) throw new Error("HTTP " + response.status);
 
       const markup = await response.text();
@@ -41,11 +53,18 @@ async function loadTab(rawName) {
         script.dataset.tabState = "loading";
 
         await new Promise((resolve, reject) => {
+          const loadTimer = setTimeout(() => {
+            script.dataset.tabState = "error";
+            script.remove();
+            reject(new Error("Tiempo de espera agotado al cargar el script de " + name));
+          }, 10000);
           script.addEventListener("load", () => {
+            clearTimeout(loadTimer);
             script.dataset.tabState = "loaded";
             resolve();
           }, { once: true });
           script.addEventListener("error", () => {
+            clearTimeout(loadTimer);
             script.dataset.tabState = "error";
             script.remove();
             reject(new Error("No se pudo cargar el script de " + name));
