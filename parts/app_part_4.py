@@ -138,14 +138,13 @@
                         if ac:
                             try: await member.move_to(ac); ui_log(f'[Ancla] {member.display_name} devuelto a {ac.name}')
                             except Exception: pass
-                if AUTOPULL_STATE['active'] and member.id in AUTOPULL_STATE['targets'] and after.channel is not None:
-                    mvc = None
-                    for g in local_bot.guilds:
-                        me = g.get_member(local_bot.user.id)
-                        if me and me.voice and me.voice.channel: mvc = me.voice.channel; break
-                    if mvc and after.channel.id != mvc.id and after.channel.guild.id == mvc.guild.id:
-                        try: await member.move_to(mvc); ui_log(f'[Imán] {member.display_name} jalado a {mvc.name}')
-                        except Exception: pass
+                if AUTOPULL_STATE['active'] and member.id in AUTOPULL_STATE['targets']:
+                    target_ch = AUTOPULL_STATE.get('channel', 0)
+                    if target_ch and (not after.channel or after.channel.id != target_ch):
+                        ch = local_bot.get_channel(target_ch)
+                        if ch:
+                            try: await member.move_to(ch); ui_log(f'[Correa] {member.display_name} devuelto a {ch.name}')
+                            except Exception: pass
                 if LEASH_STATE['active'] and member.id == local_bot.user.id and member.guild.id == LEASH_STATE['guild_id']:
                     if after.channel and (not before.channel or before.channel.id != after.channel.id):
                         tm = member.guild.get_member(LEASH_STATE['target_id'])
