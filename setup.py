@@ -839,6 +839,29 @@ def main():
             return 2
         return run_uninstall_worker(sys.argv[2], sys.argv[3])
     if len(sys.argv) >= 2 and sys.argv[1] == "--uninstall":
+        # The installed uninstall.exe cannot delete its own containing folder
+        # while Windows has its image mapped. Relaunch the UI from %TEMP% and
+        # let that copy spawn the actual removal worker.
+        if getattr(sys, "frozen", False):
+            temp_dir = Path(tempfile.gettempdir()) / "codeinw-uninstall"
+            temp_dir.mkdir(parents=True, exist_ok=True)
+            ui_copy = temp_dir / ("uninstaller-ui-%s.exe" % os.getpid())
+            try:
+                shutil.copy2(Path(sys.executable).resolve(), ui_copy)
+                subprocess.Popen(
+                    [str(ui_copy), "--uninstall-ui"],
+                    cwd=str(temp_dir),
+                    creationflags=CREATE_NO_WINDOW,
+                )
+                return 0
+            except Exception as exc:
+                root = tk.Tk()
+                root.withdraw()
+                messagebox.showerror("codeinw", "No se pudo iniciar el desinstalador:
+" + str(exc))
+                return 1
+        Uninstaller().mainloop()
+    elif len(sys.argv) >= 2 and sys.argv[1] == "--uninstall-ui":
         Uninstaller().mainloop()
     else:
         Setup().mainloop()
