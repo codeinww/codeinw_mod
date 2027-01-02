@@ -22,10 +22,9 @@ def _copy_missing_tree(source, destination):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(item, target)
                 copied.append(target)
-        except OSError:
-            # Preservation is best-effort per file; one locked item must not
-            # prevent the remaining user data from being recovered.
-            continue
+        except OSError as exc:
+            # Never let uninstall delete the source tree after a failed copy.
+            raise OSError("No se pudo preservar %s: %s" % (item, exc)) from exc
     return copied
 
 
@@ -47,12 +46,18 @@ def preserve_legacy_install_data(install_dir, roaming_dir, local_dir):
     for filename, target in file_targets.items():
         source = install_dir / filename
         try:
-            if source.is_file() and not target.exists():
+            if source.is_file():
+                if target.exists():
+                    if not target.is_file():
+                        raise OSError("El destino existe y no es un archivo.")
+                    continue
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)
                 copied.append(target)
-        except OSError:
-            continue
+        except OSError as exc:
+            # Abort uninstallation on any failed copy, leaving the old data
+            # in place for the user to recover or retry.
+            raise OSError("No se pudo preservar %s: %s" % (source, exc)) from exc
 
     directory_map = (
         (install_dir / "backups", roaming_dir / "backups"),
