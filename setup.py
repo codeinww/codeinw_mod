@@ -729,13 +729,13 @@ class Setup(tk.Tk):
 
 
 class Uninstaller(tk.Tk):
-    def __init__(self):
+    def __init__(self, target_dir=None):
         super().__init__()
         self.title("codeinw · Desinstalador")
         self.geometry("500x310")
         self.resizable(False, False)
         self.configure(bg="#050505")
-        self.target_dir = Path(sys.executable).resolve().parent
+        self.target_dir = Path(target_dir).resolve() if target_dir else Path(sys.executable).resolve().parent
         self.worker = None
         self.result_file = None
 
@@ -849,7 +849,7 @@ def main():
             try:
                 shutil.copy2(Path(sys.executable).resolve(), ui_copy)
                 subprocess.Popen(
-                    [str(ui_copy), "--uninstall-ui"],
+                    [str(ui_copy), "--uninstall-ui", str(Path(sys.executable).resolve().parent)],
                     cwd=str(temp_dir),
                     creationflags=CREATE_NO_WINDOW,
                 )
@@ -861,7 +861,8 @@ def main():
                 return 1
         Uninstaller().mainloop()
     elif len(sys.argv) >= 2 and sys.argv[1] == "--uninstall-ui":
-        Uninstaller().mainloop()
+        target = sys.argv[2] if len(sys.argv) >= 3 else None
+        Uninstaller(target).mainloop()
     else:
         Setup().mainloop()
     return 0
