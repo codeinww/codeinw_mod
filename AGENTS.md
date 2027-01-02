@@ -115,7 +115,7 @@ Cero tonos azulados. Nada de `#0F172A`, `#111827`, `#1E293B`, `#17171e`, zinc (`
 - Caga Palos: avatares reales, mute/deaf/kick/nick/chat, link a HardBan.
 - HardBan: avatares como en Caga Palos, botones +/− para agregar/quitar IDs, LIVE indicator.
 - Voice, presence, DMs (cola + ETA), servers/execute, inspector, stalker, analytics, tasks.
-- Guardado de ajustes (localStorage + disco `ui_prefs.json` en APPDATA/DiscordVoiceManager).
+- Guardado de ajustes en `%APPDATA%/codeinw/ui_prefs.json`; tokens de Discord y OAuth de Spotify cifrados con DPAPI de Windows en el perfil del usuario.
 - Tokens siempre ocultos / blur de email y teléfono.
 
 ---
