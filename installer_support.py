@@ -1,0 +1,58 @@
+"""Data-preservation helpers shared by the Windows installer and its tests."""
+from pathlib import Path
+import shutil
+
+
+def _copy_missing_tree(source, destination):
+    source = Path(source)
+    destination = Path(destination)
+    copied = []
+    if not source.is_dir():
+        return copied
+    destination.mkdir(parents=True, exist_ok=True)
+    for item in sorted(source.rglob("*")):
+        try:
+            if item.is_symlink():
+                continue
+            relative = item.relative_to(source)
+            target = destination / relative
+            if item.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+            elif item.is_file() and not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, target)
+                copied.append(target)
+        except OSError:
+            # Preservation is best-effort per file; one locked item must not
+            # prevent the remaining user data from being recovered.
+            continue
+    return copied
+
+
+def preserve_legacy_install_data(install_dir, roaming_dir, local_dir):
+    """Copy legacy data out of the install folder without overwriting newer data."""
+    install_dir = Path(install_dir)
+    roaming_dir = Path(roaming_dir)
+    local_dir = Path(local_dir)
+    copied = []
+
+    for filename in ("known_tokens.json", "hardban_targets.json", "ui_prefs.json", "spotify_oauth.json"):
+        source = install_dir / filename
+        target = roaming_dir / filename
+        try:
+            if source.is_file() and not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+                copied.append(target)
+        except OSError:
+            continue
+
+    directory_map = (
+        (install_dir / "backups", roaming_dir / "backups"),
+        (install_dir / "scraped", roaming_dir / "scraped"),
+        (install_dir / "data" / "avatar_cache", local_dir / "avatar_cache"),
+        (install_dir / "patcher_backups", local_dir / "patcher" / "backups"),
+    )
+    for source, destination in directory_map:
+        copied.extend(_copy_missing_tree(source, destination))
+    return copied
