@@ -55,6 +55,10 @@ def _paths():
         [appdata / "DiscordVoiceManager" / "hellyeah"],
     )
     backup_root = patcher_backup_dir()
+    migrate_legacy_directory(
+        backup_root,
+        [local / "DiscordVoiceManager" / "backups"],
+    )
     return {
         "base": _base_dir(),
         "appdata": appdata,
