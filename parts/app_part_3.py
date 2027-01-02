@@ -30,9 +30,8 @@
 
 
 def _avatar_cache_dir():
-    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "avatar_cache")
-    os.makedirs(d, exist_ok=True)
-    return d
+    from core.paths import avatar_cache_dir
+    return str(avatar_cache_dir())
 
 def cache_avatar_to_disk(uid: str, url: str) -> str:
     """Download avatar once; return local file:// path or original url."""
@@ -67,10 +66,11 @@ class Api:
         os._exit(0)
 
     def _prefs_path(self):
-        from pathlib import Path
-        base = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "DiscordVoiceManager"
-        base.mkdir(parents=True, exist_ok=True)
-        return base / "ui_prefs.json"
+        from core.paths import migrate_legacy_file, preferences_file, roaming_root
+        path = preferences_file()
+        legacy = roaming_root() / "DiscordVoiceManager" / "ui_prefs.json"
+        migrate_legacy_file(path, [legacy])
+        return path
 
     def load_preferences(self):
         try:
@@ -192,7 +192,7 @@ class Api:
             ui_hardban_push("hardbanSyncState", _hardban_payload())
         return _hardban_payload()
     def abrir_carpeta_backups(self):
-        path = os.path.abspath('backups'); os.makedirs(path, exist_ok=True)
+        path = str(backups_dir()); os.makedirs(path, exist_ok=True)
         try:
             if sys.platform == 'win32': os.startfile(path)
             elif sys.platform == 'darwin': subprocess.Popen(['open', path])
