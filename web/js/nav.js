@@ -584,21 +584,5 @@ if (false) {
 }
 
 
-/* Spotify state poll */
-(function () {
-  let busy = false;
-  async function tick() {
-    if (busy) return;
-    busy = true;
-    try {
-      let st = null;
-      if (window.pywebview && window.pywebview.api && window.pywebview.api.spotify_state)
-        st = await window.pywebview.api.spotify_state();
-      else if (typeof pyApi === 'function') st = await pyApi('spotify_state');
-      if (st && typeof window.actualizar_spotify_ui === 'function') window.actualizar_spotify_ui(st);
-    } catch (_) {
-    } finally { busy = false; }
-  }
-  setInterval(tick, 1200);
-  setTimeout(tick, 1500);
-})();
+/* Spotify state is delivered by the single Python worker through ui_push_event.
+   Do not poll spotify_state here; it performs Windows SMTC/Web API reads. */
