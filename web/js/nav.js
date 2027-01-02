@@ -257,7 +257,14 @@
       if (exit) {
         pendingTabExitAnimation = exit;
         pendingTabExitElement = previous;
-        try { await exit.finished; } catch (_) {}
+        // Some embedded WebViews can leave Animation.finished pending when
+        // a window loses focus during the transition. Never let that stall nav.
+        try {
+          await Promise.race([
+            exit.finished.then(() => true, () => true),
+            new Promise((resolve) => setTimeout(() => resolve(false), 220))
+          ]);
+        } catch (_) {}
         if (sequence !== tabSwitchSequence) return false;
         if (pendingTabExitAnimation === exit) {
           pendingTabExitAnimation = null;
