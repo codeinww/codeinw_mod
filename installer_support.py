@@ -36,9 +36,16 @@ def preserve_legacy_install_data(install_dir, roaming_dir, local_dir):
     local_dir = Path(local_dir)
     copied = []
 
-    for filename in ("known_tokens.json", "hardban_targets.json", "ui_prefs.json", "spotify_oauth.json"):
+    file_targets = {
+        "known_tokens.json": roaming_dir / "known_tokens.json",
+        "hardban_targets.json": roaming_dir / "hardban_targets.json",
+        "ui_prefs.json": roaming_dir / "ui_prefs.json",
+        # Spotify's compatibility loader imports this exact old location and
+        # encrypts the token into spotify_oauth.dpapi on the next app launch.
+        "spotify_oauth.json": roaming_dir.parent / "DiscordVoiceManager" / "spotify_oauth.json",
+    }
+    for filename, target in file_targets.items():
         source = install_dir / filename
-        target = roaming_dir / filename
         try:
             if source.is_file() and not target.exists():
                 target.parent.mkdir(parents=True, exist_ok=True)
