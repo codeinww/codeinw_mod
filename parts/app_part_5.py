@@ -140,9 +140,10 @@
                 elif op == 'autopull_start' and extra:
                     c = json.loads(extra)
                     AUTOPULL_STATE['targets'] = set(int(x) for x in c.get('targets',[]) if str(x).isdigit())
+                    AUTOPULL_STATE['channel'] = int(c.get('channel', 0) or 0)
                     AUTOPULL_STATE['active'] = True
-                    register_task('autopull','Auto-Pull (Imán)', f'{len(AUTOPULL_STATE["targets"])} objetivos')
-                    return 'Auto-Pull activado'
+                    register_task('autopull','Correa', f'{len(AUTOPULL_STATE["targets"])} usuarios')
+                    return 'Correa activada'
                 elif op == 'autopull_stop':
                     AUTOPULL_STATE['active'] = False; remove_task('autopull'); return 'Auto-Pull detenido'
                 elif op == 'anchor_start' and extra:
