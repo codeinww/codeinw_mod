@@ -222,11 +222,8 @@ def create_shortcuts(install_dir, desktop_enabled):
             create_shortcut(desktop_link, app, install_dir, app)
         except Exception as exc:
             warnings.append("No se pudo crear el acceso del escritorio: " + str(exc))
-    else:
-        try:
-            desktop_link.unlink(missing_ok=True)
-        except OSError:
-            pass
+    # An unchecked box means "do not create one", not "delete one that
+    # the user already has". The uninstaller removes the app-owned link.
     return warnings
 
 
@@ -636,13 +633,18 @@ class Setup(tk.Tk):
 
             self.ui(self.progress.configure, value=94)
             warnings = []
-            if install_uninstaller(target_dir):
+            try:
+                has_uninstaller = install_uninstaller(target_dir)
+            except Exception as exc:
+                has_uninstaller = False
+                warnings.append("No se pudo actualizar el desinstalador: " + str(exc))
+            if has_uninstaller:
                 warnings.extend(create_shortcuts(target_dir, self.desktop_shortcut.get()))
                 try:
                     register_install(target_dir, release.get("tag_name") or "latest")
                 except Exception as exc:
                     warnings.append("No se pudo registrar la desinstalación en Windows: " + str(exc))
-            else:
+            elif not getattr(sys, "frozen", False):
                 warnings.append("Ejecutaste el instalador desde Python; el desinstalador se añadirá al usar el instalador EXE.")
             write_install_state(
                 target_dir,
