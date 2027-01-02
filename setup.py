@@ -542,8 +542,15 @@ class Setup(tk.Tk):
         if chosen:
             self.folder.set(chosen)
 
-    def ui(self, func, *args):
-        self.after(0, func, *args)
+    def ui(self, func, *args, **kwargs):
+        # Tkinter's after() forwards positional arguments only. Keep keyword
+        # arguments inside the scheduled callback for progressbar.configure().
+        callback_args = tuple(args)
+        callback_kwargs = dict(kwargs)
+        self.after(
+            0,
+            lambda: func(*callback_args, **callback_kwargs),
+        )
 
     def install(self):
         if self.busy:
