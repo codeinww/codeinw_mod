@@ -40,7 +40,7 @@ a = Analysis(
         "workers", "workers.patcher", "workers.visualizer", "workers.spotify",
         "workers.caga_palos", "workers.dms", "workers.hardban", "workers.session",
         "workers.voice",
-        "core", "core.state", "core.storage", "core.tokens", "core.ui_bridge",
+        "core", "core.state", "core.storage", "core.tokens", "core.ui_bridge",\n        "core.paths", "core.secure_store",
     ] + extra_hiddenimports,
     hookspath=[],
     hooksconfig={},
