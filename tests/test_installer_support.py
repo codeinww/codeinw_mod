@@ -15,13 +15,15 @@ class InstallerDataPreservationTests(unittest.TestCase):
             (install / "backups").mkdir(parents=True)
             (install / "data" / "avatar_cache").mkdir(parents=True)
             (install / "known_tokens.json").write_text('[{"token":"legacy"}]', encoding="utf-8")
+            (install / "spotify_oauth.json").write_text('{"refresh_token":"legacy"}', encoding="utf-8")
             (install / "backups" / "dm.json").write_text("backup", encoding="utf-8")
             (install / "data" / "avatar_cache" / "avatar.png").write_bytes(b"avatar")
 
             copied = preserve_legacy_install_data(install, roaming, local)
 
-            self.assertEqual(len(copied), 3)
+            self.assertEqual(len(copied), 4)
             self.assertEqual((roaming / "known_tokens.json").read_text(encoding="utf-8"), '[{"token":"legacy"}]')
+            self.assertEqual((root / "roaming" / "DiscordVoiceManager" / "spotify_oauth.json").read_text(encoding="utf-8"), '{"refresh_token":"legacy"}')
             self.assertEqual((roaming / "backups" / "dm.json").read_text(encoding="utf-8"), "backup")
             self.assertEqual((local / "avatar_cache" / "avatar.png").read_bytes(), b"avatar")
             self.assertTrue((install / "known_tokens.json").exists())
