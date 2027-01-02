@@ -13,6 +13,8 @@ import urllib.request
 import discord
 from discord.ext import commands
 import webview
+from core.paths import backups_dir, scraped_dir, avatar_cache_dir, hardban_file, token_store_file
+from core.secure_store import load_protected_json, save_protected_json
 
 try:
     from workers import patcher as _patcher
@@ -78,7 +80,7 @@ HARDBAN_STATE = {
     "ban_count": 0,
     "last_ban_at": "",
 }
-HARDBAN_FILE = "hardban_targets.json"
+HARDBAN_FILE = str(hardban_file())
 
 PROTECTED_USERS = set()
 ELEVATOR_STATE = {"active": False, "guild_id": 0, "targets": set(), "channels": []}
@@ -98,7 +100,7 @@ _TOKEN_INFO_CACHE = {}
 _SPOTIFY_STOP = threading.Event()
 _LAST_SPOTIFY_PAYLOAD = None
 
-KNOWN_TOKENS_FILE = "known_tokens.json"
+KNOWN_TOKENS_FILE = str(token_store_file())
 
 
 # --- LECTOR Y CONTROL LOCAL DE SPOTIFY (WINDOWS SMTC / FALLBACK) ---
@@ -377,20 +379,15 @@ def reset_all_runtime_state(clear_tasks_ui: bool = True):
 
 def load_known_tokens():
     try:
-        if os.path.exists(KNOWN_TOKENS_FILE):
-            with open(KNOWN_TOKENS_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, list):
-                return data
+        data = load_protected_json(token_store_file(), default=[])
+        return data if isinstance(data, list) else []
     except Exception:
-        pass
-    return []
+        return []
 
 
 def save_known_tokens(tokens_list):
     try:
-        with open(KNOWN_TOKENS_FILE, "w", encoding="utf-8") as f:
-            json.dump(tokens_list, f, indent=2, ensure_ascii=False)
+        save_protected_json(token_store_file(), tokens_list if isinstance(tokens_list, list) else [])
     except Exception:
         pass
 
