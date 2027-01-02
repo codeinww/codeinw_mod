@@ -57,18 +57,31 @@ exec(compile(_src, str(_ROOT / "app.py"), "exec"), _ns)
 
 import updater as _updater
 
-_TOKEN_STORE = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / "known_tokens.json"
-_TOKEN_LOCAL = _ROOT / "known_tokens.json"
+from core.paths import (
+    app_data_dir as _app_data_dir,
+    avatar_cache_dir as _user_avatar_cache_dir,
+    backups_dir as _backups_dir,
+    hardban_file as _hardban_file,
+    migrate_legacy_directory as _migrate_legacy_directory,
+    migrate_legacy_file as _migrate_legacy_file,
+    scraped_dir as _scraped_dir,
+    token_store_file as _token_store_file,
+)
+from core.secure_store import load_protected_json, read_legacy_json, save_protected_json
+
+_TOKEN_STORE = _token_store_file()
+_TOKEN_LEGACY_PATHS = [
+    _app_data_dir() / "known_tokens.json",
+    _ROOT / "known_tokens.json",
+]
+if getattr(sys, "frozen", False):
+    _TOKEN_LEGACY_PATHS.append(Path(sys.executable).resolve().parent / "known_tokens.json")
+
 
 def _read_tokens(path):
-    try:
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, list):
-                return data
-    except Exception:
-        pass
-    return []
+    data = read_legacy_json(path, default=[])
+    return data if isinstance(data, list) else []
+
 
 def _merge_tokens(*groups):
     out = []
@@ -88,22 +101,58 @@ def _merge_tokens(*groups):
     out.sort(key=lambda x: x.get("last_login") or "", reverse=True)
     return out
 
+
 def load_known_tokens():
-    return _merge_tokens(_read_tokens(_TOKEN_STORE), _read_tokens(_TOKEN_LOCAL))
+    try:
+        protected = load_protected_json(_TOKEN_STORE, default=[])
+        if not isinstance(protected, list):
+            protected = []
+    except Exception as exc:
+        logging.error("No se pudo descifrar el almacén de cuentas: %s", exc)
+        protected = []
+
+    legacy_groups = []
+    legacy_found = []
+    for legacy_path in _TOKEN_LEGACY_PATHS:
+        if legacy_path.is_file():
+            legacy_groups.append(_read_tokens(legacy_path))
+            legacy_found.append(legacy_path)
+
+    merged = _merge_tokens(protected, *legacy_groups)
+    if legacy_found:
+        try:
+            save_protected_json(_TOKEN_STORE, merged)
+        except Exception as exc:
+            # Keep the old files intact unless the DPAPI copy was written successfully.
+            logging.error("No se pudo migrar el almacén antiguo de cuentas: %s", exc)
+        else:
+            for legacy_path in legacy_found:
+                try:
+                    legacy_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+    return merged
+
 
 def save_known_tokens(tokens_list):
-    tokens = _merge_tokens(tokens_list)
-    text = json.dumps(tokens, indent=2, ensure_ascii=False)
-    _TOKEN_STORE.parent.mkdir(parents=True, exist_ok=True)
-    _TOKEN_STORE.write_text(text, encoding="utf-8")
     try:
-        _TOKEN_LOCAL.write_text(text, encoding="utf-8")
-    except Exception:
-        pass
+        save_protected_json(_TOKEN_STORE, _merge_tokens(tokens_list))
+    except Exception as exc:
+        logging.error("No se pudieron guardar las cuentas protegidas: %s", exc)
+
+
+# Bring forward old relative data before any feature reads it. The canonical
+# destination is always under the current Windows user's profile, never _MEIPASS.
+_legacy_roots = [_ROOT, Path(sys.executable).resolve().parent]
+_legacy_roots = list(dict.fromkeys(p.resolve() for p in _legacy_roots))
+_migrate_legacy_file(_hardban_file(), [root / "hardban_targets.json" for root in _legacy_roots])
+_migrate_legacy_directory(_backups_dir(), [root / "backups" for root in _legacy_roots])
+_migrate_legacy_directory(_scraped_dir(), [root / "scraped" for root in _legacy_roots])
 
 _ns["load_known_tokens"] = load_known_tokens
 _ns["save_known_tokens"] = save_known_tokens
 _ns["KNOWN_TOKENS_FILE"] = str(_TOKEN_STORE)
+_ns["HARDBAN_FILE"] = str(_hardban_file())
 
 def _bot():
     return _ns.get("bot")
@@ -123,9 +172,7 @@ def _name(user):
     return str(uid) if uid else "usuario"
 
 def _avatar_cache_dir():
-    d = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "codeinw" / "avatar_cache"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    return _user_avatar_cache_dir()
 
 def _avatar_to_data(url, uid):
     """Return cached data URL if available, otherwise CDN url (non-blocking)."""
