@@ -3,18 +3,21 @@ name: Build and Release
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
-  group: codeinw-release-${{ github.ref }}
+  group: codeinw-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:
+      release_tag: ${{ steps.ver.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,9 +43,9 @@ jobs:
         run: python validate_bundle.py
 
       - name: Validate Python modules
-        run: python -m compileall -q app.py core workers tests tools_extra.py updater.py validate_bundle.py setup.py
+        run: python -m compileall -q app.py core workers tests tools_extra.py updater.py validate_bundle.py setup.py installer_support.py
 
-      - name: Test persistent storage and DPAPI
+      - name: Test persistent storage, DPAPI and installer data preservation
         run: python -m unittest discover -s tests -v
 
       - name: Validate frontend scripts
@@ -73,6 +76,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check web/js/social-nav.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check web/js/visualizer.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --check web/tabs/settings.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Check all standalone scripts. The six core fragments are checked only as one concatenated source above.
@@ -100,14 +105,37 @@ jobs:
           if (!(Test-Path "dist/codeinwsetup.exe")) { throw "No se generó dist/codeinwsetup.exe" }
           if ((Get-Item "dist/codeinwsetup.exe").Length -lt 5000000) { throw "codeinwsetup.exe es demasiado pequeño" }
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload release executables
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ steps.ver.outputs.tag }}
-          name: ${{ steps.ver.outputs.tag }}
-          files: |
+          name: codeinw-release
+          path: |
             dist/codeinw.exe
             dist/codeinwsetup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release executables
+        uses: actions/download-artifact@v4
+        with:
+          name: codeinw-release
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.build.outputs.release_tag }}
+          name: ${{ needs.build.outputs.release_tag }}
+          files: |
+            release-assets/codeinw.exe
+            release-assets/codeinwsetup.exe
           generate_release_notes: true
           fail_on_unmatched_files: true
           make_latest: true
