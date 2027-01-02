@@ -857,8 +857,7 @@ def main():
             except Exception as exc:
                 root = tk.Tk()
                 root.withdraw()
-                messagebox.showerror("codeinw", "No se pudo iniciar el desinstalador:
-" + str(exc))
+                messagebox.showerror("codeinw", "No se pudo iniciar el desinstalador:\n" + str(exc))
                 return 1
         Uninstaller().mainloop()
     elif len(sys.argv) >= 2 and sys.argv[1] == "--uninstall-ui":
