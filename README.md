@@ -1,36 +1,31 @@
-# codeinw_mod — estructura modular
+# codeinw_mod — aplicación y distribución
 
-## Layout
+## Distribución para usuarios
 
-```
-codeinw_mod/
-├── app.py                 # Entry point (completo, listo para correr)
-├── core/
-│   ├── state.py           # Todo el estado global / flags
-│   ├── storage.py         # known_tokens, hardban JSON, backups HTML
-│   ├── tokens.py          # validate token + nitro days
-│   └── ui_bridge.py       # ui_log, toasts, tasks UI
-├── workers/
-│   ├── session.py         # (placeholder / session helpers)
-│   ├── caga_palos.py      # Worker Caga Palos
-│   ├── hardban.py         # Worker HardBan loop
-│   ├── voice.py           # Elevator, pingpong, farm VC, stalker poll
-│   ├── dms.py             # clear_dm_channel + backups
-│   └── spotify.py         # Spotify local SMTC / window title
-└── web/
-    ├── index.html
-    ├── css/ base.css, dock.css
-    ├── js/  core.js, loader.js
-    └── tabs/  *.html + *.js por pestaña
-```
+Cada Release publicará dos ejecutables:
 
-## Cómo usar
+- **codeinw.exe**: aplicación final. No necesita Python ni el repositorio.
+- **codeinwsetup.exe**: instalador que descarga la última versión de codeinw.exe, comprueba el tamaño y el SHA-256 cuando GitHub proporciona el digest, y la instala en la carpeta elegida.
 
-- **Correr ahora:** `python app.py` (usa el código completo original).
-- **Refactor gradual:** ve moviendo métodos de `Api` en `app.py` a workers y deja que importen de `core.state`.
+El instalador comprueba Microsoft Edge WebView2 Runtime. Si falta, descarga e inicia el bootstrapper oficial de Microsoft en modo silencioso. No requiere Python ni herramientas de desarrollo. Se necesita Internet durante la instalación.
 
-## Notas
+Ubicación predeterminada: %LOCALAPPDATA%\Programs\codeinw\codeinw.exe
 
-Los módulos en `core/` y `workers/` ya tienen la lógica extraída y lista.
-`app.py` se dejó completo para que no se rompa nada al migrar.
-El HTML se modulariza en `web/` (siguiente paso).
+El instalador no copia sesiones, tokens ni preferencias del equipo donde se compiló. Los datos de usuario quedan separados del ejecutable.
+
+## Compilación local para desarrolladores
+
+Ejecuta build.bat desde Windows para generar:
+
+- dist\codeinw.exe
+- dist\codeinwsetup.exe
+
+La compilación requiere Python y las dependencias del proyecto. Los usuarios finales deben descargar codeinwsetup.exe desde Releases, no compilar el repositorio.
+
+## Spotify
+
+La integración local de Windows (SMTC) puede leer título, artista, álbum, miniatura y datos de reproducción cuando Spotify Desktop expone esos metadatos al sistema. La integración OAuth de Spotify Web API es opcional y aporta información/control adicional; cada usuario autoriza su propia cuenta en su PC. El Client ID es un identificador público de aplicación, no un token de sesión ni un Client Secret.
+
+## Estructura
+
+La aplicación usa app.py, core/, workers/, parts/ y los recursos de web/. GitHub Actions valida módulos Python y JavaScript, compila ambos ejecutables y los adjunta a una Release.

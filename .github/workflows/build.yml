@@ -40,7 +40,7 @@ jobs:
         run: python validate_bundle.py
 
       - name: Validate Python modules
-        run: python -m compileall -q app.py core workers tools_extra.py updater.py validate_bundle.py
+        run: python -m compileall -q app.py core workers tools_extra.py updater.py validate_bundle.py setup.py
 
       - name: Validate frontend scripts
         shell: pwsh
@@ -86,18 +86,25 @@ jobs:
       - name: Build EXE
         run: pyinstaller --noconfirm --clean codeinw.spec
 
-      - name: Verify build output
+      - name: Build setup EXE
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name codeinwsetup --icon icon/app.ico setup.py
+
+      - name: Verify build outputs
         shell: pwsh
         run: |
           if (!(Test-Path "dist/codeinw.exe")) { throw "No se generó dist/codeinw.exe" }
-          if ((Get-Item "dist/codeinw.exe").Length -lt 5000000) { throw "El EXE generado es demasiado pequeño" }
+          if ((Get-Item "dist/codeinw.exe").Length -lt 5000000) { throw "codeinw.exe es demasiado pequeño" }
+          if (!(Test-Path "dist/codeinwsetup.exe")) { throw "No se generó dist/codeinwsetup.exe" }
+          if ((Get-Item "dist/codeinwsetup.exe").Length -lt 5000000) { throw "codeinwsetup.exe es demasiado pequeño" }
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: ${{ steps.ver.outputs.tag }}
-          files: dist/codeinw.exe
+          files: |
+            dist/codeinw.exe
+            dist/codeinwsetup.exe
           generate_release_notes: true
           fail_on_unmatched_files: true
           make_latest: true
