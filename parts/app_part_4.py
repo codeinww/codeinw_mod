@@ -205,6 +205,12 @@
         except Exception as e:
             return {"helly": {"valid": False}, "clients": [], "backupRoot": "", "error": str(e)}
 
+    def patcher_download(self):
+        try:
+            return _patcher.download_hellyeah()
+        except Exception as e:
+            return {"valid": False, "error": str(e)}
+
     def patcher_open_backups(self):
         try:
             return _patcher.open_backups()
