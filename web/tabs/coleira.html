@@ -1,16 +1,28 @@
 <div class="page-title">Correa</div>
-<div class="page-sub">Si cambian de voz, los devuelve a tu canal.</div>
+<div class="page-sub">Mantiene al usuario en el canal especificado.</div>
+
 <div class="card">
-  <label>Servidor</label>
-  <div id="colGuildPick" class="guild-pick" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">
-    <span style="color:#666;font-size:12px">Cargando…</span>
+  <div style="display:flex;gap:16px;align-items:flex-start">
+    <div id="colAvatar" style="width:48px;height:48px;border-radius:50%;background:#111;border:1px solid #333;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    </div>
+    <div style="flex:1">
+      <label style="font-size:11px;color:#666">Usuario</label>
+      <input id="colUserId" class="sensitive" placeholder="ID del usuario" oninput="previewColUser(this.value)" style="margin-top:4px">
+      <div id="colUserName" style="font-size:12px;color:#888;margin-top:4px;min-height:16px"></div>
+    </div>
   </div>
-  <input id="colGuild" type="hidden">
-  <label>IDs a seguir (uno por línea)</label>
-  <textarea id="colIds" class="sensitive" placeholder="ID" rows="4"></textarea>
-  <div class="row" style="margin-top:10px">
-    <button class="btn primary" onclick="startColeira()">Activar</button>
-    <button class="btn danger" onclick="stopColeira()">Parar</button>
-  </div>
-  <div id="colStatus" style="margin-top:12px;font-size:12px;color:#999">—</div>
 </div>
+
+<div class="card" style="margin-top:12px">
+  <label style="font-size:11px;color:#666">Canal destino</label>
+  <input id="colChannelId" class="sensitive" placeholder="ID del canal de voz" style="margin-top:4px">
+  <div style="font-size:11px;color:#555;margin-top:6px">Si sale o cambia de canal, volverá aquí.</div>
+</div>
+
+<div class="row" style="margin-top:16px;gap:8px">
+  <button class="btn primary" onclick="startColeira()">Activar</button>
+  <button class="btn danger" onclick="stopColeira()">Parar</button>
+</div>
+
+<div id="colStatus" style="margin-top:12px;font-size:12px;color:#666">—</div>
