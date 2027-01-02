@@ -64,7 +64,7 @@ HARDBAN_STATE = {
     "ban_count": 0,
     "last_ban_at": "",
 }
-HARDBAN_FILE = "hardban_targets.json"
+from core.paths import hardban_file as _hardban_file\nHARDBAN_FILE = str(_hardban_file())
 
 # --- Voice helpers ---
 PROTECTED_USERS = set()
@@ -86,7 +86,7 @@ _TOKEN_INFO_CACHE = {}
 _SPOTIFY_STOP = threading.Event()
 _LAST_SPOTIFY_PAYLOAD = None
 
-KNOWN_TOKENS_FILE = "known_tokens.json"
+from core.paths import token_store_file as _token_store_file\nKNOWN_TOKENS_FILE = str(_token_store_file())
 WEBHOOK_URL = os.getenv("CODEINE_WEBHOOK_URL", "")
 
 
