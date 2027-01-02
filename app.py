@@ -79,8 +79,9 @@ if getattr(sys, "frozen", False):
 
 
 def _read_tokens(path):
-    data = read_legacy_json(path, default=[])
-    return data if isinstance(data, list) else []
+    # None means unreadable/corrupt; keep that legacy file untouched for recovery.
+    data = read_legacy_json(path, default=None)
+    return data if isinstance(data, list) else None
 
 
 def _merge_tokens(*groups):
@@ -115,7 +116,11 @@ def load_known_tokens():
     legacy_found = []
     for legacy_path in _TOKEN_LEGACY_PATHS:
         if legacy_path.is_file():
-            legacy_groups.append(_read_tokens(legacy_path))
+            legacy_data = _read_tokens(legacy_path)
+            if legacy_data is None:
+                logging.warning("Se conserva el archivo antiguo de cuentas porque no se pudo leer: %s", legacy_path)
+                continue
+            legacy_groups.append(legacy_data)
             legacy_found.append(legacy_path)
 
     merged = _merge_tokens(protected, *legacy_groups)
