@@ -173,7 +173,7 @@
           pill.textContent = '—';
           pill.className = 'pill-mini';
         }
-        if (meta) meta.textContent = 'Sin hellyeah';
+        if (meta) meta.textContent = 'No instalados';
       }
       // post-update detect
       try {
@@ -220,3 +220,26 @@
     }
   }, 180000);
 })();
+
+  window.patchDownload = async function() {
+    const btn = $('patchDownloadBtn');
+    const meta = $('patchHellyMeta');
+    if (btn) btn.disabled = true;
+    if (meta) meta.textContent = 'Descargando…';
+    log('Descargando módulos…');
+    try {
+      const res = await api('patcher_download');
+      if (res && res.valid) {
+        if (meta) meta.textContent = res.files + ' archivos';
+        log('Módulos descargados');
+        await window.patchRefresh(false);
+      } else {
+        if (meta) meta.textContent = res.error || 'Error';
+        log('Error: ' + (res.error || 'desconocido'));
+      }
+    } catch (e) {
+      if (meta) meta.textContent = 'Error';
+      log('Error: ' + e);
+    }
+    if (btn) btn.disabled = false;
+  };
