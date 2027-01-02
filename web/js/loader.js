@@ -18,18 +18,17 @@ async function loadTab(rawName) {
       const fetchTimer = setTimeout(() => {
         if (controller) controller.abort();
       }, 12000);
-      let response;
+      let markup;
       try {
-        response = await fetch("tabs/" + encodeURIComponent(name) + ".html", {
+        const response = await fetch("tabs/" + encodeURIComponent(name) + ".html", {
           cache: "no-store",
           ...(controller ? { signal: controller.signal } : {})
         });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        markup = await response.text();
       } finally {
         clearTimeout(fetchTimer);
       }
-      if (!response.ok) throw new Error("HTTP " + response.status);
-
-      const markup = await response.text();
       if (!host.isConnected) return false;
       host.innerHTML = markup;
       host.dataset.loaded = "1";
