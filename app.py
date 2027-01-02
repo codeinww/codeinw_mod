@@ -143,7 +143,9 @@ def save_known_tokens(tokens_list):
 
 # Bring forward old relative data before any feature reads it. The canonical
 # destination is always under the current Windows user's profile, never _MEIPASS.
-_legacy_roots = [_ROOT, Path(sys.executable).resolve().parent]
+_legacy_roots = [_ROOT]
+if getattr(sys, "frozen", False):
+    _legacy_roots.append(Path(sys.executable).resolve().parent)
 _legacy_roots = list(dict.fromkeys(p.resolve() for p in _legacy_roots))
 _migrate_legacy_file(_hardban_file(), [root / "hardban_targets.json" for root in _legacy_roots])
 _migrate_legacy_directory(_backups_dir(), [root / "backups" for root in _legacy_roots])
