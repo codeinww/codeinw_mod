@@ -184,121 +184,47 @@
   }
 
   let tabSwitchSequence = 0;
-  let pendingTabExitAnimation = null;
-  let pendingTabExitElement = null;
 
-  function pageMotionEnabled() {
-    const root = document.documentElement;
-    if (root.classList.contains('micro-anim-off') ||
-        root.classList.contains('no-tab-anim') ||
-        root.classList.contains('cw-motion-pages-off')) return false;
-    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
+  // Use CSS for the page entrance. Avoid the Web Animations API here: some
+  // embedded WebView2 sessions can leave animation promises pending while the
+  // window changes focus, which makes navigation feel frozen.
+  async function doSwitchTab(rawName) {
+    const name = String(rawName || "");
+    if (!/^[a-z0-9_-]+$/i.test(name)) return false;
+    const host = document.getElementById("tab-" + name);
+    if (!host) return false;
 
-  function cancelPendingTabExit() {
-    if (pendingTabExitAnimation) {
-      try { pendingTabExitAnimation.cancel(); } catch (_) {}
-      pendingTabExitAnimation = null;
-    }
-    if (pendingTabExitElement) {
-      pendingTabExitElement.classList.remove('is-leaving');
-      pendingTabExitElement = null;
-    }
-  }
-
-  async function doSwitchTab(name) {
     const sequence = ++tabSwitchSequence;
-    const host = document.getElementById('tab-' + name);
-
-    // A newer choice takes ownership of any outgoing-page animation.
-    cancelPendingTabExit();
-
-    const previous = document.querySelector('.content > .tab.active') ||
-      document.querySelector('.tab.active');
+    const previous = document.querySelector(".content > .tab.active") ||
+      document.querySelector(".tab.active");
     const nav = document.querySelector('.nav-item[data-tab="' + name + '"]');
-    document.querySelectorAll('.nav-item').forEach((item) => {
-      item.classList.toggle('active', item === nav);
+
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      item.classList.toggle("active", item === nav);
     });
-    scheduleRailIndicator(previous === host ? false : true);
-
-    // Re-selecting the current page should not replay its entrance animation.
-    if (previous && previous === host) {
-      try {
-        if (typeof loadTab === 'function') await loadTab(name);
-      } catch (error) {
-        console.warn('[navigation] tab load failed:', name, error);
-      }
-      return sequence === tabSwitchSequence;
-    }
-
-    // Fade the outgoing view very briefly before handing the content area over.
-    // The sidebar selection updates immediately and never joins this animation.
-    if (previous && host && pageMotionEnabled() && typeof previous.animate === 'function') {
-      let exit = null;
-      try {
-        const computed = window.getComputedStyle(previous);
-        const opacity = Number.parseFloat(computed.opacity);
-        const transform = computed.transform === 'none'
-          ? 'translate3d(0, 0, 0)'
-          : computed.transform;
-        previous.classList.add('is-leaving');
-        exit = previous.animate([
-          { opacity: Number.isFinite(opacity) ? opacity : 1, transform },
-          { opacity: .78, transform: 'translate3d(0, -2px, 0)' }
-        ], {
-          duration: 92,
-          easing: 'cubic-bezier(.42, 0, .78, .28)',
-          fill: 'forwards'
-        });
-      } catch (error) {
-        previous.classList.remove('is-leaving');
-        console.warn('[navigation] outgoing transition skipped:', error);
-      }
-      if (exit) {
-        pendingTabExitAnimation = exit;
-        pendingTabExitElement = previous;
-        // Some embedded WebViews can leave Animation.finished pending when
-        // a window loses focus during the transition. Never let that stall nav.
-        try {
-          await Promise.race([
-            exit.finished.then(() => true, () => true),
-            new Promise((resolve) => setTimeout(() => resolve(false), 220))
-          ]);
-        } catch (_) {}
-        if (sequence !== tabSwitchSequence) return false;
-        if (pendingTabExitAnimation === exit) {
-          pendingTabExitAnimation = null;
-          pendingTabExitElement = null;
-        }
-        previous.classList.remove('is-leaving', 'active');
-        try { exit.cancel(); } catch (_) {}
-      } else {
-        previous.classList.remove('is-leaving', 'active');
-      }
-    } else if (previous) {
-      previous.classList.remove('is-leaving', 'active');
-    }
-
-    // A slow exit from an earlier click must never replace a newer selection.
-    if (sequence !== tabSwitchSequence) return false;
-    document.querySelectorAll('.tab').forEach((tab) => {
-      if (tab !== host) tab.classList.remove('active', 'is-leaving');
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.classList.toggle("active", tab === host);
+      tab.classList.remove("is-leaving");
     });
-    if (host) host.classList.add('active');
+    scheduleRailIndicator(previous !== host);
 
     try {
-      if (typeof loadTab === 'function') await loadTab(name);
+      if (typeof loadTab === "function") {
+        await loadTab(name);
+      }
     } catch (error) {
-      console.warn('[navigation] tab load failed:', name, error);
+      console.warn("[navigation] tab load failed:", name, error);
     }
-    // A slower previous load must never steal focus from the tab chosen later.
+
+    // An older load may finish after a newer click. It can populate its own
+    // panel, but it must never restore itself as the selected page.
     if (sequence !== tabSwitchSequence) return false;
-    document.querySelectorAll('.tab').forEach((tab) => {
-      tab.classList.toggle('active', tab.id === 'tab-' + name);
-      if (tab.id !== 'tab-' + name) tab.classList.remove('is-leaving');
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.classList.toggle("active", tab === host);
+      tab.classList.remove("is-leaving");
     });
-    document.querySelectorAll('.nav-item').forEach((item) => {
-      item.classList.toggle('active', item.getAttribute('data-tab') === name);
+    document.querySelectorAll(".nav-item").forEach((item) => {
+      item.classList.toggle("active", item.getAttribute("data-tab") === name);
     });
     scheduleRailIndicator(false);
     return true;
