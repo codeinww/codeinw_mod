@@ -296,8 +296,14 @@ return "ok"
                     api_st = _SPOTIFY_WEB.playback()
                 except Exception:
                     api_st = None
-            local = get_local_spotify_state() or {}
-            if api_st and (api_st.get("track") or api_st.get("title")):
+            has_api_track = bool(api_st and (api_st.get("track") or api_st.get("title")))
+            # Avoid a second Windows SMTC/COM query on every UI poll while the
+            # Spotify API already confirms active playback. Only consult local
+            # playback when the API has no current track or reports paused.
+            local = {}
+            if not has_api_track or not api_st.get("playing"):
+                local = get_local_spotify_state() or {}
+            if has_api_track:
                 # normalize keys for UI
                 out = {
                     "listening": True,
