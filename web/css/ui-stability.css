@@ -1,0 +1,60 @@
+/* Calm, lightweight loading feedback for lazy-loaded sections. */
+.tab-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 280px;
+  padding: 32px 20px;
+  color: var(--text-dim, rgba(255,255,255,.48));
+  text-align: center;
+}
+.tab-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255,255,255,.11);
+  border-top-color: rgba(255,255,255,.82);
+  border-radius: 50%;
+  animation: cw-tab-spinner .8s linear infinite;
+}
+.tab-loading-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tab-loading-copy strong {
+  color: var(--text, rgba(255,255,255,.84));
+  font-size: 12px;
+  font-weight: 600;
+}
+.tab-loading-copy span {
+  color: var(--text-dim, rgba(255,255,255,.38));
+  font-size: 10px;
+}
+.tab-loading-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(56px, 88px));
+  gap: 7px;
+  width: min(100%, 278px);
+  margin-top: 9px;
+}
+.tab-loading-skeleton i {
+  display: block;
+  height: 34px;
+  border: 1px solid rgba(255,255,255,.045);
+  border-radius: 9px;
+  background: linear-gradient(100deg, rgba(255,255,255,.025) 25%, rgba(255,255,255,.065) 42%, rgba(255,255,255,.025) 60%);
+  background-size: 220% 100%;
+  animation: cw-tab-shimmer 1.6s ease-in-out infinite;
+}
+.tab-loading-skeleton i:nth-child(2) { animation-delay: 100ms; }
+.tab-loading-skeleton i:nth-child(3) { animation-delay: 200ms; }
+@keyframes cw-tab-spinner { to { transform: rotate(360deg); } }
+@keyframes cw-tab-shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tab-loading-spinner,
+  .tab-loading-skeleton i { animation: none !important; }
+}
+html.micro-anim-off .tab-loading-spinner,
+html.micro-anim-off .tab-loading-skeleton i { animation: none !important; }
