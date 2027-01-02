@@ -4,25 +4,33 @@ import os
 import html
 from datetime import datetime, timezone
 
-from core.state import KNOWN_TOKENS_FILE, HARDBAN_FILE
+from pathlib import Path
+
+from core.paths import hardban_file, migrate_legacy_file, roaming_root, token_store_file
+from core.secure_store import load_protected_json, save_protected_json
+
+KNOWN_TOKENS_FILE = token_store_file()
+HARDBAN_FILE = hardban_file()
 
 
 def load_known_tokens():
+    legacy_paths = [
+        roaming_root() / "codeinw" / "known_tokens.json",
+        Path.cwd() / "known_tokens.json",
+    ]
     try:
-        if os.path.exists(KNOWN_TOKENS_FILE):
-            with open(KNOWN_TOKENS_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, list):
-                return data
+        data = load_protected_json(KNOWN_TOKENS_FILE, default=[], legacy_paths=legacy_paths)
+        return data if isinstance(data, list) else []
     except Exception:
-        pass
-    return []
+        return []
 
 
 def save_known_tokens(tokens_list):
     try:
-        with open(KNOWN_TOKENS_FILE, "w", encoding="utf-8") as f:
-            json.dump(tokens_list, f, indent=2, ensure_ascii=False)
+        save_protected_json(
+            KNOWN_TOKENS_FILE,
+            tokens_list if isinstance(tokens_list, list) else [],
+        )
     except Exception:
         pass
 
@@ -55,10 +63,10 @@ def remove_known_token(token_str):
 
 
 def load_hardban_targets():
+    migrate_legacy_file(HARDBAN_FILE, [Path.cwd() / "hardban_targets.json"])
     try:
-        if os.path.exists(HARDBAN_FILE):
-            with open(HARDBAN_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
+        if HARDBAN_FILE.is_file():
+            data = json.loads(HARDBAN_FILE.read_text(encoding="utf-8"))
             if isinstance(data, list):
                 return [str(x).strip() for x in data if str(x).strip().isdigit()]
     except Exception:
@@ -75,8 +83,10 @@ def save_hardban_targets(ids):
             seen.add(s)
             clean.append(s)
     try:
-        with open(HARDBAN_FILE, "w", encoding="utf-8") as f:
-            json.dump(clean, f, indent=2, ensure_ascii=False)
+        HARDBAN_FILE.parent.mkdir(parents=True, exist_ok=True)
+        temporary = HARDBAN_FILE.with_name(HARDBAN_FILE.name + ".tmp")
+        temporary.write_text(json.dumps(clean, indent=2), encoding="utf-8")
+        os.replace(temporary, HARDBAN_FILE)
     except Exception:
         pass
     return clean
