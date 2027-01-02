@@ -113,16 +113,24 @@ def migrate_legacy_file(target: Path, sources, *, remove_source: bool = False) -
 
 
 def migrate_legacy_directory(target: Path, sources) -> int:
-    """Copy legacy data folders into the canonical location, preserving source on error."""
+    """Copy legacy data folders without overwriting files already in user storage."""
     target = Path(target)
     copied = 0
+
+    def copy_if_missing(source_file, target_file):
+        # This migration may run at every launch while old folders are retained.
+        # Keep the current destination version when a same-named file already exists.
+        if Path(target_file).exists():
+            return target_file
+        return shutil.copy2(source_file, target_file)
+
     for source in sources:
         source = Path(source)
         try:
             if not source.is_dir() or source.resolve() == target.resolve():
                 continue
             target.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(source, target, dirs_exist_ok=True)
+            shutil.copytree(source, target, dirs_exist_ok=True, copy_function=copy_if_missing)
             copied += 1
         except OSError:
             continue
