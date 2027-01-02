@@ -200,7 +200,7 @@ class Api:
             return 'ok'
         except Exception as e: return f'Error: {e}'
     def obtener_ruta_backups(self):
-        path = os.path.abspath('backups'); os.makedirs(path, exist_ok=True)
+        path = str(backups_dir()); os.makedirs(path, exist_ok=True)
         return path
     def listar_cuentas_guardadas(self):
         known = load_known_tokens()
