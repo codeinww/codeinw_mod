@@ -150,6 +150,10 @@ _legacy_roots = list(dict.fromkeys(p.resolve() for p in _legacy_roots))
 _migrate_legacy_file(_hardban_file(), [root / "hardban_targets.json" for root in _legacy_roots])
 _migrate_legacy_directory(_backups_dir(), [root / "backups" for root in _legacy_roots])
 _migrate_legacy_directory(_scraped_dir(), [root / "scraped" for root in _legacy_roots])
+_migrate_legacy_directory(
+    _user_avatar_cache_dir(),
+    [_app_data_dir() / "avatar_cache", *[root / "data" / "avatar_cache" for root in _legacy_roots]],
+)
 
 _ns["load_known_tokens"] = load_known_tokens
 _ns["save_known_tokens"] = save_known_tokens
