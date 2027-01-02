@@ -82,14 +82,14 @@
                         except Exception: pass
                     remove_task('cloner'); return f"Clonación completa de '{sg.name}' finalizada"
                 elif op == 'backup_guild_json' and g:
-                    os.makedirs('backups', exist_ok=True)
+                    os.makedirs(str(backups_dir()), exist_ok=True)
                     data = {'name':g.name,'roles':[{'name':r.name,'color':r.colour.value,'hoist':r.hoist} for r in g.roles if not r.is_default()],'categories':[c.name for c in g.categories],'channels':[{'name':c.name,'type':'voice' if isinstance(c, discord.VoiceChannel) else 'text','category':c.category.name if c.category else None} for c in g.channels if not isinstance(c, discord.CategoryChannel)]}
-                    p = os.path.join('backups', f'guild_{g.id}_{int(time.time())}.json')
+                    p = os.path.join(str(backups_dir()), f'guild_{g.id}_{int(time.time())}.json')
                     with open(p,'w',encoding='utf-8') as f: json.dump(data, f, indent=2, ensure_ascii=False)
                     return f'Estructura exportada en ./{p}'
                 elif op == 'scrape_icons' and g:
                     CANCEL_BATCH_FLAG = False
-                    folder = os.path.join('scraped', f'{g.id}'); os.makedirs(folder, exist_ok=True); sv = 0
+                    folder = os.path.join(str(scraped_dir()), f'{g.id}'); os.makedirs(folder, exist_ok=True); sv = 0
                     if g.icon:
                         try: await g.icon.save(os.path.join(folder,'server_icon.png')); sv += 1
                         except Exception: pass
