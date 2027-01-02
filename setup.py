@@ -14,7 +14,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from urllib.request import Request, urlopen
 
-from installer_support import preserve_legacy_install_data
+from installer_support import preserve_legacy_install_data, validate_install_target
 
 REPO = "codeinww/codeinw_mod"
 RELEASE_API = "https://api.github.com/repos/" + REPO + "/releases/latest"
@@ -329,6 +329,12 @@ def run_uninstall_worker(install_dir, result_file):
     result_file = Path(result_file)
     result = {"ok": False, "message": "No se pudo completar la desinstalación."}
     try:
+        install_dir = validate_install_target(
+            install_dir,
+            [roaming_root() / APP_NAME, local_root() / APP_NAME],
+        )
+        if app_is_running():
+            raise RuntimeError("Cierra codeinw antes de desinstalar.")
         # Older releases sometimes kept user files beside the EXE. Copy them
         # into the stable profile folders before removing the installation.
         preserve_legacy_install_data(
@@ -336,10 +342,10 @@ def run_uninstall_worker(install_dir, result_file):
             roaming_root() / APP_NAME,
             local_root() / APP_NAME,
         )
-        remove_shortcuts()
-        unregister_install()
         try:
             shutil.rmtree(install_dir)
+            remove_shortcuts()
+            unregister_install()
             result = {
                 "ok": True,
                 "message": "codeinw se desinstaló. Tus sesiones, preferencias y backups se conservaron.",
@@ -353,6 +359,8 @@ def run_uninstall_worker(install_dir, result_file):
                 if schedule_delete(install_dir):
                     scheduled += 1
             if scheduled:
+                remove_shortcuts()
+                unregister_install()
                 result = {
                     "ok": True,
                     "message": "La desinstalación quedó programada para completarse al reiniciar. Tus datos se conservaron.",
@@ -550,21 +558,26 @@ class Setup(tk.Tk):
         if not raw_path:
             messagebox.showerror("codeinw", "Selecciona una carpeta de instalación.")
             return
-        target_dir = Path(raw_path).expanduser()
         try:
-            if target_dir.resolve() == Path(target_dir.anchor).resolve():
-                raise ValueError("No se puede instalar directamente en la raíz de una unidad.")
-        except OSError:
-            pass
+            target_dir = validate_install_target(
+                Path(raw_path).expanduser(),
+                [roaming_root() / APP_NAME, local_root() / APP_NAME],
+            )
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Ubicación no válida", str(exc))
+            return
+        desktop_enabled = bool(self.desktop_shortcut.get())
 
         self.busy = True
         self.install_btn.configure(state="disabled", text="Preparando…")
         self.entry.configure(state="disabled")
         self.browse_btn.configure(state="disabled")
         self.progress.configure(value=0)
-        threading.Thread(target=self.worker, args=(target_dir,), daemon=True).start()
+        threading.Thread(
+            target=self.worker, args=(target_dir, desktop_enabled), daemon=True
+        ).start()
 
-    def worker(self, target_dir):
+    def worker(self, target_dir, desktop_enabled):
         temp_app = None
         backup_app = None
         try:
@@ -639,7 +652,7 @@ class Setup(tk.Tk):
                 has_uninstaller = False
                 warnings.append("No se pudo actualizar el desinstalador: " + str(exc))
             if has_uninstaller:
-                warnings.extend(create_shortcuts(target_dir, self.desktop_shortcut.get()))
+                warnings.extend(create_shortcuts(target_dir, desktop_enabled))
                 try:
                     register_install(target_dir, release.get("tag_name") or "latest")
                 except Exception as exc:
@@ -650,7 +663,7 @@ class Setup(tk.Tk):
                 target_dir,
                 release.get("tag_name") or "latest",
                 release.get("html_url") or "",
-                self.desktop_shortcut.get(),
+                desktop_enabled,
             )
             self.exe_path = final_path
             self.ui(self.complete, release.get("tag_name") or "última versión", warnings)
