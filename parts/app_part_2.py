@@ -321,7 +321,7 @@ async def stalker_polling_worker(gen: int):
 async def clear_dm_channel(channel, delay_sec, do_backup, keyword_filter='', html_backup=False):
     global CANCEL_BATCH_FLAG, PAUSE_DM_FLAG
     deleted = 0; media = 0; bl = []; bh = []; td = []
-    base = os.path.join('backups', f'dm_{channel.id}_{int(time.time())}')
+    base = os.path.join(str(backups_dir()), f'dm_{channel.id}_{int(time.time())}')
     media_folder = os.path.join(base, 'media')
     if do_backup: os.makedirs(media_folder, exist_ok=True)
     elif html_backup: os.makedirs(base, exist_ok=True)
