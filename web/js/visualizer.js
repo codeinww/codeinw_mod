@@ -11,8 +11,9 @@
   if (!tctx) { try { tctx = trail.getContext("2d"); } catch (_) {} }
 
   let active = false, levels = [0,0,0], stereo = 0, busy = false;
-  let spotifyPlaying = false, statePollBusy = false, transitionId = 0, drawFrame = null;
-  let phase = 0, last = 0, prevMode = null;
+  let spotifyPlaying = false, transitionId = 0, drawFrame = null;
+  let phase = 0, last = 0, lastRenderAt = 0, prevMode = null;
+  const renderInterval = 1000 / 30;
 
   function setStatus(message, error = false) {
     const el = document.getElementById("musicVizStatus");
@@ -130,8 +131,13 @@
     drawFrame = null;
     if (!active || !cfg.enabled) return;
 
+    if (lastRenderAt && now - lastRenderAt < renderInterval) {
+      drawFrame = requestAnimationFrame(draw);
+      return;
+    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
+    lastRenderAt = now;
     const w = innerWidth, h = innerHeight;
     const [bass, mid, high] = levels.map(v => Math.min(2, Math.max(0, v * cfg.react)));
     const rgb = hex(cfg.color);
@@ -194,6 +200,8 @@
   function stopDrawLoop() {
     if (drawFrame !== null) cancelAnimationFrame(drawFrame);
     drawFrame = null;
+    last = 0;
+    lastRenderAt = 0;
     if (ctx) {
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -278,7 +286,7 @@
       }
     } catch (_) {}
     busy = false;
-  }, 65);
+  }, 100);
 
   // The backend exposes listening/track/title; it does not expose a found flag.
   function applySpotifyState(s) {
@@ -300,36 +308,8 @@
     applySpotifyState(s);
   };
 
-  async function pollSpotifyState() {
-    if (statePollBusy) return;
-    statePollBusy = true;
-    try {
-      const api = window.pywebview && window.pywebview.api;
-      if (api && api.spotify_state) {
-        const state = await api.spotify_state();
-        // Keep the player UI alive even if the first Python event was sent
-        // before the WebView finished loading. actualizar_spotify_ui is wrapped
-        // below so it also updates the visualizer's playback state.
-        if (state && typeof window.actualizar_spotify_ui === "function") {
-          window.actualizar_spotify_ui(state);
-        } else {
-          applySpotifyState(state);
-        }
-      }
-    } catch (error) {
-      setStatus("No se pudo leer el estado de Spotify", true);
-      console.warn("[visualizer] Spotify state poll failed:", error);
-    } finally {
-      statePollBusy = false;
-    }
-  }
-  const settingsHost = document.getElementById("tab-settings");
-  if (settingsHost && typeof MutationObserver === "function") {
-    const settingsObserver = new MutationObserver(() => {
-      if (settingsHost.querySelector("#setMusicOn")) syncMusicUi();
-    });
-    settingsObserver.observe(settingsHost, { childList: true, subtree: true });
-  }
-  setTimeout(() => { syncMusicUi(); pollSpotifyState(); }, 350);
-  setInterval(pollSpotifyState, 1000);
+  // The Python Spotify worker is the single state source. Avoid a second
+  // renderer-to-Python polling loop; actualizar_spotify_ui drives this module.
+  // settings.js calls syncMusicUi once its lazy-loaded controls are mounted.
+  setTimeout(syncMusicUi, 350);
 })();
