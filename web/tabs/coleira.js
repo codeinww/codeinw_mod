@@ -1,43 +1,54 @@
-async function loadColGuilds() {
-  const box = document.getElementById("colGuildPick");
-  if (!box) return;
-  try {
-    const list = await pyApi("list_guilds") || [];
-    if (!list.length) { box.innerHTML = '<span style="color:#666;font-size:12px">Sin servidores</span>'; return; }
-    box.innerHTML = "";
-    for (const g of list) {
-      const chip = document.createElement("div");
-      chip.className = "guild-chip";
-      chip.style.cssText = "display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0c0c0c;border:1px solid #252525;border-radius:999px;cursor:pointer;font-size:12px";
-      const icon = g.icon
-        ? '<img src="' + g.icon + '" style="width:18px;height:18px;border-radius:50%;object-fit:cover">'
-        : '<div style="width:18px;height:18px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:9px;color:#666">' + (g.name||"?").charAt(0) + '</div>';
-      chip.innerHTML = icon + '<span>' + (g.name || g.id) + '</span>';
-      chip.onclick = () => {
-        document.querySelectorAll(".guild-chip").forEach(c => c.style.borderColor = "#252525");
-        chip.style.borderColor = "#fff";
-        document.getElementById("colGuild").value = g.id;
-      };
-      box.appendChild(chip);
-    }
-  } catch (e) {
-    box.innerHTML = '<span style="color:#666;font-size:12px">Error</span>';
+let colPreviewTimer = null;
+
+async function previewColUser(uid) {
+  clearTimeout(colPreviewTimer);
+  const av = document.getElementById("colAvatar");
+  const name = document.getElementById("colUserName");
+  if (!uid || !/^\d{15,}$/.test(uid)) {
+    av.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+    name.textContent = "";
+    return;
   }
+  colPreviewTimer = setTimeout(async () => {
+    try {
+      const info = await pyApi("obtener_info_usuario", uid);
+      if (info && info.found) {
+        if (info.avatar_url) {
+          av.innerHTML = '<img src="' + info.avatar_url + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+        }
+        name.textContent = info.display_name || info.username || uid;
+      } else {
+        name.textContent = "No encontrado";
+      }
+    } catch (e) {
+      name.textContent = "";
+    }
+  }, 400);
 }
+
 async function startColeira() {
-  const ids = ((document.getElementById("colIds") || {}).value || "").split(/[\s,]+/).filter(Boolean);
-  const guild = (document.getElementById("colGuild") || {}).value || "";
+  const uid = (document.getElementById("colUserId") || {}).value || "";
+  const channel = (document.getElementById("colChannelId") || {}).value || "";
   const st = document.getElementById("colStatus");
+  if (!uid || !/^\d+$/.test(uid)) {
+    if (st) st.textContent = "ID de usuario inválido";
+    return;
+  }
+  if (!channel || !/^\d+$/.test(channel)) {
+    if (st) st.textContent = "ID de canal inválido";
+    return;
+  }
   if (st) st.textContent = "Activando…";
-  const r = await runCmd("autopull_start", JSON.stringify({ targets: ids, guild: guild }));
+  const r = await runCmd("autopull_start", JSON.stringify({ targets: [uid], channel: channel }));
   if (st) st.textContent = r || "Activa";
 }
+
 async function stopColeira() {
   const st = document.getElementById("colStatus");
   const r = await runCmd("autopull_stop");
   if (st) st.textContent = r || "Parada";
 }
+
+window.previewColUser = previewColUser;
 window.startColeira = startColeira;
 window.stopColeira = stopColeira;
-window.loadColGuilds = loadColGuilds;
-setTimeout(loadColGuilds, 400);
