@@ -263,28 +263,43 @@ def unregister_install():
         pass
 
 
-def remove_shortcuts():
+def remove_shortcuts(install_dir):
     programs = roaming_root() / "Microsoft" / "Windows" / "Start Menu" / "Programs"
     menu_dir = programs / START_MENU_DIR
     desktop_link = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop" / "codeinw.lnk"
+    desktop_owned = False
+    try:
+        state_path = Path(install_dir) / INSTALL_STATE
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        desktop_owned = bool(state.get("desktop_shortcut"))
+    except (OSError, ValueError, TypeError):
+        pass
     try:
         shutil.rmtree(menu_dir, ignore_errors=True)
     except OSError:
         pass
-    try:
-        desktop_link.unlink(missing_ok=True)
-    except OSError:
-        pass
+    if desktop_owned:
+        try:
+            desktop_link.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def write_install_state(install_dir, version, release_url, desktop_enabled):
     path = Path(install_dir) / INSTALL_STATE
+    previous_desktop_owned = False
+    try:
+        previous = json.loads(path.read_text(encoding="utf-8"))
+        previous_desktop_owned = bool(previous.get("desktop_shortcut"))
+    except (OSError, ValueError, TypeError):
+        pass
     payload = {
         "product": APP_NAME,
         "version": str(version or "latest"),
         "release_url": str(release_url or ""),
         "installed_at": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds"),
-        "desktop_shortcut": bool(desktop_enabled),
+        # Keep ownership when updating without recreating the optional shortcut.
+        "desktop_shortcut": bool(desktop_enabled or previous_desktop_owned),
     }
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -345,9 +360,9 @@ def run_uninstall_worker(install_dir, result_file):
             roaming_root() / APP_NAME,
             local_root() / APP_NAME,
         )
+        remove_shortcuts(install_dir)
         try:
             shutil.rmtree(install_dir)
-            remove_shortcuts()
             unregister_install()
             result = {
                 "ok": True,
@@ -362,7 +377,6 @@ def run_uninstall_worker(install_dir, result_file):
                 if schedule_delete(install_dir):
                     scheduled += 1
             if scheduled:
-                remove_shortcuts()
                 unregister_install()
                 result = {
                     "ok": True,
@@ -409,6 +423,7 @@ class Setup(tk.Tk):
 
         self._build_ui()
         self._refresh_mode()
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
 
     def _build_ui(self):
         background = "#050505"
@@ -536,6 +551,15 @@ class Setup(tk.Tk):
             self.install_btn.configure(text="Actualizar / reparar")
         else:
             self.install_btn.configure(text="Instalar codeinw")
+
+    def _on_close(self):
+        if self.busy:
+            messagebox.showwarning(
+                "Instalación en curso",
+                "No cierres el instalador mientras verifica o copia los archivos.",
+            )
+            return
+        self.destroy()
 
     def browse(self):
         chosen = filedialog.askdirectory(initialdir=self.folder.get())
@@ -669,12 +693,15 @@ class Setup(tk.Tk):
                     warnings.append("No se pudo registrar la desinstalación en Windows: " + str(exc))
             elif not getattr(sys, "frozen", False):
                 warnings.append("Ejecutaste el instalador desde Python; el desinstalador se añadirá al usar el instalador EXE.")
-            write_install_state(
-                target_dir,
-                release.get("tag_name") or "latest",
-                release.get("html_url") or "",
-                desktop_enabled,
-            )
+            try:
+                write_install_state(
+                    target_dir,
+                    release.get("tag_name") or "latest",
+                    release.get("html_url") or "",
+                    desktop_enabled,
+                )
+            except Exception as exc:
+                warnings.append("No se pudo guardar el registro local de instalación: " + str(exc))
             self.exe_path = final_path
             self.ui(self.complete, release.get("tag_name") or "última versión", warnings)
         except Exception as exc:
