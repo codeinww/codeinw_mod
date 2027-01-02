@@ -39,12 +39,22 @@ def _base_dir() -> Path:
 
 
 def _paths():
-    appdata = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
-    local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
-    temp = Path(os.environ.get("TEMP", "/tmp"))
-    config = appdata / "DiscordVoiceManager"
-    config.mkdir(parents=True, exist_ok=True)
-    backup_root = local / "DiscordVoiceManager" / "backups"
+    from core.paths import (
+        local_root,
+        migrate_legacy_directory,
+        patcher_backup_dir,
+        patcher_config_dir,
+        roaming_root,
+    )
+    appdata = roaming_root()
+    local = local_root()
+    temp = Path(os.environ.get("TEMP", str(Path.home() / "AppData/Local/Temp")))
+    config = patcher_config_dir()
+    migrate_legacy_directory(
+        config / "hellyeah",
+        [appdata / "DiscordVoiceManager" / "hellyeah"],
+    )
+    backup_root = patcher_backup_dir()
     return {
         "base": _base_dir(),
         "appdata": appdata,
