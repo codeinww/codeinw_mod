@@ -9,6 +9,7 @@ import discord
 
 from core import state
 from core.storage import guardar_backup_html, format_eta
+from core.paths import backups_dir
 from core.ui_bridge import ui_log, ui_push_event, notify_rate_limit, sync_tasks_ui
 
 
@@ -18,7 +19,7 @@ async def clear_dm_channel(channel, delay_sec, do_backup, keyword_filter='', htm
     bl = []
     bh = []
     td = []
-    base = os.path.join('backups', f'dm_{channel.id}_{int(time.time())}')
+    base = os.path.join(str(backups_dir()), f'dm_{channel.id}_{int(time.time())}')
     media_folder = os.path.join(base, 'media')
     if do_backup:
         os.makedirs(media_folder, exist_ok=True)
