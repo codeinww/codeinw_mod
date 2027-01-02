@@ -56,3 +56,22 @@ def preserve_legacy_install_data(install_dir, roaming_dir, local_dir):
     for source, destination in directory_map:
         copied.extend(_copy_missing_tree(source, destination))
     return copied
+
+
+def validate_install_target(target_dir, protected_dirs):
+    """Reject install locations that overlap persistent user-data directories."""
+    target = Path(target_dir).expanduser().resolve()
+    for protected in protected_dirs:
+        data_dir = Path(protected).expanduser().resolve()
+        if (
+            target == data_dir
+            or target.is_relative_to(data_dir)
+            or data_dir.is_relative_to(target)
+        ):
+            raise ValueError(
+                "La carpeta de instalación se cruza con un directorio de datos personales: "
+                + str(data_dir)
+            )
+    if target == Path(target.anchor).resolve():
+        raise ValueError("No se puede instalar directamente en la raíz de una unidad.")
+    return target
