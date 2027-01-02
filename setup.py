@@ -319,7 +319,10 @@ def schedule_delete(path):
     if sys.platform != "win32":
         return False
     try:
-        return bool(ctypes.windll.kernel32.MoveFileExW(str(path), None, 4))
+        move_file = ctypes.WinDLL("kernel32", use_last_error=True).MoveFileExW
+        move_file.argtypes = (ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint32)
+        move_file.restype = ctypes.c_bool
+        return bool(move_file(os.fspath(path), None, 0x4))
     except Exception:
         return False
 
