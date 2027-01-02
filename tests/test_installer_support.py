@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from installer_support import preserve_legacy_install_data
+from installer_support import preserve_legacy_install_data, validate_install_target
 
 
 class InstallerDataPreservationTests(unittest.TestCase):
@@ -25,6 +25,23 @@ class InstallerDataPreservationTests(unittest.TestCase):
             self.assertEqual((roaming / "backups" / "dm.json").read_text(encoding="utf-8"), "backup")
             self.assertEqual((local / "avatar_cache" / "avatar.png").read_bytes(), b"avatar")
             self.assertTrue((install / "known_tokens.json").exists())
+
+    def test_rejects_install_paths_that_overlap_user_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "profile" / "codeinw"
+            data.mkdir(parents=True)
+            for unsafe in (data, data / "install", data.parent):
+                with self.subTest(path=unsafe):
+                    with self.assertRaises(ValueError):
+                        validate_install_target(unsafe, [data])
+
+    def test_accepts_normal_program_install_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "profile" / "codeinw"
+            install = root / "programs" / "codeinw"
+            self.assertEqual(validate_install_target(install, [data]), install.resolve())
 
     def test_never_overwrites_newer_user_data(self):
         with tempfile.TemporaryDirectory() as temp:
