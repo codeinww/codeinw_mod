@@ -14,15 +14,15 @@
                         register_task('afk','Auto-Responder AFK', AFK_STATE['message'][:40]); return 'Auto-Responder AFK activado'
                     remove_task('afk'); return 'Auto-Responder AFK desactivado'
                 elif op == 'backup_own_profile':
-                    os.makedirs('backups', exist_ok=True); ab = None
+                    os.makedirs(str(backups_dir()), exist_ok=True); ab = None
                     if bot.user.avatar:
                         try: ab = await bot.user.avatar.read()
                         except Exception: pass
                     if ab:
                         PROFILE_BACKUP['avatar_bytes'] = ab; PROFILE_BACKUP['saved_at'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                        ap = os.path.join('backups', f'profile_avatar_{bot.user.id}.png')
+                        ap = os.path.join(str(backups_dir()), f'profile_avatar_{bot.user.id}.png')
                         with open(ap,'wb') as f: f.write(ab)
-                        with open(os.path.join('backups', f'profile_meta_{bot.user.id}.json'),'w',encoding='utf-8') as f:
+                        with open(os.path.join(str(backups_dir()), f'profile_meta_{bot.user.id}.json'),'w',encoding='utf-8') as f:
                             json.dump({'id':str(bot.user.id),'username':str(bot.user),'avatar_url':PROFILE_BACKUP['avatar_url'],'banner_url':PROFILE_BACKUP['banner_url'],'saved_at':PROFILE_BACKUP['saved_at']}, f, indent=2, ensure_ascii=False)
                         return f'Backup de perfil guardado en ./backups/ ({PROFILE_BACKUP["saved_at"]})'
                     return 'No tienes avatar personalizado para respaldar'
@@ -31,8 +31,8 @@
                     if bot.user.avatar and not PROFILE_BACKUP.get('avatar_bytes'):
                         try:
                             ob = await bot.user.avatar.read(); PROFILE_BACKUP['avatar_bytes'] = ob
-                            os.makedirs('backups', exist_ok=True)
-                            with open(os.path.join('backups', f'profile_avatar_{bot.user.id}.png'),'wb') as f: f.write(ob)
+                            os.makedirs(str(backups_dir()), exist_ok=True)
+                            with open(os.path.join(str(backups_dir()), f'profile_avatar_{bot.user.id}.png'),'wb') as f: f.write(ob)
                             ui_log('Auto-backup del perfil original guardado en ./backups/')
                         except Exception: pass
                     u = await bot.fetch_user(uid)
@@ -55,15 +55,15 @@
                         await bot.user.edit(avatar=rb); return 'Avatar original restablecido'
                     except Exception as e: return f'Error restableciendo avatar: {e}'
                 elif op == 'export_data' and extra:
-                    os.makedirs('backups', exist_ok=True); ts = int(time.time())
+                    os.makedirs(str(backups_dir()), exist_ok=True); ts = int(time.time())
                     if extra == 'friends':
                         fr = [{'id':str(f.id),'username':str(f)} for f in getattr(bot,'friends',[])]
-                        p = os.path.join('backups', f'amigos_{ts}.json')
+                        p = os.path.join(str(backups_dir()), f'amigos_{ts}.json')
                         with open(p,'w',encoding='utf-8') as f: json.dump(fr, f, indent=2, ensure_ascii=False)
                         return f'Exportados {len(fr)} amigos en ./{p}'
                     elif extra == 'guilds':
                         gs = [{'id':str(gx.id),'name':gx.name,'members':getattr(gx,'member_count',0)} for gx in bot.guilds]
-                        p = os.path.join('backups', f'servidores_{ts}.json')
+                        p = os.path.join(str(backups_dir()), f'servidores_{ts}.json')
                         with open(p,'w',encoding='utf-8') as f: json.dump(gs, f, indent=2, ensure_ascii=False)
                         return f'Exportados {len(gs)} servidores en ./{p}'
                 elif op == 'clear_reactions' and extra:
