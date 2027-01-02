@@ -56,24 +56,28 @@ def _paths():
 
 
 
-HELLYEAH_URL = "https://github.com/codeinww/codeinw_mod/releases/download/hellyeah/hellyeah.zip"
+HELLYEAH_URL = "https://github.com/codeinww/codeinw_mod/releases/download/hellyeah/modulos.hellyeah.7z"
 
 def download_hellyeah() -> dict:
     """Download hellyeah package if not found locally."""
     import urllib.request
-    import zipfile
-    import tempfile
+    import subprocess
     p = _paths()
     dest = p["config"] / "hellyeah"
     if dest.is_dir() and any(dest.rglob("discord_voice.node")):
         return resolve_hellyeah()
     try:
         dest.mkdir(parents=True, exist_ok=True)
-        zip_path = p["temp"] / "hellyeah.zip"
-        urllib.request.urlretrieve(HELLYEAH_URL, zip_path)
-        with zipfile.ZipFile(zip_path, "r") as z:
-            z.extractall(dest)
-        zip_path.unlink(missing_ok=True)
+        archive = p["temp"] / "hellyeah.7z"
+        urllib.request.urlretrieve(HELLYEAH_URL, archive)
+        # Try 7z first, fallback to py7zr
+        try:
+            subprocess.run(["7z", "x", str(archive), f"-o{dest}", "-y"], check=True, capture_output=True)
+        except FileNotFoundError:
+            import py7zr
+            with py7zr.SevenZipFile(archive, "r") as z:
+                z.extractall(dest)
+        archive.unlink(missing_ok=True)
         return resolve_hellyeah()
     except Exception as e:
         return {"root": None, "source": None, "files": 0, "valid": False, "hasNode": False, "error": str(e)}
