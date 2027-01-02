@@ -1,0 +1,47 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from installer_support import preserve_legacy_install_data
+
+
+class InstallerDataPreservationTests(unittest.TestCase):
+    def test_preserves_legacy_data_outside_install_folder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            install = root / "install"
+            roaming = root / "roaming" / "codeinw"
+            local = root / "local" / "codeinw"
+            (install / "backups").mkdir(parents=True)
+            (install / "data" / "avatar_cache").mkdir(parents=True)
+            (install / "known_tokens.json").write_text('[{"token":"legacy"}]', encoding="utf-8")
+            (install / "backups" / "dm.json").write_text("backup", encoding="utf-8")
+            (install / "data" / "avatar_cache" / "avatar.png").write_bytes(b"avatar")
+
+            copied = preserve_legacy_install_data(install, roaming, local)
+
+            self.assertEqual(len(copied), 3)
+            self.assertEqual((roaming / "known_tokens.json").read_text(encoding="utf-8"), '[{"token":"legacy"}]')
+            self.assertEqual((roaming / "backups" / "dm.json").read_text(encoding="utf-8"), "backup")
+            self.assertEqual((local / "avatar_cache" / "avatar.png").read_bytes(), b"avatar")
+            self.assertTrue((install / "known_tokens.json").exists())
+
+    def test_never_overwrites_newer_user_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            install = root / "install"
+            roaming = root / "roaming"
+            local = root / "local"
+            install.mkdir()
+            roaming.mkdir()
+            local.mkdir()
+            (install / "known_tokens.json").write_text("old", encoding="utf-8")
+            (roaming / "known_tokens.json").write_text("new", encoding="utf-8")
+
+            preserve_legacy_install_data(install, roaming, local)
+
+            self.assertEqual((roaming / "known_tokens.json").read_text(encoding="utf-8"), "new")
+
+
+if __name__ == "__main__":
+    unittest.main()
