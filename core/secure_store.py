@@ -110,6 +110,12 @@ def save_protected_json(path: Path, value) -> None:
             handle.write(protected)
             handle.flush()
             os.fsync(handle.fileno())
+
+        # Verify the temporary encrypted copy with the current Windows user
+        # before replacing an existing store or deleting any legacy plaintext.
+        verified_payload = unprotect_bytes(temporary.read_bytes())
+        if verified_payload != payload:
+            raise SecureStoreError("La verificación del archivo cifrado no coincide.")
         os.replace(temporary, path)
     finally:
         try:
