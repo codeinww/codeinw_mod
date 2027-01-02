@@ -103,6 +103,9 @@
         const badge = badgeClass(c);
         const rowState = rowStateClass(c);
         const btnCls = c.isRunning ? 'btn sm danger' : 'btn sm primary';
+        const statusText = c.status || '—';
+        const isPatched = badge === 'patched';
+        const isUnpatched = badge === 'unpatched';
         return (
           '<div class="patcher-row ' +
           rowState +
@@ -110,15 +113,11 @@
           '<div class="patcher-row-left">' +
           '<div class="patcher-name">' +
           esc(c.clientName) +
-          ' <span class="patch-badge ' +
-          badge +
-          '">' +
-          esc(c.status) +
-          '</span></div>' +
+          '</div>' +
           '<div class="patcher-meta">' +
-          esc(c.version) +
-          ' · ' +
-          esc(match) +
+          '<span class="patch-badge ' + badge + '">' + esc(statusText) + '</span>' +
+          ' · ' + esc(c.version || '—') +
+          (match !== '—' ? ' · ' + esc(match) : '') +
           '</div></div>' +
           '<button class="' +
           btnCls +
