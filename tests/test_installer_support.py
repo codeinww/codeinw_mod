@@ -45,6 +45,25 @@ class InstallerDataPreservationTests(unittest.TestCase):
             install = root / "programs" / "codeinw"
             self.assertEqual(validate_install_target(install, [data]), install.resolve())
 
+    def test_aborts_when_legacy_data_cannot_be_copied(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            install = root / "install"
+            install.mkdir()
+            (install / "known_tokens.json").write_text("legacy", encoding="utf-8")
+            roaming_blocker = root / "roaming"
+            roaming_blocker.write_text("not a directory", encoding="utf-8")
+
+            with self.assertRaises(OSError):
+                preserve_legacy_install_data(
+                    install, roaming_blocker / "codeinw", root / "local" / "codeinw"
+                )
+
+            self.assertEqual(
+                (install / "known_tokens.json").read_text(encoding="utf-8"),
+                "legacy",
+            )
+
     def test_never_overwrites_newer_user_data(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
